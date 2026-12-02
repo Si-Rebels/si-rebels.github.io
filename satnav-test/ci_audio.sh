@@ -1,7 +1,7 @@
 #!/bin/bash
 # Free audio regression: URL as $1. Fails if standard voice words or clip words are missing from the recording.
 set -e; cd "$(dirname "$0")"; URL=${1:-https://si-rebels.github.io/t/sn-4f9k2q7xw/v3.html}
-pip install --user -q faster-whisper piper-tts; npm i --silent puppeteer-core
+pip install -q faster-whisper==1.2.1 av==17.1.0 piper-tts==1.8.0; npm i --silent puppeteer-core
 export PATH=$PATH:~/.local/bin PULSE_SINK=rec
 python3 -m piper.download_voices en_GB-alan-medium --download-dir voice >/dev/null
 python3 tts_server.py & S=$!
