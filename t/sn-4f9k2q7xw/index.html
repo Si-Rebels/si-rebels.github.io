@@ -1,0 +1,253 @@
+<!doctype html><html lang="en-GB"><head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prototype Sat Nav</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#111;overflow:hidden}
+#map{position:fixed;inset:0;background:#1b1b1b}
+#banner{position:fixed;left:8px;right:8px;top:8px;z-index:1000;background:rgba(16,16,16,.92);color:#fff;
+ border-radius:14px;padding:12px 14px;box-shadow:0 4px 18px #0008}
+#man{font-size:22px;line-height:1.2;font-weight:600}
+#sub{font-size:14px;color:#9fd;margin-top:4px}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:rgba(16,16,16,.94);padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+ display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#bar input{flex:1 1 140px;min-width:0;font-size:16px;padding:10px;border-radius:10px;border:1px solid #444;background:#222;color:#fff}
+#bar button{font-size:15px;padding:10px 12px;border-radius:10px;border:0;background:#2f6b45;color:#fff;font-weight:600}
+#bar button.alt{background:#31456b}
+#status{position:fixed;left:8px;bottom:70px;z-index:1000;color:#bbb;font-size:12px;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:8px}
+.arrow{font-size:26px;line-height:26px;color:#39f;text-shadow:0 0 4px #000}
+</style></head><body><div style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#b00020;color:#fff;font:12px sans-serif;text-align:center;padding:2px;pointer-events:none">PROTOTYPE / TEST BUILD. Not for use while driving.</div>
+<div id="map"></div>
+<div id="banner"><div id="man">Prototype sat nav — not for use while driving</div><div id="sub">Tap Demo drive to see it run</div></div>
+<div id="status">idle</div>
+<div id="bar">
+  <input id="dest" placeholder="Destination (e.g. Oxford Circus)" autocomplete="off">
+  <button id="go">Route</button>
+  <button id="demo" class="alt">Demo drive</button>
+  <button id="stop" class="alt">Stop</button>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+"use strict";
+var OSRM="https://router.project-osrm.org/route/v1/driving/";
+var NOMINATIM="https://nominatim.openstreetmap.org/search";
+// Fixed demo route: Hyde Park Corner -> Oxford Circus (inline, so the demo needs no network)
+var DEMO={
+ speedKmh:50,
+ route:[[51.50290,-0.15210],[51.50360,-0.15120],[51.50450,-0.15010],[51.50580,-0.14860],
+        [51.50750,-0.14700],[51.50920,-0.14540],[51.51090,-0.14350],[51.51260,-0.14230],
+        [51.51400,-0.14160],[51.51520,-0.14190]],
+ steps:[{idx:3,text:"In 300 metres, continue straight on Piccadilly"},
+        {idx:6,text:"At Piccadilly Circus, keep left onto Regent Street"},
+        {idx:9,text:"You have arrived at Oxford Circus"}]
+};
+var map=L.map("map",{zoomControl:false,attributionControl:true}).setView([51.5074,-0.1278],12);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,
+ attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+var arrow=L.marker([51.5,-0.12],{icon:L.divIcon({className:"",html:"<div class='arrow'>\u25B2</div>",iconSize:[26,26],iconAnchor:[13,13]})}).addTo(map);
+var routeLine=null, simLine=null;
+var state={mode:"idle",steps:[],stepIdx:0,spoken:{},offCount:0,pos:null,heading:0,dest:null};
+
+function hav(a,b){var R=6371000,p=Math.PI/180;
+ var dLat=(b[0]-a[0])*p,dLon=(b[1]-a[1])*p;
+ var x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a[0]*p)*Math.cos(b[0]*p)*Math.sin(dLon/2)*Math.sin(dLon/2);
+ return 2*R*Math.asin(Math.min(1,Math.sqrt(x)));}
+function brg(a,b){var p=Math.PI/180;var y=Math.sin((b[1]-a[1])*p)*Math.cos(b[0]*p);
+ var x=Math.cos(a[0]*p)*Math.sin(b[0]*p)-Math.sin(a[0]*p)*Math.cos(b[0]*p)*Math.cos((b[1]-a[1])*p);
+ return (Math.atan2(y,x)/p+360)%360;}
+function segDist(p,a,b){ // metres, p to segment a-b (approx on small scales)
+ if(hav(a,b)<1)return hav(p,a);
+ var k=Math.cos(p[0]*Math.PI/180);
+ var ax=(b[1]-a[1])*k,ay=b[0]-a[0],px=(p[1]-a[1])*k,py=p[0]-a[0];
+ var t=(px*ax+py*ay)/(ax*ax+ay*ay); t=Math.max(0,Math.min(1,t));
+ var cx=a[1]+(b[1]-a[1])*t, cy=a[0]+(b[0]-a[0])*t;
+ return hav(p,[cy,cx]);}
+function speak(text){
+ try{
+  if(!("speechSynthesis" in window))return false;
+  var u=new SpeechSynthesisUtterance(text);
+  u.lang="en-GB";u.rate=1.0;
+  var v=(window.speechSynthesis.getVoices()||[]).filter(function(x){return /^en[-_]GB/i.test(x.lang);})[0];
+  if(v)u.voice=v;
+  window.speechSynthesis.cancel();window.speechSynthesis.speak(u);return true;
+ }catch(e){return false;}
+}
+function setBanner(t,s){document.getElementById("man").textContent=t;document.getElementById("sub").textContent=s||"";}
+function setStatus(t){document.getElementById("status").textContent=t;}
+
+function place(p,hd){state.pos=p;state.heading=hd;
+ arrow.setLatLng([p[0],p[1]]);
+ if(typeof hd==="number"&&!isNaN(hd))arrow.getElement().firstChild.style.transform="rotate("+hd+"deg)";
+ map.panTo([p[0],p[1]],{animate:true,duration:0.4});}
+
+function nextStep(){return state.steps[state.stepIdx]||null;}
+
+// called on each position fix in both modes
+function onFix(p,heading){
+ place(p,heading);
+ var ns=nextStep();
+ if(!ns){setBanner("You have arrived","");return;}
+ var d=hav(p,[ns.lat,ns.lon]);
+ var th=[300,120,40],k;
+ for(k=0;k<th.length;k++){
+  var key=state.stepIdx+":"+th[k];
+  if(d<th[k]&&!state.spoken[key]){state.spoken[key]=1;
+   speak(th[k]>=300?ns.text:("In "+(th[k]===120?120:40)+" metres, "+ns.text));
+   break;}
+ }
+ setBanner(ns.text,"in "+(d>999?(d/1000).toFixed(1)+" km":Math.round(d)+" m"));
+ if(d<22){state.stepIdx++;state.spoken={};}
+ // off-route check (routing mode only)
+ if(state.mode==="route"&&state.routePts){
+  var best=1e9,i;
+  for(i=1;i<state.routePts.length;i++){var q=segDist(p,state.routePts[i-1],state.routePts[i]);if(q<best)best=q;}
+  if(best>60){state.offCount++;if(state.offCount>=3){state.offCount=0;speak("Recalculating");setBanner("Recalculating\u2026","off the route");
+   if(state.dest)routeTo(state.dest,true);}}
+  else state.offCount=0;
+ }
+}
+
+function routeTo(query,isRe){
+ var dest=document.getElementById("dest").value.trim();
+ if(!dest)return;
+ setStatus("geocoding\u2026");
+ fetch(NOMINATIM+"?format=json&limit=1&countrycodes=gb&q="+encodeURIComponent(dest),
+  {headers:{"Accept":"application/json"}})
+ .then(function(r){return r.json();})
+ .then(function(j){
+   if(!j||!j.length){setBanner("Destination not found","try another name");setStatus("no result");return;}
+   var lat=parseFloat(j[0].lat),lon=parseFloat(j[0].lon);
+   state.dest=[lat,lon];
+   setStatus("routing\u2026");
+   var from=state.pos||[lat,lon];
+   return fetch(OSRM+from[1]+","+from[0]+";"+lon+","+lat+"?overlaps=false&geometries=geojson&steps=true")
+    .then(function(r){return r.json();})
+    .then(function(o){
+      if(!o||o.code!=="Ok"||!o.routes||!o.routes.length){setBanner("No route found","");setStatus("no route");return;}
+      var rt=o.routes[0];
+      state.routePts=rt.geometry.coordinates.map(function(c){return [c[1],c[0]];});
+      state.steps=[];state.stepIdx=0;state.spoken={};state.mode="route";
+      rt.legs.forEach(function(l){l.steps.forEach(function(s){
+        if(s.maneuver&&s.maneuver.type!=="arrive"||false){
+          state.steps.push({lat:s.maneuver.location[1],lon:s.maneuver.location[0],
+            text:describe(s)});}
+        if(s.maneuver&&s.maneuver.type==="arrive"){
+          state.steps.push({lat:s.maneuver.location[1],lon:s.maneuver.location[0],text:"You have arrived"});}
+      });});
+      if(routeLine)map.removeLayer(routeLine);
+      routeLine=L.polyline(state.routePts,{color:"#39f",weight:5,opacity:.85}).addTo(map);
+      map.fitBounds(routeLine.getBounds(),{padding:[40,120]});
+      var d=state.steps.length?hav(state.pos||from,[state.steps[0].lat,state.steps[0].lon]):0;
+      setBanner(state.steps.length?state.steps[0].text:"Route ready",
+        (rt.distance/1000).toFixed(1)+" km, "+(rt.duration/60).toFixed(0)+" min");
+      setStatus("routing ready \u2014 "+(isRe?"recalculated":"ok"));
+    });
+ }).catch(function(e){setBanner("Network error","prototype only");setStatus("error");});
+}
+function describe(s){
+ var m=s.maneuver||{},t=m.type||"",mod=(m.modifier||"").replace(/-/g," "),nm=s.name?(" onto "+s.name):"";
+ if(t==="depart")return "Start"+(s.name?(" on "+s.name):"");
+ if(t==="turn")return "Turn "+mod+nm;
+ if(t==="new name")return "Continue"+nm;
+ if(t==="continue")return "Continue"+nm;
+ if(t==="merge")return "Merge "+mod+nm;
+ if(t==="on ramp")return "Take the ramp"+nm;
+ if(t==="off ramp")return "Take the exit"+nm;
+ if(t==="fork")return "Keep "+mod+nm;
+ if(t==="roundabout"||t==="rotary")return "At the roundabout, take exit "+
+   ((m.exit||1))+nm;
+ if(t==="arrive")return "You have arrived";
+ return "Continue"+nm;
+}
+
+// ---------- demo drive ----------
+var demo=null;
+function startDemo(){
+ stopAll();
+ state.mode="demo";state.steps=DEMO.steps.map(function(s){return {idx:s.idx,text:s.text,
+   lat:DEMO.route[s.idx][0],lon:DEMO.route[s.idx][1]};});
+ state.stepIdx=0;state.spoken={};state.routePts=DEMO.route.slice();
+ if(routeLine)map.removeLayer(routeLine);
+ routeLine=L.polyline(DEMO.route,{color:"#39f",weight:5,opacity:.85}).addTo(map);
+ map.fitBounds(routeLine.getBounds(),{padding:[40,120]});
+ demo={i:0,t:0,speed:DEMO.speedKmh/3.6,dist:0};
+ setStatus("demo drive \u2014 "+DEMO.speedKmh+" km/h, simulated GPS");
+ setBanner("Demo drive starting","Hyde Park Corner to Oxford Circus");
+ speak("Starting demo drive. "+DEMO.steps[0].text);
+ onFix(DEMO.route[0],brg(DEMO.route[0],DEMO.route[1]));
+}
+function demoStep(dt){
+ if(!demo)return;
+ var move=demo.speed*dt;
+ while(move>0&&demo.i<DEMO.route.length-1){
+  var a=DEMO.route[demo.i],b=DEMO.route[demo.i+1],len=hav(a,b);
+  var rem=len-demo.t;
+  if(move>=rem){move-=rem;demo.i++;demo.t=0;demo.dist+=rem;}
+  else{demo.t+=move;demo.dist+=move;move=0;}
+ }
+ if(demo.i>=DEMO.route.length-1){
+  var e=DEMO.route[DEMO.route.length-1];
+  onFix(e,brg(DEMO.route[DEMO.route.length-2],e));
+  setBanner("Demo drive finished","simulated "+Math.round(demo.dist)+" m");
+  setStatus("demo finished");
+  speak("Demo drive finished");demo=null;return;
+ }
+ var a2=DEMO.route[demo.i],b2=DEMO.route[demo.i+1],f=demo.t/hav(a2,b2);
+ var p=[a2[0]+(b2[0]-a2[0])*f,a2[1]+(b2[1]-a2[1])*f];
+ // advance the step index from route progress
+ if(state.stepIdx<state.steps.length&&demo.i>=state.steps[state.stepIdx].idx){
+   var done=state.steps[state.stepIdx];
+   speak(done.text);state.stepIdx++;state.spoken={};
+ }
+ onFix(p,brg(a2,b2));
+}
+function stopAll(){
+ if(demo)demo=null;
+ if(watchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(watchId);watchId=null;}
+ setStatus("stopped");
+}
+// ---------- gps ----------
+var watchId=null;
+function startGps(){
+ if(!navigator.geolocation){setStatus("no geolocation in this browser");return;}
+ if(watchId!==null)return;
+ watchId=navigator.geolocation.watchPosition(function(p){
+   if(state.mode==="demo")return;
+   state.mode=state.mode==="idle"?"gps":state.mode;
+   var hd=(p.coords.heading===null||isNaN(p.coords.heading))?undefined:p.coords.heading;
+   onFix([p.coords.latitude,p.coords.longitude],hd);
+   setStatus("gps \u00b1"+Math.round(p.coords.accuracy)+" m");
+ },function(e){setStatus("gps error: "+e.message);},{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
+}
+// ---------- wake lock ----------
+var lock=null;
+function keepAwake(){
+ if(!("wakeLock" in navigator)){setStatus("screen wake lock not supported \u2014 keep the screen on manually");return;}
+ navigator.wakeLock.request("screen").then(function(l){lock=l;
+  setStatus("screen wake lock active");}).catch(function(){setStatus("wake lock refused");});
+}
+document.addEventListener("visibilitychange",function(){
+ if(document.visibilityState==="visible"&&state.mode==="route")keepAwake();});
+// ---------- loop ----------
+var last=0;
+function frame(ts){
+ var dt=last?Math.min(0.1,(ts-last)/1000):0.016;last=ts;
+ if(demo)demoStep(dt);
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+document.getElementById("go").onclick=function(){keepAwake();startGps();routeTo();};
+document.getElementById("demo").onclick=function(){keepAwake();startDemo();};
+document.getElementById("stop").onclick=stopAll;
+startGps();
+// test hooks
+window.__test={state:function(){return {mode:state.mode,stepIdx:state.stepIdx,steps:state.steps.length,
+  banner:document.getElementById("man").textContent,sub:document.getElementById("sub").textContent,
+  pos:state.pos,heading:state.heading,demo:!!demo};},
+ startDemo:startDemo,demoStep:function(n,dt){for(var i=0;i<n;i++)demoStep(dt||0.05);},
+ onFix:onFix,hav:hav,setPos:function(p,h){onFix(p,h);},
+ routeTo:routeTo,DEMO:DEMO};
+})();
+</script></body></html>
