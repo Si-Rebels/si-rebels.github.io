@@ -7,21 +7,24 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.10"}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-facebook-wav2vec2-base
       - run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg nodejs
           pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install speechbrain transformers soundfile scikit-learn
       - name: clips
         run: |
-          mkdir -p clips; curl -s https://si-rebels.github.io/t/sn-4f9k2q7xw/clips3.js -o clips3.js
+          mkdir -p clips; curl -4 -s --retry 5 --retry-all-errors https://si-rebels.github.io/t/sn-4f9k2q7xw/clips3.js -o clips3.js
           cp satnav-test/ext.js . ; node ext.js clips3.js
           for f in clips/*.mp3; do ffmpeg -y -loglevel error -i $f -ar 16000 -ac 1 ${f%.mp3}.wav; done
-      - name: reference speech (OpenSLR 83, range reads)
+      - name: warm wav2vec2-base (3x retry, then cached)
         run: |
-          for n in scottish_english_male scottish_english_female welsh_english_male welsh_english_female northern_english_male northern_english_female; do mkdir -p slr; cd slr; python3 ../sn-accent/rz.py $n 45 7; cd ..; done
-      - run: python3 sn-accent/emb.py; python3 sn-accent/emb.py; python3 sn-accent/emb.py
+          for i in 1 2 3; do python3 -c "from transformers import AutoFeatureExtractor,Wav2Vec2Model; AutoFeatureExtractor.from_pretrained('facebook/wav2vec2-base'); Wav2Vec2Model.from_pretrained('facebook/wav2vec2-base')" && break || { echo "model load retry $i"; sleep 15; }; done
       - name: gate (plain + leave-nearest-speaker-out)
-        env: {GATE_STRICT: '1'}
+        env: {GATE_STRICT: '1', REFEMB: 'sn-accent/5-refemb808.pkl'}
         run: python3 sn-accent/accent_gate.py
       - name: CommonAccent second model
         run: python3 sn-accent/acc.py
