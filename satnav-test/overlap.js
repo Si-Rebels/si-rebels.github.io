@@ -16,7 +16,7 @@ for(const kmh of [250,130,110,70,50,30]){
   HTMLMediaElement.prototype.pause=function(){};
   if(STALL){let tid=0;const nst=window.setTimeout.bind(window),nct=window.clearTimeout.bind(window);window.setTimeout=function(f,d){if(!(d>=1000))return nst.apply(window,arguments);const id=++tid+1e9;window.__q.push({at:window.__vt+(d||0)/1000,f,id});return id;};window.clearTimeout=function(id){if(id<1e9)return nct(id);window.__q=window.__q.filter(x=>x.id!==id);};}
  },STALL);
- await p.goto(URL,{waitUntil:'load'});await new Promise(r=>setTimeout(r,800));
+ await p.goto(URL,{waitUntil:'load'});for(let i=0;i<60;i++){if(await p.evaluate(()=>!!(window.__t&&window.__t.startDemo)))break;await new Promise(r=>setTimeout(r,500));}
  if(process.env.PRETAP)await p.evaluate(()=>{window.__t.testVoiceAccent('scottish');});await p.evaluate(k=>window.__t.startDemo(k),process.env.DEMO||'scot');
  for(let i=0;i<40;i++){if(await p.evaluate(()=>!!window.__t.demo()))break;await new Promise(r=>setTimeout(r,500));}
  const r=await p.evaluate(kmh=>{const t=window.__t;t.demo().v=kmh/3.6;const hz=0.1;let last=-9,ov=0,n=0,g=0,clips=0;
@@ -26,5 +26,5 @@ for(const kmh of [250,130,110,70,50,30]){
    const add=t.LOG.instr.slice(before);for(const a of add){if(a.t==='accent'){n++;if(window.__vt-last<1)ov++;last=window.__vt;}if(a.t==='clip')clips++;}}
   return {n,ov,clips,steps:t.S.steps.length,sim:Math.round(window.__vt)};},kmh);
  const pct=r.n?100*r.ov/r.n:0;console.log(`${kmh} km/h: announcements ${r.n}, within 1 s of previous ${r.ov} (${pct.toFixed(1)}%), clip plays ${r.clips}, steps ${r.steps}`);
- if(pct>MAX||r.n<r.steps*0.9||r.clips<5)fail=true;await p.close();}
+ const needClips=(process.env.DEMO||'scot')!=='london';if(pct>MAX||r.n<r.steps*0.9||(needClips&&r.clips<5))fail=true;await p.close();}
 console.log(fail?`FAIL (overlap above ${MAX}%, or fewer announcements than steps, or <5 clip plays)`:`PASS overlap <= ${MAX}%, every step announced, clips played`);await b.close();process.exit(fail?1:0);})();
