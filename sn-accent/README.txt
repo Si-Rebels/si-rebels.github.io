@@ -1,0 +1,1 @@
+Accent proxy test (23:45Z). rz.py NAME N: pulls N random wavs from OpenSLR 83 zip by HTTP range (no full download). emb.py: wav2vec2-base layers 4/6/8 mean-pooled on 0.5-1.5 s crops. cls.py: speaker-disjoint CV, then per-clip probabilities. Run in this order, clips/*.wav = 16 kHz mono.
