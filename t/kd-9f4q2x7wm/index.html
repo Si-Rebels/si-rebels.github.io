@@ -9,7 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0; height:100%; overflow:hidden; font-family:system-ui,-apple-system,sans-serif; }
+  html,body { margin:0; height:100%; overflow:hidden; font-family:system-ui,-apple-system,sans-serif;
+              user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
   body { background:#101a3a; transition:background 1.2s ease; touch-action:manipulation; }
   .banner { position:fixed; top:0; left:0; right:0; z-index:50; background:#b00020; color:#fff; text-align:center; font-weight:700; padding:5px 8px; font-size:13px; letter-spacing:.5px; }
   #stage { position:fixed; inset:0; }
@@ -62,7 +63,7 @@
     <div class="rowbtn"><button id="sndBtn">Sound: on</button><button id="calmBtn">Colours: bold</button></div>
     <p style="margin-top:10px">"Calm" colours lowers the contrast for winding down before naps.</p>
   </div>
-  <footer>Prototype build by SI Rebels for Mercedes - placeholder art and sounds, final polish to follow.</footer>
+  <footer>Made by SI Rebels for Mercedes.</footer>
 </div>
 <button id="closePanel">Close</button>
 <script>
@@ -135,6 +136,14 @@ function plink(){
 }
 
 // ---------- play ----------
+var wakeLock = null;
+function keepAwake(){
+ if(wakeLock || !("wakeLock" in navigator)) return;
+ navigator.wakeLock.request("screen").then(function(wl){ wakeLock = wl; wl.addEventListener("release", function(){ wakeLock = null; }); }).catch(function(){});
+}
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) keepAwake(); });
+document.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+function buzz(){ try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){} }
 function spawn(x,y){
  taps++;
  var f = FRIENDS[Math.floor(Math.random()*FRIENDS.length)];
@@ -146,7 +155,7 @@ function spawn(x,y){
  r.className = "ripple"; r.style.left = x+"px"; r.style.top = y+"px"; r.style.borderColor = f.bg;
  stage.appendChild(r);
  setTimeout(function(){ r.remove(); }, 750);
- plink();
+ plink(); buzz(); keepAwake();
  live.push(el);
  if(live.length > 6){ var old = live.shift(); old.classList.add("bye"); setTimeout(function(){ old.remove(); }, 1150); }
  if(taps % 8 === 0){ bgIx = (bgIx+1) % BGS_BOLD.length; document.body.style.background = (calm?BGS_CALM:BGS_BOLD)[bgIx]; }
@@ -160,11 +169,24 @@ pb.addEventListener("pointerdown", function(){ holdT = setTimeout(openPanel, 160
 ["pointerup","pointerleave","pointercancel"].forEach(function(ev){ pb.addEventListener(ev, function(){ clearTimeout(holdT); }); });
 function openPanel(){ panel.style.display = "block"; closeB.style.display = "block"; }
 closeB.onclick = function(){ panel.style.display = "none"; closeB.style.display = "none"; };
-document.getElementById("sndBtn").onclick = function(){ soundOn = !soundOn; this.textContent = "Sound: " + (soundOn?"on":"off"); };
+document.getElementById("sndBtn").onclick = function(){ soundOn = !soundOn; this.textContent = "Sound: " + (soundOn?"on":"off"); savePrefs(); };
 document.getElementById("calmBtn").onclick = function(){
  calm = !calm; this.textContent = "Colours: " + (calm?"calm":"bold");
  document.body.style.background = (calm?BGS_CALM:BGS_BOLD)[bgIx];
+ savePrefs();
 };
+function savePrefs(){ try{ localStorage.setItem("gg-prefs", JSON.stringify({s:soundOn, c:calm})); }catch(e){} }
+(function restorePrefs(){
+ try{
+   var p = JSON.parse(localStorage.getItem("gg-prefs")||"null");
+   if(p){
+     soundOn = p.s !== false; calm = !!p.c;
+     document.getElementById("sndBtn").textContent = "Sound: " + (soundOn?"on":"off");
+     document.getElementById("calmBtn").textContent = "Colours: " + (calm?"calm":"bold");
+     if(calm) document.body.style.background = BGS_CALM[bgIx];
+   }
+ }catch(e){}
+})();
 
 // ---------- offline ----------
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
