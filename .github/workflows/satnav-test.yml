@@ -3,27 +3,42 @@ on: [push, workflow_dispatch]
 jobs:
   audio:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        page: [v6, v6-ob, v6-light]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.10'}
       - run: sudo apt-get update && sudo apt-get install -y pulseaudio xvfb ffmpeg
-      - run: bash satnav-test/ci_audio.sh
+      - run: bash satnav-test/ci_audio.sh https://si-rebels.github.io/t/sn-4f9k2q7xw/${{ matrix.page }}.html
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: audio-run, path: "satnav-test/rec.wav\nsatnav-test/transcript.txt"}
+        with: {name: "audio-run-${{ matrix.page }}", path: "satnav-test/rec.wav\nsatnav-test/transcript.txt"}
   overlap:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        page: [v6, v6-ob, v6-light]
     steps:
       - uses: actions/checkout@v4
       - run: cd satnav-test && npm i --silent puppeteer-core
-      - run: node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/v6.html 5
+      - run: node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/${{ matrix.page }}.html 5
       - name: speech that never ends (Android quirk)
-        run: node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/v6.html 5 stall
-      - name: london route, voice-test pre-tap (no clips by design, announcements only)
-        run: PRETAP=1 DEMO=london node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/v6.html 5
+        run: node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/${{ matrix.page }}.html 5 stall
+      - name: voice-test pre-tap (busyStep regression)
+        run: PRETAP=1 node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/${{ matrix.page }}.html 5
+      - name: london route (no clips by design, announcements only)
+        if: matrix.page == 'v6'
+        run: PRETAP=1 DEMO=london node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/${{ matrix.page }}.html 5
   emulator:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        page: [v6, v6-ob, v6-light]
     steps:
       - uses: actions/checkout@v4
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -32,7 +47,7 @@ jobs:
           api-level: 33
           target: google_apis
           arch: x86_64
-          script: bash satnav-test/emulator_check.sh
+          script: bash satnav-test/emulator_check.sh https://si-rebels.github.io/t/sn-4f9k2q7xw/${{ matrix.page }}.html
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: emulator, path: satnav-test/emulator.png}
+        with: {name: "emulator-${{ matrix.page }}", path: satnav-test/emulator.png}
