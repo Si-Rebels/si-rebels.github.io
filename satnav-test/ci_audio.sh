@@ -16,6 +16,7 @@ import re
 t=open('transcript.txt').read().lower()
 need={'standard voice words':r'second exit|take the','clip words':r'continue','distance words':r'(\d+|one|four).*(km|m\b)|metres'}
 bad=[k for k,v in need.items() if not re.search(v,t)]
+print('SUMMARY words heard:',{k:bool(re.search(v,t)) for k,v in need.items()},'transcript chars',len(t))
 print('FAIL missing:',bad) if bad else print('PASS')
 raise SystemExit(1 if bad else 0)
 P
