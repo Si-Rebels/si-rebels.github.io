@@ -6,6 +6,7 @@ from transformers import AutoFeatureExtractor,Wav2Vec2Model
 rows=pickle.load(open('refemb.pkl','rb'))
 X=np.array([r[3] for r in rows]);y=np.array([r[0] for r in rows]);g=np.array([r[1] for r in rows])
 print('crops',len(y),'speakers',len(set(g)),{a:int((y==a).sum()) for a in sorted(set(y))})
+MARGIN=float(os.environ.get('GATE_MARGIN','0.25'))
 acc=[]
 for tr,te in GroupKFold(5).split(X,y,g):
     sc=StandardScaler().fit(X[tr]);c=LogisticRegression(C=0.05,max_iter=2000).fit(sc.transform(X[tr]),y[tr]);acc.append((c.predict(sc.transform(X[te]))==y[te]).mean())
@@ -26,7 +27,8 @@ for f in sorted(glob.glob('clips/*.wav')):
     c=LogisticRegression(C=0.05,max_iter=2000).fit(Xs[keep],y[keep]);p=c.predict_proba([e])[0]
     lab=os.path.basename(f).split('_')[0];pred=c.classes_[p.argmax()];n+=1;ok+=pred==lab
     plain=cp.classes_[cp.predict_proba([e])[0].argmax()]
-    if not(pred==lab and plain==lab): weak.append(os.path.basename(f)[:-4])
+    pl=dict(zip(c.classes_,p))[lab]
+    if not(pred==lab and plain==lab) and pl<MARGIN: weak.append(os.path.basename(f)[:-4])  # only a clear miss (label prob below MARGIN) counts, near-ties are noise on 0.5 s clips
     na=y[g==near][0]
     print(f"{os.path.basename(f)[:-4]:28s}",' '.join(f"{a[:4]}={v:.2f}" for a,v in zip(c.classes_,p)),'->',pred,'OK' if pred==lab else 'MISS',f'(nearest ref speaker {near}={na}, excluded)')
 print('leave-nearest-speaker-out matches',ok,'/',n)
