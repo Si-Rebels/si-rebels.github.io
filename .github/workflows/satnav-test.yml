@@ -17,9 +17,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cd satnav-test && npm i --silent puppeteer-core
-      - run: node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/v5.html 5
+      - run: node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/v6.html 5
       - name: speech that never ends (Android quirk)
-        run: node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/v5.html 5 stall
+        run: node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/v6.html 5 stall
+      - name: london route, voice-test pre-tap (no clips by design, announcements only)
+        run: PRETAP=1 DEMO=london node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/v6.html 5
   emulator:
     runs-on: ubuntu-latest
     steps:
