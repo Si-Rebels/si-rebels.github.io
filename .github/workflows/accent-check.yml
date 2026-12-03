@@ -1,5 +1,5 @@
 name: accent-check
-on: workflow_dispatch
+on: [push, workflow_dispatch]
 jobs:
   accent:
     runs-on: ubuntu-latest
