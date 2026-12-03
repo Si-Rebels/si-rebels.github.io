@@ -3,7 +3,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import GroupKFold
 from transformers import AutoFeatureExtractor,Wav2Vec2Model
-rows=pickle.load(open('refemb.pkl','rb'))
+rows=pickle.load(open(os.environ.get('REFEMB','refemb.pkl'),'rb'))
 X=np.array([r[3] for r in rows]);y=np.array([r[0] for r in rows]);g=np.array([r[1] for r in rows])
 print('crops',len(y),'speakers',len(set(g)),{a:int((y==a).sum()) for a in sorted(set(y))})
 MARGIN=float(os.environ.get('GATE_MARGIN','0.25'))
