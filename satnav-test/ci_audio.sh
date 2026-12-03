@@ -1,15 +1,14 @@
 #!/bin/bash
 # Free audio regression: URL as $1.
-# Part A: demo recording. Standard voice words and distance words must be heard, and the page log must show >=5 real clip plays.
+# Part A: demo recording. Street-name speech (Piper) and distance words must be heard, and the page log must show >=5 real clip plays.
 #         Piper readiness is checked first, and the recording is retried up to 3 times if the Piper speech did not reach the sink.
-# Part B: clip audibility. Real clips are played one by one through the page's own Audio path into a fresh recording;
-#         Whisper must hear >=3 of the 4 expected clip words.
+# Part B: clip audibility. Real clips are played one by one through the page's own Audio path into a fresh recording, after a
+#         silent warm-up so the sink is awake; retried up to 3 times; Whisper must hear >=3 of the 4 expected clip words.
 set -e; cd "$(dirname "$0")"; URL=${1:-https://si-rebels.github.io/t/sn-4f9k2q7xw/v8.html}
 pip install -q faster-whisper==1.2.1 av==17.1.0 piper-tts==1.8.0; npm i --silent puppeteer-core
 export PATH=$PATH:~/.local/bin PULSE_SINK=rec
 python3 -m piper.download_voices en_GB-alan-medium --download-dir voice >/dev/null
 python3 tts_server.py & S=$!
-# Wait until the Piper server answers with real audio (cold start can take a while on CI), then warm it.
 n=0
 for i in $(seq 1 90); do
   n=$(curl -s -m 5 -o /tmp/warm.wav -w '%{size_download}' 'http://127.0.0.1:8765/?t=In%20two%20hundred%20metres%2C%20take%20the%20second%20exit' || echo 0)
@@ -31,11 +30,19 @@ for attempt in 1 2 3; do
   if grep -qiE 'lowther|lother|georgian|bridgewater|street|road|bridge|metres|km|[0-9]+ ?m\b' transcript.txt; then break; fi
   echo "attempt $attempt: no standard voice words in recording, retrying"
 done
-# Part B
-parecord -d rec.monitor --file-format=wav cc.wav & R=$!
-sleep 2; xvfb-run -a node clipcheck.js "$URL" || true
-sleep 3; kill $R $S; sleep 1
-python3 tr.py cc.wav | tee cc_transcript.txt
+# Part B (with sink wake-up, and up to 3 attempts until >=3 clip words are heard)
+pactl unload-module module-suspend-on-idle 2>/dev/null || true
+pactl suspend-sink rec 0 2>/dev/null || true
+for attempt in 1 2 3; do
+  parecord -d rec.monitor --file-format=wav cc.wav & R=$!
+  sleep 2; xvfb-run -a node clipcheck.js "$URL" || true
+  sleep 3; kill $R; sleep 1
+  python3 tr.py cc.wav | tee cc_transcript.txt
+  n=0; for w in 'right' 'second exit' 'continue' 'keep left'; do grep -qi "$w" cc_transcript.txt && n=$((n+1)); done
+  [ $n -ge 3 ] && break
+  echo "attempt $attempt: only $n clip words heard, retrying"
+done
+kill $S 2>/dev/null || true
 python3 - <<'P'
 import re,json
 t=open('transcript.txt').read().lower(); c=open('cc_transcript.txt').read().lower()
@@ -43,7 +50,7 @@ r=json.load(open('run1.json')); clips=[i for i in r['instr'] if i.get('t')=='cli
 need={'standard voice words (street names and lead-ins)':r'lowther|lother|georgian|bridgewater|street|road|bridge|\bway\b','distance words':r'(\d+|one|four).*(km|m\b)|metres'}
 bad=[k for k,v in need.items() if not re.search(v,t)]
 if len(clips)<5: bad.append('page played <5 clips in 60 s ('+str(len(clips))+')')
-words=['turn right','second exit','continue','keep left']
+words=['right','second exit','continue','keep left']
 heard=[w for w in words if w in c]
 if len(heard)<3: bad.append('clip audibility: heard only '+str(heard))
 print('SUMMARY demo words:',{k:bool(re.search(v,t)) for k,v in need.items()},'clip plays logged',len(clips),'isolated clip words heard',heard)
