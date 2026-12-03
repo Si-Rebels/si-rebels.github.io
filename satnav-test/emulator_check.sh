@@ -28,12 +28,15 @@ let tab;for(let i=0;i<30&&!tab;i++){const l=JSON.parse(await get('http://127.0.0
 if(!tab){console.log('FAIL no v3 tab in /json/list');process.exit(1);}
 const ws=new WebSocket(tab.webSocketDebuggerUrl);await new Promise(r=>ws.on('open',r));
 let id=0;const pend={};ws.on('message',m=>{const j=JSON.parse(m);if(pend[j.id]){pend[j.id](j);delete pend[j.id];}});
-const ev=expr=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method:'Runtime.evaluate',params:{expression:expr,returnByValue:true,userGesture:true}}));});
+const ev=expr=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method:'Runtime.evaluate',params:{expression:expr,returnByValue:true,awaitPromise:true,userGesture:true}}));});
 await new Promise(r=>setTimeout(r,3000));
 console.log('page ready',(await ev('document.title')).result.result.value);
 await ev("document.getElementById('demo2').click()");
 await new Promise(r=>setTimeout(r,40000));
 const o=(await ev('JSON.stringify({a:window.__t.LOG.audio,s:window.__t.LOG.speech})')).result.result.value;
+const dg=(await ev(`JSON.stringify({ua:navigator.userAgent,clipsMissing:!!window.__clipsMissing,nClips:Object.keys(window.SN_CLIPS||{}).length,demoStart:window.__t.LOG.demoStart,pos:window.__t.S.pos,accentNow:window.__t.zoneAt(window.__t.S.pos?window.__t.S.pos[0]:54.9,window.__t.S.pos?window.__t.S.pos[1]:-2.9),hasNorthernContinue:window.__t.hasClip('northern_continue'),instr:window.__t.LOG.instr.slice(0,14),msg:document.getElementById('msg').textContent,status:document.getElementById('navstatus').textContent,activation:navigator.userActivation&&navigator.userActivation.hasBeenActive})`)).result.result.value;
+console.log('DIAG',dg);
+const pr=(await ev(`(function(){var a=new Audio();a.src=window.SN_CLIPS&&window.SN_CLIPS.northern_continue||'';return a.play().then(function(){return 'play ok'},function(e){return 'play rejected: '+e.name+' '+e.message});})()`)).result;console.log('DIRECT PLAY',JSON.stringify(pr));
 const L=JSON.parse(o);console.log('SUMMARY clips played',L.a.length,'speech items',L.s.length,'first clips',L.a.slice(0,5).join(','));
 if(L.a.length<3||L.s.length<3){console.log('FAIL');process.exit(1);}console.log('PASS');process.exit(0);
 })().catch(e=>{console.log('ERR',e.message);process.exit(1);});
