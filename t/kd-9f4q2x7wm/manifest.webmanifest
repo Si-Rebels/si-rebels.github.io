@@ -1,0 +1,9 @@
+{
+  "name": "Kids Learning App (Prototype)",
+  "short_name": "LearnProto",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eaf7fd",
+  "theme_color": "#7ec8e3",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}]
+}
