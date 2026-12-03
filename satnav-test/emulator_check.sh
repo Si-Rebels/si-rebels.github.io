@@ -1,6 +1,6 @@
 #!/bin/bash
 # Inside an Android emulator. Opens page in Chrome, taps demo, reads page play log via DevTools. Checks play events, not sound.
-URL=${1:-https://si-rebels.github.io/t/sn-4f9k2q7xw/v3.html}
+URL=${1:-https://si-rebels.github.io/t/sn-4f9k2q7xw/v5.html}
 cd "$(dirname "$0")"; npm i --silent puppeteer-core
 adb wait-for-device
 adb shell 'echo "_ --disable-fre --no-first-run --no-default-browser-check" > /data/local/tmp/chrome-command-line'
@@ -24,8 +24,8 @@ node - "$URL" <<'J'
 const WebSocket=require('ws'),http=require('http');
 const get=u=>new Promise((res,rej)=>http.get(u,r=>{let d='';r.on('data',c=>d+=c);r.on('end',()=>res(d));}).on('error',rej));
 (async()=>{
-let tab;for(let i=0;i<30&&!tab;i++){const l=JSON.parse(await get('http://127.0.0.1:9222/json/list'));tab=l.find(t=>t.type==='page'&&t.url.includes('v3.html'));if(!tab)await new Promise(r=>setTimeout(r,2000));}
-if(!tab){console.log('FAIL no v3 tab in /json/list');process.exit(1);}
+let tab;for(let i=0;i<30&&!tab;i++){const l=JSON.parse(await get('http://127.0.0.1:9222/json/list'));tab=l.find(t=>t.type==='page'&&t.url.includes('v5.html'));if(!tab)await new Promise(r=>setTimeout(r,2000));}
+if(!tab){console.log('FAIL no v4 tab in /json/list');process.exit(1);}
 const ws=new WebSocket(tab.webSocketDebuggerUrl);await new Promise(r=>ws.on('open',r));
 let id=0;const pend={};ws.on('message',m=>{const j=JSON.parse(m);if(pend[j.id]){pend[j.id](j);delete pend[j.id];}});
 const ev=expr=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method:'Runtime.evaluate',params:{expression:expr,returnByValue:true,awaitPromise:true,userGesture:true}}));});
