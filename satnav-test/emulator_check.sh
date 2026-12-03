@@ -31,13 +31,18 @@ let id=0;const pend={};ws.on('message',m=>{const j=JSON.parse(m);if(pend[j.id]){
 const ev=expr=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method:'Runtime.evaluate',params:{expression:expr,returnByValue:true,awaitPromise:true,userGesture:true}}));});
 await new Promise(r=>setTimeout(r,3000));
 console.log('page ready',(await ev('document.title')).result.result.value);
+await ev(`(function(){window.__pl={calls:0,ok:0,rej:0,clipCalls:0,err:[]};var op=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){var el=this,isClip=/^data:audio/.test(el.src||'');window.__pl.calls++;if(isClip)window.__pl.clipCalls++;var r=op.apply(this,arguments);if(r&&r.then)r.then(function(){window.__pl.ok++;},function(e){window.__pl.rej++;window.__pl.err.push(e.name);});return r;};})()`);
 await ev("document.getElementById('demo2').click()");
 await new Promise(r=>setTimeout(r,40000));
 const o=(await ev('JSON.stringify({a:window.__t.LOG.audio,s:window.__t.LOG.speech})')).result.result.value;
 const dg=(await ev(`JSON.stringify({ua:navigator.userAgent,clipsMissing:!!window.__clipsMissing,nClips:Object.keys(window.SN_CLIPS||{}).length,demoStart:window.__t.LOG.demoStart,pos:window.__t.S.pos,accentNow:window.__t.zoneAt(window.__t.S.pos?window.__t.S.pos[0]:54.9,window.__t.S.pos?window.__t.S.pos[1]:-2.9),hasNorthernContinue:window.__t.hasClip('northern_continue'),instr:window.__t.LOG.instr.slice(0,14),msg:document.getElementById('msg').textContent,status:document.getElementById('navstatus').textContent,activation:navigator.userActivation&&navigator.userActivation.hasBeenActive})`)).result.result.value;
 console.log('DIAG',dg);
 const pr=(await ev(`(function(){var a=new Audio();a.src=window.SN_CLIPS&&window.SN_CLIPS.northern_continue||'';return a.play().then(function(){return 'play ok'},function(e){return 'play rejected: '+e.name+' '+e.message});})()`)).result;console.log('DIRECT PLAY',JSON.stringify(pr));
-const L=JSON.parse(o);console.log('SUMMARY clips played',L.a.length,'speech items',L.s.length,'first clips',L.a.slice(0,5).join(','));
-if(L.a.length<3||L.s.length<3){console.log('FAIL');process.exit(1);}console.log('PASS');process.exit(0);
+const L=JSON.parse(o);
+const ins=JSON.parse((await ev('JSON.stringify(window.__t.LOG.instr)')).result.result.value);
+const clipReq=ins.filter(x=>x.t==='clip').length;
+const pl=JSON.parse((await ev('JSON.stringify(window.__pl)')).result.result.value);
+console.log('SUMMARY clip requests (instr log)',clipReq,'| play() calls total',pl.calls,'on clip data sources',pl.clipCalls,'| resolved',pl.ok,'rejected',pl.rej,pl.err.join(','),'| tts items',L.s.length,'| first clips',ins.filter(x=>x.t==='clip').slice(0,5).map(x=>x.v).join(','));
+if(clipReq<3||pl.clipCalls<3||pl.rej>0||L.s.length<3){console.log('FAIL');process.exit(1);}console.log('PASS');process.exit(0);
 })().catch(e=>{console.log('ERR',e.message);process.exit(1);});
 J
