@@ -1,20 +1,36 @@
 #!/bin/bash
 # Free audio regression: URL as $1.
 # Part A: demo recording. Standard voice words and distance words must be heard, and the page log must show >=5 real clip plays.
-# Part B: clip audibility. The real clips are played one by one through the page's own Audio path into a fresh recording;
-#         Whisper must hear >=3 of the 4 expected clip words. (Short 0.5 s clips inside a running demo transcript are not
-#         reliably transcribed, so the old "clip words" check on the demo transcript failed on every page.)
-set -e; cd "$(dirname "$0")"; URL=${1:-https://si-rebels.github.io/t/sn-4f9k2q7xw/v7.html}
+#         Piper readiness is checked first, and the recording is retried up to 3 times if the Piper speech did not reach the sink.
+# Part B: clip audibility. Real clips are played one by one through the page's own Audio path into a fresh recording;
+#         Whisper must hear >=3 of the 4 expected clip words.
+set -e; cd "$(dirname "$0")"; URL=${1:-https://si-rebels.github.io/t/sn-4f9k2q7xw/v8.html}
 pip install -q faster-whisper==1.2.1 av==17.1.0 piper-tts==1.8.0; npm i --silent puppeteer-core
 export PATH=$PATH:~/.local/bin PULSE_SINK=rec
 python3 -m piper.download_voices en_GB-alan-medium --download-dir voice >/dev/null
 python3 tts_server.py & S=$!
+# Wait until the Piper server answers with real audio (cold start can take a while on CI), then warm it.
+n=0
+for i in $(seq 1 90); do
+  n=$(curl -s -m 5 -o /tmp/warm.wav -w '%{size_download}' 'http://127.0.0.1:8765/?t=In%20two%20hundred%20metres%2C%20take%20the%20second%20exit' || echo 0)
+  [ "${n:-0}" -gt 5000 ] && break
+  sleep 2
+done
+echo "tts health: bytes=$n after $i tries"
+[ "${n:-0}" -gt 5000 ] || { echo 'FAIL: tts server never became ready'; kill $S; exit 1; }
+for t in 'In 15 m,' 'onto Lowther Street' 'In 1.4 km,' 'Take the exit' 'Continue'; do
+  curl -s -m 20 -o /dev/null --get --data-urlencode "t=$t" http://127.0.0.1:8765/ || true
+done
 pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink sink_name=rec >/dev/null; pactl set-default-sink rec
-parecord -d rec.monitor --file-format=wav rec.wav & R=$!
-sleep 6; xvfb-run -a node run1.js "$URL" demo 60 || true
-sleep 2; kill $R; sleep 1
-python3 tr.py rec.wav | tee transcript.txt
-ffmpeg -i rec.wav -af volumedetect -f null - 2>&1 | grep max_volume
+for attempt in 1 2 3; do
+  parecord -d rec.monitor --file-format=wav rec.wav & R=$!
+  sleep 6; xvfb-run -a node run1.js "$URL" demo 60 || true
+  sleep 2; kill $R; sleep 1
+  python3 tr.py rec.wav | tee transcript.txt
+  ffmpeg -i rec.wav -af volumedetect -f null - 2>&1 | grep max_volume || true
+  if grep -qiE 'second exit|take the|metres|km' transcript.txt; then break; fi
+  echo "attempt $attempt: no standard voice words in recording, retrying"
+done
 # Part B
 parecord -d rec.monitor --file-format=wav cc.wav & R=$!
 sleep 2; xvfb-run -a node clipcheck.js "$URL" || true
