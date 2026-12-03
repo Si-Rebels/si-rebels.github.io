@@ -6,7 +6,7 @@ const URL=process.argv[2],MAX=+(process.argv[3]||5),STALL=process.argv[4]==='sta
 let fail=false;
 for(const kmh of [250,130,110,70,50,30]){
  const p=await b.newPage();
- await p.evaluateOnNewDocument((STALL)=>{window.requestAnimationFrame=()=>0;window.__vt=0;window.__q=[];window.__clipPlays=0;
+ await p.evaluateOnNewDocument((STALL)=>{window.requestAnimationFrame=()=>0;window.__vt=0;window.__q=[];const D0=Date.now();Date.now=()=>D0+window.__vt*1000;window.__clipPlays=0;
   const at=(d,f)=>window.__q.push({at:window.__vt+d,f});
   window.SpeechSynthesisUtterance=function(t){this.text=t;};
   Object.defineProperty(window,'speechSynthesis',{value:{speaking:false,pending:false,getVoices:()=>[],cancel(){window.__q=window.__q.filter(x=>!x.tts);},
@@ -17,7 +17,7 @@ for(const kmh of [250,130,110,70,50,30]){
   if(STALL){let tid=0;const nst=window.setTimeout.bind(window),nct=window.clearTimeout.bind(window);window.setTimeout=function(f,d){if(!(d>=1000))return nst.apply(window,arguments);const id=++tid+1e9;window.__q.push({at:window.__vt+(d||0)/1000,f,id});return id;};window.clearTimeout=function(id){if(id<1e9)return nct(id);window.__q=window.__q.filter(x=>x.id!==id);};}
  },STALL);
  await p.goto(URL,{waitUntil:'load'});await new Promise(r=>setTimeout(r,800));
- await p.evaluate(()=>window.__t.startDemo('scot'));
+ if(process.env.PRETAP)await p.evaluate(()=>{window.__t.testVoiceAccent('scottish');});await p.evaluate(k=>window.__t.startDemo(k),process.env.DEMO||'scot');
  for(let i=0;i<40;i++){if(await p.evaluate(()=>!!window.__t.demo()))break;await new Promise(r=>setTimeout(r,500));}
  const r=await p.evaluate(kmh=>{const t=window.__t;t.demo().v=kmh/3.6;const hz=0.1;let last=-9,ov=0,n=0,g=0,clips=0;
   while(t.demo()&&g++<400000){const before=t.LOG.instr.length;window.__vt+=hz;
