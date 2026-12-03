@@ -1,6 +1,6 @@
 {
   "name": "Giggle Garden (Prototype)",
-  "short_name": "LearnProto",
+  "short_name": "Giggle",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#eaf7fd",
