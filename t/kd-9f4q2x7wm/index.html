@@ -2,249 +2,172 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#7ec8e3">
-<title>Kids Learning App - PROTOTYPE</title>
+<meta name="theme-color" content="#101a3a">
+<title>Giggle Garden - PROTOTYPE</title>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-  :root { --ice:#eaf7fd; --sea:#7ec8e3; --deep:#1c5d7a; --snow:#ffffff; --gold:#ffd54a; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--ice); color:var(--deep); padding-bottom:24px; }
-  .banner { background:#b00020; color:#fff; text-align:center; font-weight:700; padding:6px 8px; font-size:14px; letter-spacing:.5px; }
-  header { display:flex; align-items:center; gap:12px; padding:12px 16px; }
-  header .penguin { width:72px; height:72px; flex:none; cursor:pointer; }
-  header h1 { font-size:20px; margin:0; }
-  header .sub { font-size:13px; opacity:.8; }
-  .tabs { display:flex; gap:6px; overflow-x:auto; padding:8px 12px; }
-  .tab { flex:none; border:2px solid var(--sea); background:var(--snow); color:var(--deep); border-radius:999px; padding:8px 14px; font-size:15px; font-weight:600; }
-  .tab.on { background:var(--sea); color:#fff; }
-  .panel { margin:0 12px 12px; background:var(--snow); border-radius:14px; padding:14px; box-shadow:0 1px 4px rgba(28,93,122,.12); }
-  .panel h2 { margin:0 0 4px; font-size:17px; }
-  .note { font-size:12px; background:#fff8e1; border:1px dashed #c9a227; border-radius:8px; padding:6px 8px; margin:8px 0; }
-  .chal { display:flex; align-items:center; gap:10px; border:1px solid #d7ecf5; border-radius:10px; padding:10px; margin:8px 0; font-size:15px; }
-  .chal.done { background:#e8f7e8; border-color:#7fbf7f; }
-  .chal .n { font-weight:700; width:22px; flex:none; }
-  .chal button { margin-left:auto; flex:none; border:none; background:var(--sea); color:#fff; border-radius:8px; padding:8px 12px; font-size:14px; font-weight:600; }
-  .chal.done button { background:#7fbf7f; }
-  .speak { background:none; border:none; font-size:20px; flex:none; cursor:pointer; }
-  .grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
-  .sticker { aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:28px; background:var(--ice); border-radius:10px; border:1px solid #d7ecf5; }
-  .sticker.got { background:var(--gold); border-color:#c9a227; }
-  .gamebtn { width:100%; border:none; border-radius:12px; padding:16px; font-size:18px; font-weight:700; background:#ccc; color:#666; }
-  .gamebtn.on { background:var(--gold); color:#5d4300; }
-  #game { display:none; text-align:center; }
-  #game .box { position:relative; height:260px; background:linear-gradient(#bfe7f7,#eaf7fd); border-radius:12px; overflow:hidden; margin-top:10px; }
-  .bubble { position:absolute; font-size:34px; cursor:pointer; user-select:none; }
-  .modal-wrap { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; padding:20px; }
-  .modal { background:#fff; border-radius:14px; padding:18px; max-width:340px; text-align:center; }
-  .modal .opts { display:flex; gap:10px; justify-content:center; margin-top:12px; }
-  .modal .opts button { font-size:30px; border:2px solid var(--sea); background:var(--ice); border-radius:12px; padding:10px 14px; }
-  footer { text-align:center; font-size:11px; opacity:.6; padding:12px; }
+  html,body { margin:0; height:100%; overflow:hidden; font-family:system-ui,-apple-system,sans-serif; }
+  body { background:#101a3a; transition:background 1.2s ease; touch-action:manipulation; }
+  .banner { position:fixed; top:0; left:0; right:0; z-index:50; background:#b00020; color:#fff; text-align:center; font-weight:700; padding:5px 8px; font-size:13px; letter-spacing:.5px; }
+  #stage { position:fixed; inset:0; }
+  .friend { position:absolute; width:34vmin; height:34vmin; margin:-17vmin 0 0 -17vmin; pointer-events:none;
+            animation:pop .45s cubic-bezier(.2,1.6,.4,1) forwards; }
+  .friend svg { width:100%; height:100%; filter:drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
+  @keyframes pop { 0%{transform:scale(0) rotate(-14deg);} 70%{transform:scale(1.12) rotate(4deg);} 100%{transform:scale(1) rotate(0);} }
+  .friend.bye { transition:opacity 1.1s ease, transform 1.1s ease; opacity:0; transform:translateY(-40px) scale(.7); }
+  .ripple { position:absolute; border:4px solid rgba(255,255,255,.65); border-radius:50%; pointer-events:none;
+            animation:rip .7s ease-out forwards; }
+  @keyframes rip { from{width:12px;height:12px;margin:-6px 0 0 -6px;opacity:.9;} to{width:46vmin;height:46vmin;margin:-23vmin 0 0 -23vmin;opacity:0;} }
+  #parentBtn { position:fixed; right:10px; bottom:10px; z-index:60; width:46px; height:46px; border-radius:50%;
+               border:none; background:rgba(255,255,255,.16); color:rgba(255,255,255,.75); font-size:19px; }
+  #parentPanel { position:fixed; inset:0; z-index:70; background:rgba(8,12,32,.96); color:#eaf2ff; display:none;
+                 overflow-y:auto; padding:52px 20px 30px; }
+  #parentPanel h1 { font-size:20px; margin:0 0 4px; } #parentPanel .sub { opacity:.7; font-size:13px; margin-bottom:16px; }
+  .card { background:rgba(255,255,255,.07); border-radius:12px; padding:14px; margin:0 0 12px; }
+  .card h2 { margin:0 0 6px; font-size:16px; }
+  .card p { margin:4px 0; font-size:14px; line-height:1.45; }
+  .tier { display:flex; gap:10px; align-items:center; padding:9px 0; border-top:1px solid rgba(255,255,255,.12); font-size:14px; }
+  .tier .dot { width:12px; height:12px; border-radius:50%; flex:none; }
+  .live { background:#57d977; } .soon { background:#5a6480; }
+  .rowbtn { display:flex; gap:10px; }
+  .rowbtn button { flex:1; border:none; border-radius:10px; padding:12px; font-size:15px; font-weight:600; background:#2a3860; color:#eaf2ff; }
+  #closePanel { position:fixed; top:52px; right:14px; z-index:71; border:none; background:#2a3860; color:#fff; border-radius:8px; padding:8px 14px; font-size:14px; display:none; }
+  footer { font-size:11px; opacity:.55; text-align:center; margin-top:10px; }
 </style>
 </head>
 <body>
-<div class="banner">PROTOTYPE - NOT FOR RELEASE - PLACEHOLDER CONTENT</div>
-<header>
-  <svg class="penguin" id="mascot" viewBox="0 0 100 100" role="img" aria-label="Penguin mascot">
-    <ellipse cx="50" cy="58" rx="30" ry="36" fill="#22384a"/>
-    <ellipse cx="50" cy="64" rx="20" ry="26" fill="#fff"/>
-    <circle cx="40" cy="40" r="5" fill="#fff"/><circle cx="60" cy="40" r="5" fill="#fff"/>
-    <circle cx="40" cy="41" r="2.4" fill="#22384a"/><circle cx="60" cy="41" r="2.4" fill="#22384a"/>
-    <path d="M44 50 L56 50 L50 58 Z" fill="#f6a821"/>
-    <path d="M34 88 Q50 96 66 88" stroke="#f6a821" stroke-width="4" fill="none"/>
-    <ellipse cx="20" cy="60" rx="7" ry="16" fill="#22384a" transform="rotate(18 20 60)"/>
-    <ellipse cx="80" cy="60" rx="7" ry="16" fill="#22384a" transform="rotate(-18 80 60)"/>
-  </svg>
-  <div>
-    <h1 id="appName">Learning with [Penguin name TBD]</h1>
-    <div class="sub">Placeholder build - all content is dummy content</div>
+<div class="banner">PROTOTYPE - NOT FOR RELEASE</div>
+<div id="stage"></div>
+<button id="parentBtn" title="Grown-ups (hold)" aria-label="Grown-ups">&#9881;</button>
+<div id="parentPanel">
+  <h1>Giggle Garden</h1>
+  <div class="sub">Grown-ups' corner - babies can't reach this (it needs a long hold to open).</div>
+  <div class="card">
+    <h2>What this is</h2>
+    <p>A first app for the tiniest players (0-1 years). Tap anywhere: a friendly face pops up with a happy sound. No reading, no rules, no way to get it wrong - just cause and effect, which is exactly what this age is learning.</p>
+    <p>No adverts, no links out, no accounts, nothing leaves the device. Works offline after the first load.</p>
   </div>
-</header>
-
-<nav class="tabs" id="ageTabs"></nav>
-
-<div class="panel">
-  <h2>Today's 10 challenges <span class="sub" id="todayLabel"></span></h2>
-  <div class="note">PLACEHOLDER: real age-appropriate challenges for this group go here. Mechanics (daily set of 10, new set each day, stickers on completion) are live.</div>
-  <div id="challenges"></div>
-</div>
-
-<div class="panel">
-  <h2>Sticker book</h2>
-  <div class="note">PLACEHOLDER sticker art. Collection persists on this device.</div>
-  <div class="grid" id="book"></div>
-</div>
-
-<div class="panel">
-  <h2>Game time</h2>
-  <div class="note">PLACEHOLDER game. Rule is live: finish today's challenges to unlock play; a random puzzle pauses the game and must be solved to continue.</div>
-  <button class="gamebtn" id="gameBtn" disabled>Finish today's challenges to unlock</button>
-  <div id="game">
-    <div class="sub" id="scoreLine">Score: 0</div>
-    <div class="box" id="box"></div>
+  <div class="card">
+    <h2>How it grows with them</h2>
+    <div class="tier"><span class="dot live"></span><span><b>Giggle (0-1)</b> - this tier: tap, pop, giggle.</span></div>
+    <div class="tier"><span class="dot soon"></span><span><b>Colours (1-2)</b> - "tap the red one": big single-colour friends, always cheered, never wrong.</span></div>
+    <div class="tier"><span class="dot soon"></span><span><b>Animals (2-3)</b> - "find the cat": pick from two big faces.</span></div>
+    <div class="tier"><span class="dot soon"></span><span><b>Numbers (3+)</b> - counting taps: one friend, two friends, three friends.</span></div>
   </div>
-</div>
-
-<div class="modal-wrap" id="puzzleWrap">
-  <div class="modal">
-    <h2>Puzzle pause!</h2>
-    <div>PLACEHOLDER puzzle: tap the star to keep playing</div>
-    <div class="opts" id="puzzleOpts"></div>
+  <div class="card">
+    <h2>Settings</h2>
+    <div class="rowbtn"><button id="sndBtn">Sound: on</button><button id="calmBtn">Colours: bold</button></div>
+    <p style="margin-top:10px">"Calm" colours lowers the contrast for winding down before naps.</p>
   </div>
+  <footer>Prototype build by SI Rebels for Mercedes - placeholder art and sounds, final polish to follow.</footer>
 </div>
-
-<footer>Prototype shell - no adverts, no external links, works offline after first load.</footer>
-
+<button id="closePanel">Close</button>
 <script>
 (function(){
 "use strict";
-// ---------- config ----------
-var AGES = ["0-1","2-3","4-5","6-7","8-9","9-10"]; // six sections spanning 0-10
-var STICKERS = ["\u2B50","\uD83D\uDC1F","\u2744\uFE0F","\uD83C\uDF08","\uD83E\uDDCA","\uD83D\uDC20","\uD83C\uDF1F","\uD83C\uDF80","\uD83C\uDF6D","\uD83D\uDC27"];
-var STORE = "kidsapp-proto-v1";
+var stage = document.getElementById("stage");
+var FRIENDS = [
+ {name:"cat",   bg:"#ffd54a", svg:catSvg},
+ {name:"bear",  bg:"#ff8a65", svg:bearSvg},
+ {name:"bunny", bg:"#f48fb1", svg:bunnySvg},
+ {name:"panda", bg:"#eceff1", svg:pandaSvg},
+ {name:"frog",  bg:"#81c784", svg:frogSvg},
+ {name:"owl",   bg:"#90caf9", svg:owlSvg}
+];
+var BGS_BOLD = ["#101a3a","#3a0d2e","#0d2e1c","#33250a","#26093a","#0a2533"];
+var BGS_CALM = ["#5a6a8a","#7a6a80","#5f7a70","#8a7a5f","#6f6a8a","#5f7a8a"];
+var calm = false, soundOn = true, bgIx = 0, taps = 0;
+var live = []; // on-screen friends
 
-// ---------- tiny date-seeded RNG ----------
-function seedFromDate(d){ var s = d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); return s; }
-function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
-var today = new Date(); var seed = seedFromDate(today);
-var rng = mulberry32(seed);
-
-// ---------- state ----------
-function load(){ try{ return JSON.parse(localStorage.getItem(STORE)) || {}; }catch(e){ return {}; } }
-function save(s){ try{ localStorage.setItem(STORE, JSON.stringify(s)); }catch(e){} }
-var state = load();
-var dayKey = "d"+seed;
-if(!state[dayKey]) state[dayKey] = {done:[false,false,false,false,false,false,false,false,false,false]};
-var day = state[dayKey];
-
-var age = state.age || AGES[0];
-
-// ---------- speech ----------
-function say(text){
-  try{
-    if(!("speechSynthesis" in window)) return;
-    speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.95; u.pitch = 1.4; // soft, happy-ish on device voices
-    speechSynthesis.speak(u);
-  }catch(e){}
+function catSvg(){ return face("#ffd54a","#c9a227", ears("pointy"), eyes(), smile()); }
+function bearSvg(){ return face("#c98a5a","#a06a3f", ears("round"), eyes(), smile()); }
+function bunnySvg(){ return face("#f8bbd0","#e89bb8", ears("long"), eyes(), smile()); }
+function pandaSvg(){ return face("#f5f5f5","#333", ears("round","#333"), pandaEyes(), smile("#333")); }
+function frogSvg(){ return face("#81c784","#5da362", frogEyes(), null, smile("#2e5b31",true)); }
+function owlSvg(){ return face("#90caf9","#6fa8dc", ears("pointy"), owlEyes(), beak()); }
+function face(main,shade,extra,ey,mouth){
+ return '<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="38" fill="'+main+'" stroke="'+shade+'" stroke-width="3"/>'+(extra||"")+(ey||"")+(mouth||"")+'</svg>';
+}
+function ears(kind,col){
+ col = col || "inherit";
+ if(kind==="pointy") return '<path d="M22 26 L30 4 L42 20 Z" fill="'+(col==="inherit"?"#ffd54a":col)+'"/><path d="M78 26 L70 4 L58 20 Z" fill="'+(col==="inherit"?"#ffd54a":col)+'"/>';
+ if(kind==="long") return '<ellipse cx="34" cy="12" rx="8" ry="16" fill="#f8bbd0" stroke="#e89bb8" stroke-width="2"/><ellipse cx="66" cy="12" rx="8" ry="16" fill="#f8bbd0" stroke="#e89bb8" stroke-width="2"/>';
+ return '<circle cx="24" cy="24" r="11" fill="'+(col==="inherit"?"#c98a5a":col)+'"/><circle cx="76" cy="24" r="11" fill="'+(col==="inherit"?"#c98a5a":col)+'"/>';
+}
+function eyes(){
+ return '<circle cx="36" cy="48" r="7.5" fill="#fff"/><circle cx="64" cy="48" r="7.5" fill="#fff"/><circle cx="37" cy="49" r="3.6" fill="#22384a"/><circle cx="63" cy="49" r="3.6" fill="#22384a"/><circle cx="38.4" cy="47.6" r="1.2" fill="#fff"/><circle cx="64.4" cy="47.6" r="1.2" fill="#fff"/>';
+}
+function pandaEyes(){
+ return '<ellipse cx="35" cy="47" rx="10" ry="12" fill="#333"/><ellipse cx="65" cy="47" rx="10" ry="12" fill="#333"/><circle cx="36" cy="46" r="3.4" fill="#fff"/><circle cx="64" cy="46" r="3.4" fill="#fff"/>';
+}
+function frogEyes(){
+ return '<circle cx="30" cy="30" r="12" fill="#81c784" stroke="#5da362" stroke-width="3"/><circle cx="70" cy="30" r="12" fill="#81c784" stroke="#5da362" stroke-width="3"/><circle cx="30" cy="30" r="5" fill="#22384a"/><circle cx="70" cy="30" r="5" fill="#22384a"/>';
+}
+function owlEyes(){
+ return '<circle cx="36" cy="46" r="12" fill="#fff" stroke="#6fa8dc" stroke-width="2"/><circle cx="64" cy="46" r="12" fill="#fff" stroke="#6fa8dc" stroke-width="2"/><circle cx="36" cy="47" r="5" fill="#22384a"/><circle cx="64" cy="47" r="5" fill="#22384a"/>';
+}
+function beak(){ return '<path d="M44 60 L56 60 L50 72 Z" fill="#f6a821"/>'; }
+function smile(col,wide){
+ col = col || "#8a6d00";
+ var d = wide ? "M28 62 Q50 86 72 62" : "M34 66 Q50 80 66 66";
+ return '<path d="'+d+'" stroke="'+col+'" stroke-width="4.5" fill="none" stroke-linecap="round"/>';
 }
 
-// ---------- challenges (placeholder content, live mechanics) ----------
-var SUBJECTS = ["words","counting","shapes","sounds","colours"];
-var todays = [];
-(function(){
-  for(var i=0;i<10;i++){
-    var subj = SUBJECTS[Math.floor(rng()*SUBJECTS.length)];
-    todays.push("Challenge " + (i+1) + " (" + subj + ") - placeholder for age " + age);
-  }
-})();
-
-function renderAges(){
-  var t = document.getElementById("ageTabs"); t.innerHTML = "";
-  AGES.forEach(function(a){
-    var b = document.createElement("button");
-    b.className = "tab" + (a===age ? " on" : "");
-    b.textContent = a;
-    b.onclick = function(){ age = a; state.age = a; save(state); renderAll(); };
-    t.appendChild(b);
-  });
+// ---------- gentle generative sound (WebAudio, no files) ----------
+var AC = null;
+function audio(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==="suspended") AC.resume(); return AC; }
+function plink(){
+ if(!soundOn) return; var ac = audio(); if(!ac) return;
+ var scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5]; // C major pentatonic-ish
+ var n = 2 + Math.floor(Math.random()*3); var t0 = ac.currentTime;
+ for(var i=0;i<n;i++){
+   var o = ac.createOscillator(), g = ac.createGain();
+   o.type = "sine"; o.frequency.value = scale[Math.floor(Math.random()*scale.length)];
+   var t = t0 + i*0.09;
+   g.gain.setValueAtTime(0.0001, t);
+   g.gain.exponentialRampToValueAtTime(0.16, t+0.02);
+   g.gain.exponentialRampToValueAtTime(0.0001, t+0.5);
+   o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+0.55);
+ }
 }
 
-function renderChallenges(){
-  var c = document.getElementById("challenges"); c.innerHTML = "";
-  document.getElementById("todayLabel").textContent = "- " + today.toDateString();
-  todays.forEach(function(txt,i){
-    var row = document.createElement("div");
-    row.className = "chal" + (day.done[i] ? " done" : "");
-    var n = document.createElement("span"); n.className="n"; n.textContent=(i+1);
-    var body = document.createElement("span"); body.textContent = txt;
-    var sp = document.createElement("button"); sp.className="speak"; sp.textContent="\uD83D\uDD0A"; sp.title="Read aloud";
-    sp.onclick=function(){ say(txt.replace(/placeholder.*/i,"")); };
-    var btn = document.createElement("button");
-    btn.textContent = day.done[i] ? "Done" : "Mark done";
-    btn.disabled = day.done[i];
-    btn.onclick = function(){
-      day.done[i] = true; save(state);
-      say("Well done! You earned a sticker!");
-      renderAll();
-    };
-    row.appendChild(n); row.appendChild(body); row.appendChild(sp); row.appendChild(btn);
-    c.appendChild(row);
-  });
+// ---------- play ----------
+function spawn(x,y){
+ taps++;
+ var f = FRIENDS[Math.floor(Math.random()*FRIENDS.length)];
+ var el = document.createElement("div");
+ el.className = "friend"; el.style.left = x+"px"; el.style.top = y+"px";
+ el.innerHTML = f.svg();
+ stage.appendChild(el);
+ var r = document.createElement("div");
+ r.className = "ripple"; r.style.left = x+"px"; r.style.top = y+"px"; r.style.borderColor = f.bg;
+ stage.appendChild(r);
+ setTimeout(function(){ r.remove(); }, 750);
+ plink();
+ live.push(el);
+ if(live.length > 6){ var old = live.shift(); old.classList.add("bye"); setTimeout(function(){ old.remove(); }, 1150); }
+ if(taps % 8 === 0){ bgIx = (bgIx+1) % BGS_BOLD.length; document.body.style.background = (calm?BGS_CALM:BGS_BOLD)[bgIx]; }
 }
+stage.addEventListener("pointerdown", function(e){ spawn(e.clientX, e.clientY); });
 
-function renderBook(){
-  var g = document.getElementById("book"); g.innerHTML = "";
-  STICKERS.forEach(function(ic,i){
-    var d = document.createElement("div");
-    d.className = "sticker" + (day.done[i] ? " got" : "");
-    d.textContent = day.done[i] ? ic : "?";
-    g.appendChild(d);
-  });
-}
-
-// ---------- game (placeholder) ----------
-var playing=false, score=0, puzzleTimer=null;
-function allDone(){ return day.done.every(function(x){return x;}); }
-function renderGame(){
-  var btn = document.getElementById("gameBtn");
-  if(allDone()){ btn.disabled=false; btn.className="gamebtn on"; btn.textContent = playing ? "Stop game" : "Play! (unlocked for today)"; }
-  else { btn.disabled=true; btn.className="gamebtn"; btn.textContent="Finish today's challenges to unlock (" + day.done.filter(Boolean).length + "/10)"; }
-}
-document.getElementById("gameBtn").onclick = function(){
-  if(!allDone()) return;
-  playing = !playing;
-  document.getElementById("game").style.display = playing ? "block" : "none";
-  if(playing){ score=0; updScore(); spawnBubble(); schedulePuzzle(); say("Game time!"); }
-  else { clearTimeout(puzzleTimer); document.getElementById("box").innerHTML=""; }
-  renderGame();
+// ---------- parent gate (long hold) ----------
+var panel = document.getElementById("parentPanel"), closeB = document.getElementById("closePanel"), holdT = null;
+var pb = document.getElementById("parentBtn");
+pb.addEventListener("pointerdown", function(){ holdT = setTimeout(openPanel, 1600); });
+["pointerup","pointerleave","pointercancel"].forEach(function(ev){ pb.addEventListener(ev, function(){ clearTimeout(holdT); }); });
+function openPanel(){ panel.style.display = "block"; closeB.style.display = "block"; }
+closeB.onclick = function(){ panel.style.display = "none"; closeB.style.display = "none"; };
+document.getElementById("sndBtn").onclick = function(){ soundOn = !soundOn; this.textContent = "Sound: " + (soundOn?"on":"off"); };
+document.getElementById("calmBtn").onclick = function(){
+ calm = !calm; this.textContent = "Colours: " + (calm?"calm":"bold");
+ document.body.style.background = (calm?BGS_CALM:BGS_BOLD)[bgIx];
 };
-function updScore(){ document.getElementById("scoreLine").textContent = "Score: " + score; }
-function spawnBubble(){
-  if(!playing) return;
-  var box = document.getElementById("box"); box.innerHTML="";
-  var b = document.createElement("div"); b.className="bubble"; b.textContent="\uD83E\uDEBE";
-  b.style.left = (10+Math.random()*70) + "%"; b.style.top = (10+Math.random()*70) + "%";
-  b.onclick = function(){ score++; updScore(); spawnBubble(); };
-  box.appendChild(b);
-}
-function schedulePuzzle(){
-  clearTimeout(puzzleTimer);
-  puzzleTimer = setTimeout(showPuzzle, 15000 + Math.random()*25000); // random pause
-}
-function showPuzzle(){
-  if(!playing) return;
-  var wrap = document.getElementById("puzzleWrap");
-  var opts = document.getElementById("puzzleOpts"); opts.innerHTML="";
-  var icons = ["\uD83D\uDC20","\uD83D\uDC1F","\uD83C\uDF08"]; var starPos = Math.floor(Math.random()*3);
-  for(var i=0;i<3;i++){
-    (function(i){
-      var b = document.createElement("button");
-      b.textContent = (i===starPos) ? "\u2B50" : icons[i];
-      b.onclick = function(){
-        if(i===starPos){ wrap.style.display="none"; say("Great job!"); schedulePuzzle(); }
-        else say("Try again!");
-      };
-      opts.appendChild(b);
-    })(i);
-  }
-  wrap.style.display="flex";
-}
-
-// ---------- mascot ----------
-document.getElementById("mascot").onclick = function(){
-  say("Hello! I'm your learning friend! My name is not decided yet!");
-};
-
-function renderAll(){ renderAges(); renderChallenges(); renderBook(); renderGame(); }
-renderAll();
 
 // ---------- offline ----------
-if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("sw.js").catch(function(){});
-}
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
 })();
 </script>
 </body>
