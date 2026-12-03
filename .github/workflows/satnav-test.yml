@@ -12,6 +12,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: audio-run, path: "satnav-test/rec.wav\nsatnav-test/transcript.txt"}
+  overlap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd satnav-test && npm i --silent puppeteer-core
+      - run: node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/v5.html 5
+      - name: speech that never ends (Android quirk)
+        run: node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/v5.html 5 stall
   emulator:
     runs-on: ubuntu-latest
     steps:
