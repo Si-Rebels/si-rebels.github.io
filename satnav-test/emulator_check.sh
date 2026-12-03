@@ -16,14 +16,25 @@ adb shell cat /proc/net/unix | grep chrome_devtools_remote || echo "NO DEVTOOLS 
 adb forward tcp:9222 localabstract:chrome_devtools_remote
 for i in $(seq 1 30); do curl -sf http://127.0.0.1:9222/json/version && break; sleep 2; done
 adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png ./emulator.png || true
-node - <<'J'
-const pp=require('puppeteer-core');
-(async()=>{const b=await pp.connect({browserURL:'http://127.0.0.1:9222'});
-let p;for(let i=0;i<20&&!p;i++){p=(await b.pages()).find(x=>x.url().includes('v3.html'));if(!p)await new Promise(r=>setTimeout(r,2000));}
-if(!p){console.log('page not found',(await b.pages()).map(x=>x.url()));process.exit(1);}
+curl -s http://127.0.0.1:9222/json/list | head -40
+curl -s -X PUT "http://127.0.0.1:9222/json/new?$URL" > /dev/null || true
+sleep 15
+npm i --silent ws
+node - "$URL" <<'J'
+const WebSocket=require('ws'),http=require('http');
+const get=u=>new Promise((res,rej)=>http.get(u,r=>{let d='';r.on('data',c=>d+=c);r.on('end',()=>res(d));}).on('error',rej));
+(async()=>{
+let tab;for(let i=0;i<30&&!tab;i++){const l=JSON.parse(await get('http://127.0.0.1:9222/json/list'));tab=l.find(t=>t.type==='page'&&t.url.includes('v3.html'));if(!tab)await new Promise(r=>setTimeout(r,2000));}
+if(!tab){console.log('FAIL no v3 tab in /json/list');process.exit(1);}
+const ws=new WebSocket(tab.webSocketDebuggerUrl);await new Promise(r=>ws.on('open',r));
+let id=0;const pend={};ws.on('message',m=>{const j=JSON.parse(m);if(pend[j.id]){pend[j.id](j);delete pend[j.id];}});
+const ev=expr=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method:'Runtime.evaluate',params:{expression:expr,returnByValue:true,userGesture:true}}));});
 await new Promise(r=>setTimeout(r,3000));
-await p.evaluate(()=>document.getElementById('demo2').click());await new Promise(r=>setTimeout(r,40000));
-const L=await p.evaluate(()=>window.__t.LOG);
-console.log('clips',L.audio.length,'speech',L.speech.length);
-if(L.audio.length<3||L.speech.length<3){console.log('FAIL');process.exit(1);}console.log('PASS');process.exit(0);})().catch(e=>{console.log('ERR',e.message);process.exit(1);});
+console.log('page ready',(await ev('document.title')).result.result.value);
+await ev("document.getElementById('demo2').click()");
+await new Promise(r=>setTimeout(r,40000));
+const o=(await ev('JSON.stringify({a:window.__t.LOG.audio,s:window.__t.LOG.speech})')).result.result.value;
+const L=JSON.parse(o);console.log('SUMMARY clips played',L.a.length,'speech items',L.s.length,'first clips',L.a.slice(0,5).join(','));
+if(L.a.length<3||L.s.length<3){console.log('FAIL');process.exit(1);}console.log('PASS');process.exit(0);
+})().catch(e=>{console.log('ERR',e.message);process.exit(1);});
 J
