@@ -1,0 +1,362 @@
+<!doctype html><html lang="en-GB"><head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prototype Sat Nav v6</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#111;overflow:hidden;color:#fff}
+#map{position:fixed;inset:0}
+#proto{position:fixed;top:0;left:0;right:0;z-index:2000;background:#b00020;color:#fff;font-size:12px;text-align:center;padding:2px;pointer-events:none}
+#banner{position:fixed;left:8px;right:8px;top:24px;z-index:1000;background:rgba(16,16,16,.95);border-radius:14px;padding:12px 14px;box-shadow:0 4px 18px #0008}
+#man{font-size:24px;line-height:1.2;font-weight:700}
+#sub{font-size:15px;color:#9fd;margin-top:4px}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:rgba(20,20,20,.97);border-radius:16px 16px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));max-height:62vh;overflow:auto;box-shadow:0 -4px 18px #0008}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.lbl{width:44px;font-size:13px;color:#aaa;flex:none}
+input{flex:1;min-width:0;font-size:16px;padding:12px;border-radius:10px;border:1px solid #555;background:#222;color:#fff}
+button{font-size:16px;padding:12px 14px;border-radius:10px;border:0;background:#31456b;color:#fff;font-weight:600}
+button.primary{background:#1f8f4e;font-size:18px;padding:14px;width:100%}
+button.danger{background:#a33}
+button.small{font-size:14px;padding:10px 10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{flex:1 1 auto}
+#sug{margin:-4px 0 8px 52px;background:#262626;border-radius:10px;overflow:hidden}
+#sug div{padding:12px;border-bottom:1px solid #333;font-size:15px}
+#sug div:last-child{border:0}
+#msg{font-size:13px;color:#ffd27a;min-height:16px;margin:2px 0 8px}
+#steps{font-size:14px;color:#ccc;line-height:1.5}
+#steps b{color:#fff}
+#voice{font-size:12px;color:#aaa;margin-top:8px}
+.hide{display:none!important}
+.arrow{font-size:28px;line-height:28px;color:#39f;text-shadow:0 0 4px #000}
+.pin{font-size:30px;line-height:30px;filter:drop-shadow(0 0 3px #000)}
+#credit{font-size:11px;color:#8a8a8a;margin-top:10px;line-height:1.45;border-top:1px solid #333;padding-top:8px}
+#credit a{color:#9bd}
+#vbtn{width:100%;margin-top:8px;background:#3a3a3a}
+</style></head><body>
+<div id="proto">PROTOTYPE / TEST BUILD. Not for use while driving.</div>
+<div id="map"></div>
+<div id="banner"><div id="man">Where to?</div><div id="sub">Type a place below, or tap the map to drop a pin.</div></div>
+
+<div id="sheet">
+ <div id="plan">
+  <div class="row"><span class="lbl">From</span><input id="from" placeholder="My location" autocomplete="off"><button id="loc" class="small">Use my location</button></div>
+  <div class="row"><span class="lbl">To</span><input id="dest" placeholder="Search a place, or tap the map" autocomplete="off"></div>
+  <div id="sug" class="hide"></div>
+  <div id="msg"></div>
+  <button id="route" class="primary">Show route</button>
+  <div class="btns" style="margin-top:8px"><button id="demo">Demo drive (London)</button><button id="demo2">Demo: England to Scotland</button></div>
+  <div class="btns" style="margin-top:8px"><button id="tv-std" class="small">Standard</button><button id="tv-sco" class="small">Scottish</button><button id="tv-wel" class="small">Welsh</button><button id="tv-nor" class="small">Northern</button></div>
+  <div id="steps" style="margin-top:10px"><b>How to use:</b> 1. Choose where to go. 2. Tap Show route. 3. Tap Start. Allow location when asked, or type a From place.</div>
+  <div id="voice"></div>
+  <button id="vbtn">About voices</button>
+  <div id="credit" class="hide">Regional voice clips adapted from the Google Crowdsourced UK and Ireland English Dialect speech data set (OpenSLR 83), CC BY-SA 4.0, <a href="https://www.openslr.org/83/" target="_blank" rel="noopener">https://www.openslr.org/83/</a> . Clips were cut and joined from the original recordings. No endorsement is implied. Prototype map data &copy; OpenStreetMap contributors. Routing by the OSRM demo server.</div>
+ </div>
+ <div id="ready" class="hide">
+  <div id="sum" style="font-size:18px;font-weight:700;margin-bottom:8px"></div>
+  <button id="start" class="primary">Start</button>
+  <div class="btns" style="margin-top:8px"><button id="change">Change route</button><button id="testvoice2">Test voice</button></div>
+ </div>
+ <div id="nav" class="hide">
+  <div id="remain" style="font-size:16px;margin-bottom:8px"></div>
+  <div class="btns"><button id="mute">Mute</button><button id="end" class="danger">End navigation</button></div>
+  <div id="navstatus" style="font-size:12px;color:#aaa;margin-top:8px"></div>
+ </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="clips2.js" onerror="window.__clipsMissing=true"></script>
+<script>
+(function(){
+"use strict";
+var OSRM="https://router.project-osrm.org/route/v1/driving/";
+var NOMINATIM="https://nominatim.openstreetmap.org/search";
+var $=function(i){return document.getElementById(i);};
+var WEAK=["northern_keep_left","northern_third_exit","northern_turn_left","northern_you_have_reached","scottish_continue","scottish_keep_left"];
+var LOG={audio:[],speech:[],instr:[]};
+
+var ZONES=[{"id":1,"name":"Greater London","lat":51.51,"lon":-0.13,"rkm":25,"accent":"standard"},{"id":2,"name":"Home Counties and Thames Valley","lat":51.45,"lon":-0.95,"rkm":45,"accent":"standard"},{"id":3,"name":"Kent and Sussex coast","lat":50.95,"lon":0.45,"rkm":50,"accent":"standard"},{"id":4,"name":"Hampshire and Dorset","lat":50.85,"lon":-1.5,"rkm":50,"accent":"standard"},{"id":5,"name":"Devon and Cornwall","lat":50.45,"lon":-4.4,"rkm":80,"accent":"standard"},{"id":6,"name":"Somerset, Bristol and Gloucestershire","lat":51.45,"lon":-2.6,"rkm":50,"accent":"standard"},{"id":7,"name":"Wiltshire and Oxfordshire","lat":51.6,"lon":-1.75,"rkm":45,"accent":"standard"},{"id":8,"name":"East Anglia: Norfolk and Suffolk","lat":52.6,"lon":1,"rkm":60,"accent":"standard"},{"id":9,"name":"Essex and Cambridgeshire","lat":52,"lon":0.5,"rkm":55,"accent":"standard"},{"id":10,"name":"Lincolnshire and the Fens","lat":53.1,"lon":-0.2,"rkm":60,"accent":"standard"},{"id":11,"name":"East Midlands: Nottingham, Leicester, Derby","lat":52.85,"lon":-1.25,"rkm":50,"accent":"standard"},{"id":12,"name":"West Midlands: Birmingham and Black Country","lat":52.5,"lon":-2,"rkm":35,"accent":"standard"},{"id":13,"name":"Shropshire, Herefordshire and Staffordshire","lat":52.65,"lon":-2.75,"rkm":55,"accent":"standard"},{"id":14,"name":"Stoke and the Potteries","lat":53,"lon":-2.18,"rkm":20,"accent":"standard"},{"id":15,"name":"Liverpool and Merseyside","lat":53.4,"lon":-2.95,"rkm":25,"accent":"northern"},{"id":16,"name":"Manchester and Greater Manchester","lat":53.48,"lon":-2.24,"rkm":30,"accent":"northern"},{"id":17,"name":"Lancashire and Cumbria","lat":54.6,"lon":-2.8,"rkm":70,"accent":"northern"},{"id":18,"name":"Yorkshire: West and South","lat":53.75,"lon":-1.55,"rkm":50,"accent":"northern"},{"id":19,"name":"North Yorkshire and the East Riding","lat":54,"lon":-0.9,"rkm":60,"accent":"northern"},{"id":20,"name":"Teesside and Durham","lat":54.6,"lon":-1.35,"rkm":35,"accent":"northern"},{"id":21,"name":"Tyneside and Northumberland","lat":55,"lon":-1.6,"rkm":55,"accent":"northern"},{"id":22,"name":"South Wales: Cardiff, Swansea and the Valleys","lat":51.7,"lon":-3.4,"rkm":60,"accent":"welsh"},{"id":23,"name":"Mid and North Wales","lat":52.8,"lon":-3.8,"rkm":90,"accent":"welsh"},{"id":24,"name":"Southern Scotland: Borders, Lothians, Dumfries","lat":55.65,"lon":-3.2,"rkm":110,"accent":"scottish"},{"id":25,"name":"Glasgow and the Central Belt west","lat":55.86,"lon":-4.25,"rkm":35,"accent":"scottish"},{"id":26,"name":"Highlands and Islands","lat":57.4,"lon":-4.8,"rkm":150,"accent":"scottish"},{"id":27,"name":"North-east Scotland: Aberdeen and the Doric","lat":57.3,"lon":-2.4,"rkm":60,"accent":"scottish"},{"id":28,"name":"Northern Ireland: Belfast and the east","lat":54.6,"lon":-5.9,"rkm":45,"accent":"standard"},{"id":29,"name":"Northern Ireland west and the border counties","lat":54.6,"lon":-7.2,"rkm":60,"accent":"standard"}];
+
+var DEMO={speedKmh:50,route:[[51.50290,-0.15210],[51.50360,-0.15120],[51.50450,-0.15010],[51.50580,-0.14860],[51.50750,-0.14700],[51.50920,-0.14540],[51.51090,-0.14350],[51.51260,-0.14230],[51.51400,-0.14160],[51.51520,-0.14190]]};
+var DEMOS={
+ london:{from:[51.5029,-0.1521],to:[51.5152,-0.1419],speed:50,label:"Hyde Park Corner to Oxford Circus"},
+ scot:{from:[54.8926,-2.9329],to:[55.1196,-3.3532],speed:250,label:"Carlisle to Lockerbie, sped up"}
+};
+var map=L.map("map",{zoomControl:false,attributionControl:true}).setView([54.2,-2.6],7);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+var arrow=L.marker([0,0],{icon:L.divIcon({className:"",html:"<div class='arrow'>\u25B2</div>",iconSize:[28,28],iconAnchor:[14,14]}),opacity:0}).addTo(map);
+var destPin=null,fromPin=null,routeLine=null;
+var S={mode:"plan",from:null,dest:null,destName:"",steps:[],stepIdx:0,spoken:{},routePts:null,offCount:0,pos:null,muted:false,fromIsGps:true,seq:0};
+var demo=null,watchId=null,lock=null;
+
+function hav(a,b){var R=6371000,p=Math.PI/180,dLat=(b[0]-a[0])*p,dLon=(b[1]-a[1])*p;
+ var x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a[0]*p)*Math.cos(b[0]*p)*Math.sin(dLon/2)*Math.sin(dLon/2);return 2*R*Math.asin(Math.min(1,Math.sqrt(x)));}
+function brg(a,b){var p=Math.PI/180,y=Math.sin((b[1]-a[1])*p)*Math.cos(b[0]*p);
+ var x=Math.cos(a[0]*p)*Math.sin(b[0]*p)-Math.sin(a[0]*p)*Math.cos(b[0]*p)*Math.cos((b[1]-a[1])*p);return (Math.atan2(y,x)/p+360)%360;}
+function segDist(p,a,b){if(hav(a,b)<1)return hav(p,a);var k=Math.cos(p[0]*Math.PI/180);
+ var ax=(b[1]-a[1])*k,ay=b[0]-a[0],px=(p[1]-a[1])*k,py=p[0]-a[0],t=(px*ax+py*ay)/(ax*ax+ay*ay);t=Math.max(0,Math.min(1,t));
+ return hav(p,[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}
+function fmtD(d){return d>999?(d/1000).toFixed(1)+" km":Math.round(d)+" m";}
+function msg(t){$("msg").textContent=t||"";}
+function banner(t,s){$("man").textContent=t;$("sub").textContent=s||"";}
+function show(which){["plan","ready","nav"].forEach(function(k){$(k).classList.toggle("hide",k!==which);});S.mode=which==="nav"?"nav":which;}
+
+function zoneAt(lat,lon){var best=1e9,ba="standard",i,z,d;
+ for(i=0;i<ZONES.length;i++){z=ZONES[i];d=hav([lat,lon],[z.lat,z.lon])/1000/z.rkm;if(d<best){best=d;ba=z.accent;}}
+ return best>1.5?"standard":ba;}
+
+// ---------- voice + clips ----------
+var voice=null,audioEl=null;
+function clips(){return window.SN_CLIPS||{};}
+function hasClip(k){var c=clips();return !!(c[k]&&typeof c[k]==="string");}
+function pickVoice(){var vs=(window.speechSynthesis&&speechSynthesis.getVoices&&speechSynthesis.getVoices())||[];
+ voice=vs.filter(function(v){return /^en[-_]GB/i.test(v.lang);})[0]||vs.filter(function(v){return /^en/i.test(v.lang);})[0]||null;
+ var t=!("speechSynthesis" in window)?"Voice: not supported in this browser":
+   voice?("Voice: "+voice.name+" ("+voice.lang+")"):"Voice: phone default (no English voice list yet)";
+ $("voice").textContent=t;}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function say(text){LOG.speech.push(text);LOG.instr.push({t:"tts",v:text});speak(text);}
+function speak(text){
+ if(S.muted)return false;
+ try{if(!("speechSynthesis" in window))return false;
+  var u=new SpeechSynthesisUtterance(text);u.lang="en-GB";u.rate=1;if(voice)u.voice=voice;
+  if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
+  speechSynthesis.speak(u);return true;}catch(e){return false;}}
+function getAudio(){if(!audioEl){try{audioEl=new Audio();}catch(e){audioEl=null;}}return audioEl;}
+function unlockAudio(){var a=getAudio();if(!a)return;try{a.muted=true;a.src="data:audio/mpeg;base64,AAAA";var p=a.play();if(p&&p.then)p.then(function(){a.pause();a.currentTime=0;a.muted=false;},function(){a.muted=false;});}catch(e){}}
+function playClip(key,done){var a=getAudio();LOG.audio.push(key);LOG.instr.push({t:"clip",v:key});
+ if(!a||S.muted){if(done)done();return;}
+ try{a.muted=false;a.src=clips()[key];a.onended=function(){a.onended=null;if(done)done();};a.onerror=function(){a.onerror=null;if(done)done();};
+  var fd=false,fin=function(){if(!fd){fd=true;if(done)done();}};a.onended=function(){a.onended=null;fin();};a.onerror=function(){a.onerror=null;fin();};setTimeout(fin,2500); /* watchdog */
+  var p=a.play();if(p&&p.then)p.then(null,fin);}
+ catch(e){if(done)done();}}
+function speakTTS(text,done){
+ if(!("speechSynthesis" in window)||S.muted){if(done)done();return;}
+ LOG.speech.push(text);LOG.instr.push({t:"tts",v:text});
+ try{var u=new SpeechSynthesisUtterance(text);u.lang="en-GB";u.rate=1;if(voice)u.voice=voice;
+  var fired=false,wd=null;function fin(){if(!fired){fired=true;if(wd)clearTimeout(wd);if(done)done();}}
+  u.onend=fin;u.onerror=fin;
+  wd=setTimeout(fin,Math.max(1500,text.split(/\s+/).length*450+800)); /* watchdog: some Android voices never fire onend */
+  speechSynthesis.speak(u);}catch(e){if(done)done();}}
+function runParts(parts){var my=++S.seq,finished=false;S.busyStep=S.stepIdx;S.busyAt=Date.now();function next(){if(finished||my!==S.seq)return;
+  if(!parts.length){finished=true;if(my===S.seq)S.busyStep=null;return;}var p=parts.shift();
+  if(p.clip)playClip(p.clip,next);else speakTTS(p.tts,next);}
+ next();}
+function clipFor(step,accent){
+ if(accent==="standard")return null;
+ if(step.arrive){if(hasClip(accent+"_you_have_arrived"))return accent+"_you_have_arrived";
+  if(hasClip(accent+"_you_have_reached"))return accent+"_you_have_reached";return null;}
+ if(!step.key)return null;var k=accent+"_"+step.key;
+ if(WEAK.indexOf(k)>=0)return null;return hasClip(k)?k:null;}
+function bandsFor(th,stepLen){var out=[],k,b;for(k=0;k<th.length;k++){b=Math.min(th[k],stepLen);if(out.indexOf(b)<0)out.push(b);}return out;}
+function fireBands(ns,ni,dd,stepLen,th){
+ var b=bandsFor(th,stepLen),k,crossed=[];
+ for(k=0;k<b.length;k++){if(dd<b[k])crossed.push(k);}
+ if(!crossed.length)return -1;
+ var fireK=crossed[crossed.length-1];
+ if(S.spoken[ni+":"+b[fireK]])return -1;
+ if(S.busyStep===S.stepIdx&&Date.now()-S.busyAt<6000)return -1;   // never start while this step is still speaking
+ for(k=0;k<crossed.length-1;k++){S.spoken[ni+":"+b[k]]=1;}  // larger crossed bands are marked spoken
+ S.spoken[ni+":"+b[fireK]]=1;
+ speakInstruction(ns,b[fireK]);
+ return b[fireK];}
+function speakInstruction(step,distM){
+ var accent=zoneAt(S.pos?S.pos[0]:step.lat,S.pos?S.pos[1]:step.lon),key=clipFor(step,accent),parts=[];
+ if(key){if(distM!=null)parts.push({tts:"In "+fmtD(distM)+","});parts.push({clip:key});
+  if(step.name)parts.push({tts:"onto "+step.name});}
+ else{var full=(distM!=null?("In "+fmtD(distM)+", "):"")+step.man;parts=[{tts:full}];}
+ LOG.instr.push({t:"accent",v:accent+"|"+(key||"standard")});
+ runParts(parts);}
+function testVoiceAccent(accent){unlockAudio();pickVoice();var k=accent==="standard"?null:(hasClip(accent+"_turn_left")?accent+"_turn_left":null);
+ if(accent==="standard"){runParts([{tts:"In three hundred metres, turn left. This is the standard voice."}]);msg("Standard browser voice.");return;}
+ if(!k){runParts([{tts:"In three hundred metres, turn left. This is the standard voice, because the "+accent+" clip for turn left is not in the pack."}]);
+  msg("No "+accent+" clip for turn left in this pack: falling back to the standard voice, as designed.");return;}
+ runParts([{tts:"In three hundred metres,"},{clip:k}]);
+ msg("Playing the "+accent+" clip for turn left.");}
+function testVoice(){testVoiceAccent("standard");}
+
+// ---------- geocode / suggestions ----------
+var lastQ=0,sugTimer=null,sugCache={};
+function geocode(q,limit){
+ if(sugCache[q+limit])return Promise.resolve(sugCache[q+limit]);
+ return fetch(NOMINATIM+"?format=json&limit="+limit+"&countrycodes=gb&q="+encodeURIComponent(q),{headers:{"Accept":"application/json"}})
+  .then(function(r){if(!r.ok)throw new Error("search service "+r.status);return r.json();})
+  .then(function(j){sugCache[q+limit]=j;return j;});}
+function showSug(list,target){var b=$("sug");b.innerHTML="";
+ if(!list.length){b.classList.add("hide");return;}
+ list.forEach(function(it){var d=document.createElement("div");d.textContent=it.display_name.split(",").slice(0,3).join(",");
+  d.onclick=function(){choose(target,it);};b.appendChild(d);});
+ b.classList.remove("hide");}
+function choose(target,it){var ll=[parseFloat(it.lat),parseFloat(it.lon)],name=it.display_name.split(",").slice(0,2).join(",");
+ $("sug").classList.add("hide");
+ if(target==="dest"){setDest(ll,name);$("dest").value=name;}
+ else{setFrom(ll,name,false);$("from").value=name;}
+ msg("");}
+function onType(target){return function(){var q=$(target).value.trim();clearTimeout(sugTimer);
+ if(target==="from"){S.fromIsGps=false;S.from=null;}if(target==="dest")S.dest=null;
+ if(q.length<3){$("sug").classList.add("hide");return;}
+ sugTimer=setTimeout(function(){var my=++lastQ;msg("Searching\u2026");
+  geocode(q,5).then(function(j){if(my!==lastQ)return;msg(j.length?"":"No matching place found in the UK.");showSug(j,target);})
+  .catch(function(e){msg("Search failed ("+e.message+"). Try again in a moment.");});},1100);};}
+$("dest").addEventListener("input",onType("dest"));$("from").addEventListener("input",onType("from"));
+
+// ---------- start / destination ----------
+function setDest(ll,name){S.dest=ll;S.destName=name||"Pinned location";
+ if(destPin)map.removeLayer(destPin);
+ destPin=L.marker(ll,{icon:L.divIcon({className:"",html:"<div class='pin'>\uD83D\uDCCD</div>",iconSize:[30,30],iconAnchor:[15,28]})}).addTo(map);
+ map.setView(ll,Math.max(map.getZoom(),13));banner("Destination set",S.destName);}
+function setFrom(ll,name,gps){S.from=ll;S.fromIsGps=!!gps;
+ if(fromPin)map.removeLayer(fromPin);fromPin=L.circleMarker(ll,{radius:8,color:"#fff",fillColor:"#39f",fillOpacity:1}).addTo(map);}
+map.on("click",function(e){if(S.mode!=="plan"&&S.mode!=="ready")return;
+ if(S.mode==="ready")show("plan");
+ var ll=[e.latlng.lat,e.latlng.lng];setDest(ll,"Pinned location");$("dest").value="Pinned location ("+ll[0].toFixed(4)+", "+ll[1].toFixed(4)+")";$("sug").classList.add("hide");msg("");});
+function getLocation(){return new Promise(function(res,rej){
+ if(!navigator.geolocation)return rej(new Error("This browser has no location."));
+ navigator.geolocation.getCurrentPosition(function(p){res([p.coords.latitude,p.coords.longitude]);},
+  function(e){rej(new Error(e.code===1?"Location is blocked. Allow it in the browser, or type a From place.":"Could not get your location ("+e.message+"). Type a From place instead."));},
+  {enableHighAccuracy:true,timeout:15000,maximumAge:5000});});}
+$("loc").onclick=function(){msg("Finding you\u2026");getLocation().then(function(ll){setFrom(ll,"My location",true);$("from").value="";$("from").placeholder="My location (found)";map.setView(ll,14);msg("");})
+ .catch(function(e){msg(e.message);});};
+
+// ---------- routing ----------
+function stepOf(s){var m=s.maneuver||{},t=m.type||"",mod=(m.modifier||"").replace(/-/g," "),nm=s.name||"",key=null,man="";
+ if(t==="turn"){key=/left/.test(mod)?"turn_left":(/right/.test(mod)?"turn_right":null);man="Turn "+mod+(nm?" onto "+nm:"");}
+ else if(t==="new name"||t==="continue"){key="continue";man="Continue"+(nm?" onto "+nm:"");}
+ else if(t==="fork"){key=/left/.test(mod)?"keep_left":(/right/.test(mod)?"keep_right":null);man="Keep "+mod+(nm?" onto "+nm:"");}
+ else if(t==="roundabout"||t==="rotary"){var e=m.exit||1;key=e===1?"first_exit":e===2?"second_exit":e===3?"third_exit":null;man="At the roundabout, take exit "+e+(nm?" onto "+nm:"");}
+ else if(t==="merge"){man="Merge "+mod+(nm?" onto "+nm:"");}
+ else if(t==="on ramp"){man="Take the ramp"+(nm?" onto "+nm:"");}
+ else if(t==="off ramp"){man="Take the exit"+(nm?" onto "+nm:"");}
+ else if(t==="arrive"){man="You have arrived";return {lat:m.location[1],lon:m.location[0],man:man,key:"arrive",name:"",arrive:true,len:s.distance};}
+ else if(t==="depart"){man=nm?("Head along "+nm):"Start driving";}
+ else {man="Continue"+(nm?" onto "+nm:"");}
+ return {lat:m.location[1],lon:m.location[0],man:man,key:key,name:nm,arrive:false,len:s.distance};}
+function resolveEnds(){
+ var pDest=S.dest?Promise.resolve():(function(){var q=$("dest").value.trim();if(!q)return Promise.reject(new Error("Choose a destination first: type a place or tap the map."));
+   return geocode(q,1).then(function(j){if(!j.length)throw new Error("Destination not found. Try a town or postcode.");setDest([parseFloat(j[0].lat),parseFloat(j[0].lon)],j[0].display_name.split(",").slice(0,2).join(","));});})();
+ return pDest.then(function(){
+  if(S.from)return;var q=$("from").value.trim();
+  if(q){return geocode(q,1).then(function(j){if(!j.length)throw new Error("Start place not found.");setFrom([parseFloat(j[0].lat),parseFloat(j[0].lon)],q,false);});}
+  msg("Finding your location\u2026");return getLocation().then(function(ll){setFrom(ll,"My location",true);});});}
+function doRoute(isRe){
+ msg("");$("route").disabled=true;
+ return resolveEnds().then(function(){msg("Finding the route\u2026");
+  return fetch(OSRM+S.from[1]+","+S.from[0]+";"+S.dest[1]+","+S.dest[0]+"?geometries=geojson&overview=full&steps=true")
+   .then(function(r){return r.json();});})
+ .then(function(o){
+  if(!o||o.code!=="Ok"||!o.routes||!o.routes.length)throw new Error("No driving route found ("+(o&&o.code||"no reply")+"). Try a different start or destination.");
+  var rt=o.routes[0];S.routePts=rt.geometry.coordinates.map(function(c){return [c[1],c[0]];});
+  S.steps=[];S.stepIdx=0;S.spoken={};
+  rt.legs.forEach(function(l){l.steps.forEach(function(s){if(s.maneuver)S.steps.push(stepOf(s));});});
+  if(routeLine)map.removeLayer(routeLine);routeLine=L.polyline(S.routePts,{color:"#39f",weight:6,opacity:.9}).addTo(map);
+  map.fitBounds(routeLine.getBounds(),{padding:[60,200]});
+  S.sum=(rt.distance/1000).toFixed(1)+" km \u00B7 "+Math.max(1,Math.round(rt.duration/60))+" min";
+  $("sum").textContent=S.sum+" to "+S.destName;banner("Route ready",S.steps.length+" instructions. Tap Start.");
+  if(isRe){S.mode="nav";banner(S.steps[0]?S.steps[0].man:"Route ready","new route");}else show("ready");
+  msg("");})
+ .catch(function(e){msg(e.message||"Network error");banner("Could not make a route","See the message below");})
+ .then(function(){$("route").disabled=false;});}
+$("route").onclick=function(){$("sug").classList.add("hide");doRoute(false);};
+$("change").onclick=function(){show("plan");};
+
+// ---------- navigation ----------
+function place(p,hd){S.pos=p;arrow.setOpacity(1);arrow.setLatLng(p);
+ if(typeof hd==="number"&&!isNaN(hd))arrow.getElement().firstChild.style.transform="rotate("+hd+"deg)";map.panTo(p,{animate:true,duration:.4});}
+function onFix(p,heading){place(p,heading);var ns=S.steps[S.stepIdx];
+ if(!ns){banner("You have arrived","");$("remain").textContent="";return;}
+ var d=hav(p,[ns.lat,ns.lon]),th=[300,120,40];
+ fireBands(ns,S.stepIdx,d,(typeof ns.len==="number"&&ns.len>0)?ns.len:1e9,th);
+ banner(ns.man,"in "+fmtD(d));$("remain").textContent="Next: "+ns.man+" in "+fmtD(d);
+ if(d<22){S.stepIdx++;S.spoken={};}
+ if(S.routePts&&!demo){var best=1e9,i;for(i=1;i<S.routePts.length;i++){var q=segDist(p,S.routePts[i-1],S.routePts[i]);if(q<best)best=q;}
+  if(best>60){S.offCount++;if(S.offCount>=3){S.offCount=0;say("Recalculating");banner("Recalculating\u2026","off the route");S.from=p;doRoute(true);}}else S.offCount=0;}}
+function keepAwake(){if(!("wakeLock" in navigator)){$("navstatus").textContent="Screen wake lock not supported: keep the screen on yourself.";return;}
+ navigator.wakeLock.request("screen").then(function(l){lock=l;$("navstatus").textContent="Screen will stay awake.";}).catch(function(){$("navstatus").textContent="Wake lock refused: keep the screen on yourself.";});}
+function startGps(){if(watchId!==null)return;
+ watchId=navigator.geolocation.watchPosition(function(p){if(demo)return;
+  var hd=(p.coords.heading===null||isNaN(p.coords.heading))?undefined:p.coords.heading;
+  onFix([p.coords.latitude,p.coords.longitude],hd);$("navstatus").textContent="GPS accuracy \u00B1"+Math.round(p.coords.accuracy)+" m";},
+  function(e){$("navstatus").textContent="GPS problem: "+e.message;if(!demo)banner("No GPS signal",e.code===1?"Location is blocked. Allow it, or use Demo drive.":"Waiting for GPS\u2026");},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});}
+$("start").onclick=function(){unlockAudio();unlockVoice();show("nav");keepAwake();
+ if(!navigator.geolocation){banner("No GPS in this browser","Use Demo drive instead");return;}
+ banner(S.steps[0]?S.steps[0].man:"Go","waiting for GPS\u2026");say("Starting navigation. "+(S.steps[0]?S.steps[0].man:""));startGps();};
+function unlockVoice(){try{if("speechSynthesis" in window){var u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u);}}catch(e){}}
+function endNav(){demo=null;if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
+ try{if(lock)lock.release();}catch(e){}lock=null;arrow.setOpacity(0);show("plan");banner("Where to?","Type a place below, or tap the map to drop a pin.");
+ try{speechSynthesis.cancel();}catch(e){}S.seq++;S.busyStep=null;}
+$("end").onclick=endNav;
+$("mute").onclick=function(){S.muted=!S.muted;$("mute").textContent=S.muted?"Unmute":"Mute";};
+
+// ---------- demo drives: live OSRM geometry, replay along the road ----------
+function cumOf(pts){var c=[0],i;for(i=1;i<pts.length;i++)c.push(c[i-1]+hav(pts[i-1],pts[i]));return c;}
+function nearestIdx(pts,p){var best=1e18,bi=0,i;for(i=0;i<pts.length;i++){var d=hav(pts[i],p);if(d<best){best=d;bi=i;}}return bi;}
+function posAt(pts,cum,d){var i=1;while(i<pts.length&&cum[i]<d)i++;
+ if(i>=pts.length)return pts[pts.length-1];var a=pts[i-1],b=pts[i],seg=cum[i]-cum[i-1];
+ var f=seg>0?Math.min(1,Math.max(0,(d-cum[i-1])/seg)):0;return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];}
+function startDemo(kind){
+ unlockAudio();unlockVoice();endNav();show("nav");keepAwake();
+ var cfg=DEMOS[kind];banner("Loading demo route\u2026",cfg.label);
+ var url=OSRM+cfg.from[1]+","+cfg.from[0]+";"+cfg.to[1]+","+cfg.to[0]+"?geometries=geojson&overview=full&steps=true";
+ fetch(url).then(function(r){if(!r.ok)throw new Error("OSRM "+r.status);return r.json();})
+ .then(function(o){
+  if(!o||o.code!=="Ok"||!o.routes||!o.routes.length)throw new Error("no route");
+  var rt=o.routes[0],pts=rt.geometry.coordinates.map(function(c){return [c[1],c[0]];});
+  if(pts.length<5)throw new Error("short geometry");
+  buildDemo(kind,cfg,pts,rt,"live OSRM road geometry");})
+ .catch(function(e){
+  var pts,lines;
+  if(kind==="london"){pts=DEMO.route.slice();}
+  else{pts=[];var n=10,i;for(i=0;i<n;i++){var f=i/(n-1);pts.push([cfg.from[0]+(cfg.to[0]-cfg.from[0])*f,cfg.from[1]+(cfg.to[1]-cfg.from[1])*f]);}}
+  buildDemo(kind,cfg,pts,null,"offline fallback, straight line ("+e.message+")");
+  msg("Could not fetch the road route ("+e.message+"): using the offline fallback, straight line.");});}
+function buildDemo(kind,cfg,pts,rt,srcLabel){
+ var cum=cumOf(pts),steps=[],i;
+ if(rt&&rt.legs){rt.legs.forEach(function(l){l.steps.forEach(function(s){if(s.maneuver)steps.push(stepOf(s));});});}
+ if(!steps.length){ // fallback: steps at fractions, as v2 did
+  var fr=[0.3,0.65,1.0];fr.forEach(function(f,ix){var j=Math.min(pts.length-1,Math.round((pts.length-1)*f));
+   steps.push({lat:pts[j][0],lon:pts[j][1],man:ix===fr.length-1?"You have arrived":"Continue along the road",key:ix===fr.length-1?"arrive":"continue",name:"",arrive:ix===fr.length-1});});}
+ steps.forEach(function(s){s.cum=cum[nearestIdx(pts,[s.lat,s.lon])];});
+ steps.sort(function(a,b){return a.cum-b.cum;});
+ steps.forEach(function(s,ix){s.len=Math.max(1,s.cum-(ix>0?steps[ix-1].cum:0));});
+ S.steps=steps;S.stepIdx=0;S.spoken={};S.routePts=pts;
+ if(routeLine)map.removeLayer(routeLine);routeLine=L.polyline(pts,{color:"#39f",weight:6,opacity:.9}).addTo(map);
+ map.fitBounds(routeLine.getBounds(),{padding:[60,200]});
+ demo={kind:kind,pts:pts,cum:cum,total:cum[cum.length-1],v:cfg.speed/3.6,dist:0,label:cfg.label,src:srcLabel};
+ $("navstatus").textContent="Demo ("+srcLabel+"): "+cfg.label+", simulated at "+cfg.speed+" km/h";
+ LOG.demoStart={kind:kind,points:pts.length,steps:steps.length,total:Math.round(cum[cum.length-1]),src:srcLabel};
+ say("Starting demo drive. "+steps[0].man);
+ place(pts[0],brg(pts[0],pts[1]));}
+function tick(dt){
+ if(!demo)return false;
+ var d=demo.dist+demo.v*dt;if(d>=demo.total){d=demo.total;}
+ demo.dist=d;
+ var p=posAt(demo.pts,demo.cum,d),j=1;while(j<demo.pts.length&&demo.cum[j]<d)j++;
+ var a=demo.pts[Math.max(0,j-1)],b=demo.pts[Math.min(demo.pts.length-1,j)];
+ place(p,brg(a,b));
+ // announcement distances scale with speed, so speech never piles up
+ var th=[Math.max(300,demo.v*20),Math.max(120,demo.v*8),Math.max(40,demo.v*3)];
+ var k,ns=null,ni=-1;
+ for(k=0;k<S.steps.length;k++){if(S.steps[k].cum>d){ns=S.steps[k];ni=k;break;}}
+ if(!ns){banner("Demo drive finished","simulated "+Math.round(demo.dist)+" m");$("remain").textContent="Finished";
+  say("Demo drive finished");var lbl=demo.label,sr=demo.src,pt=demo.pts.length;demo=null;LOG.demoEnd={label:lbl,src:sr,points:pt};return false;}
+ var dd=ns.cum-d;
+ var prevCum=ni>0?S.steps[ni-1].cum:0,stepLen=Math.max(1,ns.cum-prevCum);
+ fireBands(ns,ni,dd,stepLen,th);
+ banner(ns.man,"in "+fmtD(dd));$("remain").textContent="Next: "+ns.man+" in "+fmtD(dd);
+ if(d>=demo.total){var lbl2=demo.label,sr2=demo.src,pt2=demo.pts.length;demo=null;LOG.demoEnd={label:lbl2,src:sr2,points:pt2};}
+ return !!demo;}
+$("demo").onclick=function(){startDemo("london");};
+$("demo2").onclick=function(){startDemo("scot");};
+var last=0;function frame(ts){var dt=last?Math.min(.1,(ts-last)/1000):.016;last=ts;if(demo)tick(dt);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+$("vbtn").onclick=function(){$("credit").classList.toggle("hide");};
+$("tv-std").onclick=function(){testVoiceAccent("standard");};
+$("tv-sco").onclick=function(){testVoiceAccent("scottish");};
+$("tv-wel").onclick=function(){testVoiceAccent("welsh");};
+$("tv-nor").onclick=function(){testVoiceAccent("northern");};
+if($("testvoice"))$("testvoice").onclick=testVoice;$("testvoice2").onclick=testVoice;
+window.__t={S:S,ZONES:ZONES,zoneAt:zoneAt,tick:tick,startDemo:startDemo,demo:function(){return demo;},
+ LOG:LOG,parts:function(){return [];},fireBands:fireBands,reset:function(){demo=null;S.spoken={};S.seq++;S.busyStep=null;},bandsFor:bandsFor,busyStep:function(){return S.busyStep;},hasClip:hasClip,testVoiceAccent:testVoiceAccent,place:place};
+})();
+</script></body></html>
