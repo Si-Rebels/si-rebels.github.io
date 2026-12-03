@@ -6,7 +6,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        page: [v7, v7-ob, v7-light]
+        page: [v8, v7, v7-ob, v7-light]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        page: [v7, v7-ob, v7-light]
+        page: [v8, v7, v7-ob, v7-light]
     steps:
       - uses: actions/checkout@v4
       - run: cd satnav-test && npm i --silent puppeteer-core
@@ -31,14 +31,14 @@ jobs:
       - name: voice-test pre-tap (busyStep regression)
         run: PRETAP=1 node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/${{ matrix.page }}.html 5
       - name: london route (no clips by design, announcements only)
-        if: matrix.page == 'v7'
+        if: matrix.page == 'v8'
         run: PRETAP=1 DEMO=london node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/${{ matrix.page }}.html 5
   emulator:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        page: [v7, v7-ob, v7-light]
+        page: [v8, v7, v7-ob, v7-light]
     steps:
       - uses: actions/checkout@v4
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -57,9 +57,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        page: [v7, v7-ob, v7-light]
+        page: [v8, v7, v7-ob, v7-light]
     steps:
       - uses: actions/checkout@v4
       - run: cd satnav-test && npm i --silent puppeteer-core
       - name: border regression (announce at/after the border, scottish clips, no long silence)
-        run: node satnav-test/scot_border.js https://si-rebels.github.io/t/sn-4f9k2q7xw/${{ matrix.page }}.html
+        run: node satnav-test/scot_border.js https://si-rebels.github.io/t/sn-4f9k2q7xw/${{ matrix.page }}.html ${{ matrix.page == 'v8' && 'scottish_take_exit' || '' }}
