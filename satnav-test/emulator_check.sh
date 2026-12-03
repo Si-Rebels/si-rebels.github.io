@@ -24,8 +24,8 @@ node - "$URL" <<'J'
 const WebSocket=require('ws'),http=require('http');
 const get=u=>new Promise((res,rej)=>http.get(u,r=>{let d='';r.on('data',c=>d+=c);r.on('end',()=>res(d));}).on('error',rej));
 (async()=>{
-let tab;for(let i=0;i<30&&!tab;i++){const l=JSON.parse(await get('http://127.0.0.1:9222/json/list'));tab=l.find(t=>t.type==='page'&&t.url.includes('v6.html'));if(!tab)await new Promise(r=>setTimeout(r,2000));}
-if(!tab){console.log('FAIL no v4 tab in /json/list');process.exit(1);}
+let tab;for(let i=0;i<30&&!tab;i++){const l=JSON.parse(await get('http://127.0.0.1:9222/json/list'));tab=l.find(t=>t.type==='page'&&t.url.includes(process.argv[2]));if(!tab)await new Promise(r=>setTimeout(r,2000));}
+if(!tab){console.log('FAIL no tab for '+process.argv[2]+' in /json/list');process.exit(1);}
 const ws=new WebSocket(tab.webSocketDebuggerUrl);await new Promise(r=>ws.on('open',r));
 let id=0;const pend={};ws.on('message',m=>{const j=JSON.parse(m);if(pend[j.id]){pend[j.id](j);delete pend[j.id];}});
 const ev=expr=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method:'Runtime.evaluate',params:{expression:expr,returnByValue:true,awaitPromise:true,userGesture:true}}));});
