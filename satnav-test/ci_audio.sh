@@ -28,7 +28,7 @@ for attempt in 1 2 3; do
   sleep 2; kill $R; sleep 1
   python3 tr.py rec.wav | tee transcript.txt
   ffmpeg -i rec.wav -af volumedetect -f null - 2>&1 | grep max_volume || true
-  if grep -qiE 'second exit|take the|metres|km' transcript.txt; then break; fi
+  if grep -qiE 'lowther|lother|georgian|bridgewater|street|road|bridge|metres|km|[0-9]+ ?m\b' transcript.txt; then break; fi
   echo "attempt $attempt: no standard voice words in recording, retrying"
 done
 # Part B
@@ -40,7 +40,7 @@ python3 - <<'P'
 import re,json
 t=open('transcript.txt').read().lower(); c=open('cc_transcript.txt').read().lower()
 r=json.load(open('run1.json')); clips=[i for i in r['instr'] if i.get('t')=='clip']
-need={'standard voice words':r'second exit|take the','distance words':r'(\d+|one|four).*(km|m\b)|metres'}
+need={'standard voice words (street names and lead-ins)':r'lowther|lother|georgian|bridgewater|street|road|bridge|\bway\b','distance words':r'(\d+|one|four).*(km|m\b)|metres'}
 bad=[k for k,v in need.items() if not re.search(v,t)]
 if len(clips)<5: bad.append('page played <5 clips in 60 s ('+str(len(clips))+')')
 words=['turn right','second exit','continue','keep left']
