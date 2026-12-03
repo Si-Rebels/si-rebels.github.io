@@ -56,5 +56,7 @@ if(!r.zoneLogs.some(z=>z.v==='scottish')){console.log('FAIL: no accent-zone swit
 if(!r.nearBorder.length){console.log('FAIL: no announcement within [-1.5 km, +4.5 km] of the border');fail=true;}
 if(!r.scotClipsAfter.length){console.log('FAIL: no scottish_* clip played after the border');fail=true;}
 if(r.maxGap>70){console.log('FAIL: silence gap of '+r.maxGap+' s between announcements (limit 70 s)');fail=true;}
-console.log(fail?'FAIL scot-border regression':'PASS scot-border: zone switch logged, announced at the border, scottish clips after it, max gap '+r.maxGap+' s');
+const EXPECT=process.argv[3];
+if(EXPECT&&!r.scotClipsAfter.some(c=>c.k===EXPECT)){console.log('FAIL: expected clip '+EXPECT+' never played after the border');fail=true;}
+console.log(fail?'FAIL scot-border regression':'PASS scot-border: zone switch logged, announced at the border, scottish clips after it, max gap '+r.maxGap+' s'+(EXPECT?' ('+EXPECT+' heard)':''));
 await b.close();process.exit(fail?1:0);})().catch(e=>{console.error('ERROR',e.message);process.exit(1);});
