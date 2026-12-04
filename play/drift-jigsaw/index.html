@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<title>Drifting Jigsaw (prototype)</title>
+<style>
+html,body{margin:0;height:100%;background:#16213a;color:#fff;font-family:system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#hud{position:absolute;top:0;left:0;right:0;height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:15px;box-sizing:border-box}
+#hud button{background:#2d4170;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-size:14px}
+canvas{position:absolute;top:40px;left:0;touch-action:none}
+#ov{position:absolute;inset:0;background:rgba(10,16,34,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;box-sizing:border-box}
+#ov h1{margin:0 0 6px;font-size:26px}#ov p{margin:6px 0 14px;max-width:300px;line-height:1.35;color:#c9d4f0}
+.lv{display:block;width:240px;margin:6px;padding:14px;font-size:18px;border:0;border-radius:12px;color:#fff;cursor:pointer}
+#b-easy{background:#2e9e5b}#b-medium{background:#d8962a}#b-hard{background:#c8423f}
+.hide{display:none!important}
+</style></head><body>
+<div id="hud"><span id="st">Pieces 0/0</span><span id="ms">Misses 0</span><button id="menu">Menu</button></div>
+<canvas id="c"></canvas>
+<div id="ov"><h1 id="t">Drifting Jigsaw</h1><p id="d">The pieces float about. Tap a piece when it drifts over its own spot in the faint picture, and it locks in.</p>
+<button class="lv" id="b-easy">Easy</button><button class="lv" id="b-medium">Medium</button><button class="lv" id="b-hard">Hard</button></div>
+<script>
+(function(){
+var LEVELS={easy:{cols:3,rows:2,speed:45,snap:0.42},medium:{cols:4,rows:3,speed:80,snap:0.30},hard:{cols:5,rows:4,speed:125,snap:0.20}};
+var cv=document.getElementById('c'),cx=cv.getContext('2d');
+var ovT=-1000,W,H,bx,by,bw,bh,pw,ph,img,pieces=[],level=null,misses=0,running=false,startT=0,lastT=0,flash=0,G={};
+function resize(){W=innerWidth;H=innerHeight-40;cv.width=W;cv.height=H;cv.style.width=W+'px';cv.style.height=H+'px';if(level)layout(true)}
+function makeImage(w,h){var o=document.createElement('canvas');o.width=w;o.height=h;var g=o.getContext('2d');
+ var s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,'#5fb3ff');s.addColorStop(.6,'#ffd9a0');g.fillStyle=s;g.fillRect(0,0,w,h);
+ g.fillStyle='#ffe45c';g.beginPath();g.arc(w*.75,h*.25,h*.12,0,7);g.fill();
+ g.fillStyle='#6b8f71';g.beginPath();g.moveTo(0,h);g.lineTo(0,h*.65);g.quadraticCurveTo(w*.25,h*.4,w*.5,h*.65);g.quadraticCurveTo(w*.75,h*.85,w,h*.6);g.lineTo(w,h);g.fill();
+ g.fillStyle='#3f6b4a';g.beginPath();g.moveTo(0,h);g.lineTo(0,h*.85);g.quadraticCurveTo(w*.5,h*.6,w,h*.88);g.lineTo(w,h);g.fill();
+ g.fillStyle='#b5523b';g.fillRect(w*.2,h*.62,w*.18,h*.16);g.fillStyle='#7a2f26';g.beginPath();g.moveTo(w*.18,h*.62);g.lineTo(w*.29,h*.5);g.lineTo(w*.4,h*.62);g.fill();
+ g.fillStyle='#ffd37a';g.fillRect(w*.27,h*.68,w*.04,h*.1);
+ g.fillStyle='#fff';[[.15,.15],[.45,.2],[.6,.12]].forEach(function(c){g.beginPath();g.arc(w*c[0],h*c[1],h*.05,0,7);g.arc(w*c[0]+h*.06,h*c[1]+3,h*.04,0,7);g.fill()});
+ return o}
+function layout(keep){var L=LEVELS[level];bw=Math.min(W-24,(H-80)*1.25,420);bw=Math.floor(bw/L.cols)*L.cols;bh=bw*0.75;bh=Math.floor(bh/L.rows)*L.rows;
+ pw=bw/L.cols;ph=bh/L.rows;bx=(W-bw)/2;by=Math.max(8,(H-bh)/2-20);
+ img=makeImage(bw,bh);
+ if(!keep)return;pieces.forEach(function(p){p.tx=bx+p.c*pw;p.ty=by+p.r*ph;if(p.locked){p.x=p.tx;p.y=p.ty}})}
+function start(lv){level=lv;var L=LEVELS[lv];layout(false);pieces=[];misses=0;flash=0;
+ for(var r=0;r<L.rows;r++)for(var c=0;c<L.cols;c++){var a=Math.random()*6.283,sp=L.speed*(0.6+Math.random()*0.8);
+  pieces.push({c:c,r:r,tx:bx+c*pw,ty:by+r*ph,x:Math.random()*(W-pw),y:Math.random()*(H-ph),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,locked:false,bad:0})}
+ document.getElementById('ov').classList.add('hide');running=true;startT=performance.now();lastT=startT;hud();publish()}
+function hud(){var n=pieces.filter(function(p){return p.locked}).length;document.getElementById('st').textContent='Pieces '+n+'/'+pieces.length;document.getElementById('ms').textContent='Misses '+misses}
+function publish(){G.level=level;G.pieces=pieces;G.misses=misses;G.running=running;G.W=W;G.H=H;G.snap=level?LEVELS[level].snap:0;G.cv=cv}
+function dist(p){return Math.hypot(p.x-p.tx,p.y-p.ty)}
+function tick(t){var dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
+ if(running){pieces.forEach(function(p){if(p.locked)return;p.x+=p.vx*dt;p.y+=p.vy*dt;
+  if(p.x<0){p.x=0;p.vx=Math.abs(p.vx)}if(p.x>W-pw){p.x=W-pw;p.vx=-Math.abs(p.vx)}
+  if(p.y<0){p.y=0;p.vy=Math.abs(p.vy)}if(p.y>H-ph){p.y=H-ph;p.vy=-Math.abs(p.vy)}
+  if(p.bad>0)p.bad-=dt})}
+ draw();requestAnimationFrame(tick)}
+function draw(){cx.clearRect(0,0,W,H);if(!level)return;
+ cx.globalAlpha=.22;cx.drawImage(img,bx,by);cx.globalAlpha=1;cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=1;
+ for(var i=0;i<=LEVELS[level].cols;i++){cx.beginPath();cx.moveTo(bx+i*pw,by);cx.lineTo(bx+i*pw,by+bh);cx.stroke()}
+ for(var j=0;j<=LEVELS[level].rows;j++){cx.beginPath();cx.moveTo(bx,by+j*ph);cx.lineTo(bx+bw,by+j*ph);cx.stroke()}
+ var order=pieces.slice().sort(function(a,b){return (a.locked?0:1)-(b.locked?0:1)});
+ order.forEach(function(p){cx.drawImage(img,p.c*pw,p.r*ph,pw,ph,p.x,p.y,pw,ph);
+  cx.lineWidth=p.locked?1:2;cx.strokeStyle=p.bad>0?'#ff4d4d':(p.locked?'rgba(255,255,255,.4)':'#fff');cx.strokeRect(p.x+.5,p.y+.5,pw-1,ph-1)})}
+function tap(px,py){if(!running)return;var win_=LEVELS[level].snap*Math.min(pw,ph),hit=null;
+ for(var i=pieces.length-1;i>=0;i--){var p=pieces[i];if(p.locked)continue;
+  if(px>=p.x&&px<=p.x+pw&&py>=p.y&&py<=p.y+ph){if(!hit)hit=p;if(dist(p)<=win_){hit=p;break}}}
+ if(!hit)return;
+ if(dist(hit)<=win_){hit.locked=true;hit.x=hit.tx;hit.y=hit.ty;hud();publish();if(pieces.every(function(q){return q.locked}))win()}
+ else{misses++;hit.bad=0.4;hud();publish()}}
+function win(){running=false;publish();var s=((performance.now()-startT)/1000).toFixed(1);
+ document.getElementById('t').textContent='Done!';document.getElementById('d').textContent='All '+pieces.length+' pieces in '+s+'s with '+misses+' wrong taps. Play again?';
+ G.won=true;setTimeout(function(){ovT=performance.now();document.getElementById('ov').classList.remove('hide')},1000)}
+function pt(e){var r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();var q=pt(e);tap(q[0],q[1])});
+['easy','medium','hard'].forEach(function(k){document.getElementById('b-'+k).addEventListener('click',function(){if(performance.now()-ovT<500)return;G.won=false;start(k)})});
+document.getElementById('menu').addEventListener('click',function(){running=false;document.getElementById('t').textContent='Drifting Jigsaw';document.getElementById('d').textContent='Pick a level.';document.getElementById('ov').classList.remove('hide')});
+addEventListener('resize',resize);resize();window.__jig=G;publish();requestAnimationFrame(tick);
+})();
+</script></body></html>
