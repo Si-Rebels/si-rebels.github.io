@@ -8,11 +8,18 @@ adb shell chmod 755 /data/local/tmp/chrome-command-line
 adb shell settings put global window_animation_scale 0
 adb shell pm clear com.android.chrome
 adb shell am set-debug-app --persistent com.android.chrome
-adb shell am start -a android.intent.action.VIEW -d "$URL" com.android.chrome
-for i in $(seq 1 30); do
-  adb shell cat /proc/net/unix | grep -q chrome_devtools_remote && break; sleep 2
+# Retry once: on emulator flakes Chrome sometimes never opens its DevTools socket on the first launch.
+for attempt in 1 2; do
+  adb shell am start -a android.intent.action.VIEW -d "$URL" com.android.chrome
+  for i in $(seq 1 30); do
+    adb shell cat /proc/net/unix | grep -q chrome_devtools_remote && break; sleep 2
+  done
+  adb shell cat /proc/net/unix | grep -q chrome_devtools_remote && break
+  echo "NO DEVTOOLS SOCKET (attempt $attempt)"
+  adb shell am force-stop com.android.chrome
+  sleep 5
 done
-adb shell cat /proc/net/unix | grep chrome_devtools_remote || echo "NO DEVTOOLS SOCKET"
+adb shell cat /proc/net/unix | grep chrome_devtools_remote || echo "NO DEVTOOLS SOCKET after retry"
 adb forward tcp:9222 localabstract:chrome_devtools_remote
 for i in $(seq 1 30); do curl -sf http://127.0.0.1:9222/json/version && break; sleep 2; done
 adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png ./emulator.png || true
