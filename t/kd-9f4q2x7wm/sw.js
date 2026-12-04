@@ -1,4 +1,4 @@
-var CACHE = "kd-giggle-v3";
+var CACHE = "kd-giggle-v4";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); }).then(function(){ return self.skipWaiting(); }));
