@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fff6f0">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Little Learners</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fff6f0;color:#3b2f3a}
+  #app{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;
+    padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+  .screen.on{display:flex}
+  h1{font-size:clamp(22px,6vw,30px);margin:6px 0 2px;text-align:center;font-weight:800;letter-spacing:.5px;color:#4a3a48}
+  .sub{text-align:center;font-size:14px;opacity:.55;margin-bottom:8px}
+
+  /* home */
+  #home{background:linear-gradient(170deg,#fff8f2,#f3ecff 70%,#eef7ff)}
+  .homes{flex:1;display:grid;grid-template-rows:repeat(3,1fr);gap:14px;padding:6px 0 4px}
+  .bigbtn{border:none;border-radius:28px;display:flex;align-items:center;justify-content:center;gap:16px;
+    font-size:clamp(20px,5.4vw,26px);font-weight:800;color:#fff;cursor:pointer;
+    box-shadow:0 8px 0 rgba(0,0,0,.10),0 2px 18px rgba(0,0,0,.08);transition:transform .09s}
+  .bigbtn:active{transform:translateY(3px) scale(.99);box-shadow:0 4px 0 rgba(0,0,0,.10)}
+  .bigbtn .ico{display:flex;gap:7px}
+  .dot{width:20px;height:20px;border-radius:50%;display:inline-block}
+  #bColours{background:linear-gradient(135deg,#ff8fab,#ffb703 55%,#8ecae6)}
+  #bAnimals{background:linear-gradient(135deg,#7bc96f,#2a9d8f 60%,#5fa8d3)}
+  #bNumbers{background:linear-gradient(135deg,#7b6cf6,#a06cf6 60%,#e07be0)}
+  .anipic{font-size:34px;line-height:1}
+
+  /* tier picker */
+  #section{background:linear-gradient(170deg,#fffaf5,#eef4ff)}
+  .tiers{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;padding:4px 0}
+  .tier{border:none;border-radius:26px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    font-size:clamp(18px,5vw,23px);font-weight:800;color:#4a3a48;box-shadow:0 6px 0 rgba(0,0,0,.07);transition:transform .09s}
+  .tier:active{transform:translateY(3px)}
+  .tier .age{font-size:clamp(15px,4vw,18px);font-weight:700;opacity:.5;letter-spacing:.5px}
+  .tier .sam{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:#eee7ff;color:#6b4fd6;letter-spacing:.6px}
+
+  /* back button top-left */
+  .back{position:absolute;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));
+    width:52px;height:52px;border-radius:50%;border:none;background:rgba(0,0,0,.06);color:#4a3a48;font-size:24px;font-weight:800;z-index:40}
+  .back:active{background:rgba(0,0,0,.12)}
+
+  /* play */
+  #play{background:#0d1030;overflow:hidden;padding:0}
+  #stage{position:absolute;inset:0;overflow:hidden}
+  #stage.c1{background:radial-gradient(circle at 50% 40%,#2b1a4a,#0d1030 70%)}
+  #stage.c2{background:radial-gradient(circle at 50% 40%,#123a2e,#0a1a26 70%)}
+  #stage.c3{background:radial-gradient(circle at 50% 40%,#231a4d,#0c1029 70%)}
+  .blob{position:absolute;border-radius:50%;pointer-events:none;animation:pop 1.5s ease-out forwards}
+  @keyframes pop{0%{transform:scale(.15);opacity:.95}55%{opacity:.85}100%{transform:scale(1.5);opacity:0}}
+  .ani{position:absolute;pointer-events:none;font-size:52px;animation:jump 1.4s cubic-bezier(.3,-0.3,.4,1.4) forwards}
+  @keyframes jump{0%{transform:translateY(0) scale(.4);opacity:0}15%{opacity:1;transform:translateY(-6px) scale(1.05)}
+    45%{transform:translateY(-70px) scale(1)}75%{transform:translateY(0) scale(.98);opacity:1}100%{transform:translateY(0) scale(.9);opacity:0}}
+  #countwrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  #dots{display:grid;gap:10px;justify-items:center;align-content:center}
+  .cd{width:44px;height:44px;border-radius:50%;background:#ffd166;box-shadow:0 0 24px rgba(255,209,102,.55);animation:pip .45s ease-out}
+  @keyframes pip{from{transform:scale(0)}to{transform:scale(1)}}
+  #numbig{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;
+    font-size:clamp(64px,22vw,110px);font-weight:900;color:rgba(255,255,255,.16);pointer-events:none}
+
+  /* parent gate */
+  #gate{position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));
+    width:54px;height:54px;border-radius:50%;border:none;background:rgba(255,255,255,.10);color:rgba(255,255,255,.55);
+    font-size:20px;z-index:60;transition:transform .1s}
+  #gate.press{transform:scale(.9);background:rgba(255,255,255,.22)}
+  #holdring{position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));
+    width:54px;height:54px;border-radius:50%;z-index:59;pointer-events:none;display:none;
+    background:conic-gradient(rgba(255,255,255,.85) var(--p,0%),transparent 0)}
+  #gatePanel{position:fixed;inset:0;background:rgba(8,10,26,.94);z-index:70;display:none;
+    flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;color:#fff}
+  #gatePanel h2{font-size:20px;margin:0;font-weight:800}
+  #gatePanel .p{font-size:13px;opacity:.6;margin:0;text-align:center;max-width:260px}
+  #gatePanel button{min-width:220px;padding:16px 22px;border-radius:16px;border:none;font-size:17px;font-weight:700;background:#fff;color:#3b2f3a}
+  #gatePanel button.ghost{background:rgba(255,255,255,.14);color:#fff}
+
+  /* coming soon */
+  #soon{background:linear-gradient(170deg,#fff6f2,#eef6ff);align-items:center;justify-content:center;text-align:center;gap:10px}
+  #soon .face{font-size:74px;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  #soon h2{font-size:clamp(21px,6vw,27px);margin:0;font-weight:800;color:#4a3a48}
+  #soon p{margin:0;font-size:15px;opacity:.55;max-width:280px}
+  #soon button{margin-top:14px;padding:16px 30px;border-radius:18px;border:none;background:#7b6cf6;color:#fff;font-size:17px;font-weight:800}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section id="home" class="screen on">
+    <h1>Little Learners</h1>
+    <div class="sub">pick something big</div>
+    <div class="homes">
+      <button class="bigbtn" id="bColours"><span class="ico"><i class="dot" style="background:#ffe066"></i><i class="dot" style="background:#ff8fab"></i><i class="dot" style="background:#8ecae6"></i></span>Colours</button>
+      <button class="bigbtn" id="bAnimals"><span class="anipic">🐼</span><span class="anipic">🐢</span>Animals</button>
+      <button class="bigbtn" id="bNumbers"><span class="ico"><i class="dot" style="background:#fff"></i><i class="dot" style="background:#fff"></i></span>Numbers</button>
+    </div>
+  </section>
+
+  <section id="section" class="screen">
+    <button class="back" id="secBack" aria-label="Back">&#8249;</button>
+    <h1 id="secTitle">Colours</h1>
+    <div class="sub">a grown-up picks the age</div>
+    <div class="tiers">
+      <button class="tier" data-tier="0-1"><span class="age">0&ndash;1</span><span class="sam">READY</span></button>
+      <button class="tier" data-tier="1-2"><span class="age">1&ndash;2</span></button>
+      <button class="tier" data-tier="2-3"><span class="age">2&ndash;3</span></button>
+      <button class="tier" data-tier="3+"><span class="age">3+</span></button>
+    </div>
+  </section>
+
+  <section id="play" class="screen">
+    <div id="stage" class="c1"></div>
+    <div id="countwrap"><div id="dots"></div></div>
+    <div id="numbig"></div>
+    <button id="gate" aria-label="Grown-ups">&#9881;</button>
+    <div id="holdring"></div>
+  </section>
+
+  <section id="soon" class="screen">
+    <div class="face">🙂</div>
+    <h2>Coming soon</h2>
+    <p id="soonTxt">This one is still being made.</p>
+    <button id="soonBack">Back</button>
+  </section>
+
+  <div id="gatePanel">
+    <h2>Grown-ups</h2>
+    <p class="p">Only a long press gets here, so little hands cannot wander.</p>
+    <button id="gpSound">Sound: ON</button>
+    <button id="gpChange">Change age</button>
+    <button id="gpHome" class="ghost">Home</button>
+    <button id="gpClose" class="ghost">Keep playing</button>
+  </div>
+</div>
+
+<script>
+var wakeLock = null;
+function keepAwake(){
+ if(wakeLock || !("wakeLock" in navigator)) return;
+ navigator.wakeLock.request("screen").then(function(wl){ wakeLock = wl; wl.addEventListener("release", function(){ wakeLock = null; }); }).catch(function(){});
+}
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) keepAwake(); });
+
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id)};
+  var cur={section:null,tier:null};
+
+  function show(id){
+    ["home","section","play","soon"].forEach(function(k){ $(k).classList.toggle("on", k===id); });
+  }
+
+  /* ---------- audio: quiet, generative, no files ---------- */
+  var AC=null, soundOn=true;
+  function audio(){
+    if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } }
+    if(AC && AC.state==="suspended"){ try{ AC.resume(); }catch(e){} }
+    return AC;
+  }
+  var scale=[392.0,440.0,493.88,523.25,587.33,659.25];
+  function plink(){
+    if(!soundOn) return;
+    var ac=audio(); if(!ac) return;
+    var t0=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+    var f=scale[(Math.random()*scale.length)|0];
+    o.type="sine"; o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(0.10,t0+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+0.55);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0+0.6);
+    if(ac.createBiquadFilter){ try{
+      var o2=ac.createOscillator(), g2=ac.createGain();
+      o2.type="triangle"; o2.frequency.value=f*2;
+      g2.gain.setValueAtTime(0.0001,t0);
+      g2.gain.exponentialRampToValueAtTime(0.03,t0+0.03);
+      g2.gain.exponentialRampToValueAtTime(0.0001,t0+0.4);
+      o2.connect(g2); g2.connect(ac.destination); o2.start(t0); o2.stop(t0+0.45);
+    }catch(e){} }
+  }
+
+  /* ---------- navigation ---------- */
+  var titles={colours:"Colours",animals:"Animals",numbers:"Numbers"};
+  document.querySelectorAll(".bigbtn").forEach(function(b){
+    b.addEventListener("click", function(){
+      var k=b.id==="bColours"?"colours":b.id==="bAnimals"?"animals":"numbers";
+      cur.section=k; $("secTitle").textContent=titles[k]; show("section");
+    });
+  });
+  $("secBack").addEventListener("click", function(){ show("home"); });
+  document.querySelectorAll(".tier").forEach(function(t){
+    t.addEventListener("click", function(){
+      var tier=t.getAttribute("data-tier");
+      cur.tier=tier;
+      if(tier==="0-1"){ startPlay(); }
+      else { $("soonTxt").textContent=titles[cur.section]+" for "+tier+" is still being made."; show("soon"); }
+    });
+  });
+  $("soonBack").addEventListener("click", function(){ show("section"); });
+
+  /* ---------- 0-1 play ---------- */
+  var stage=$("stage"), dots=$("dots"), numbig=$("numbig"), count=0;
+  function startPlay(){
+    count=0; dots.innerHTML=""; numbig.textContent="";
+    stage.className = cur.section==="colours"?"c1":cur.section==="animals"?"c2":"c3";
+    stage.innerHTML="";
+    show("play");
+    try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){}
+    audio(); keepAwake();
+  }
+  var PAL=["#ff8fab","#ffd166","#8ecae6","#a0e7a0","#c8a2ff","#ffa94d","#7be0d6","#ff9ecd"];
+  var ANIMALS=["🐰","🐻","🐱","🐶","🐸","🐥","🐢","🦋","🐟","🐘"];
+  function burstColours(x,y){
+    var n=3+((Math.random()*3)|0);
+    for(var i=0;i<n;i++){
+      var d=document.createElement("div"); d.className="blob";
+      var s=40+Math.random()*80;
+      d.style.width=s+"px"; d.style.height=s+"px";
+      d.style.left=(x-s/2+(Math.random()*70-35))+"px";
+      d.style.top=(y-s/2+(Math.random()*70-35))+"px";
+      d.style.background=PAL[(Math.random()*PAL.length)|0];
+      d.style.opacity=.85;
+      d.style.filter="blur(1px)";
+      stage.appendChild(d);
+      (function(el){ setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },1600); })(d);
+    }
+  }
+  function burstAnimals(x,y){
+    var n=1+((Math.random()*2)|0);
+    for(var i=0;i<n;i++){
+      var d=document.createElement("div"); d.className="ani";
+      d.textContent=ANIMALS[(Math.random()*ANIMALS.length)|0];
+      d.style.left=Math.max(4,Math.min(window.innerWidth-60, x-26+(i*46-23)))+"px";
+      d.style.top=Math.max(60,Math.min(window.innerHeight-90, y-40))+"px";
+      stage.appendChild(d);
+      (function(el){ setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },1500); })(d);
+    }
+  }
+  function addDot(){
+    var d=document.createElement("div"); d.className="cd";
+    dots.appendChild(d);
+    var n=dots.children.length;
+    var cols=Math.ceil(Math.sqrt(n));
+    dots.style.gridTemplateColumns="repeat("+Math.min(cols,4)+",auto)";
+  }
+  function burstNumbers(){
+    addDot(); count++;
+    numbig.textContent=String(count);
+    if(count>=12){ setTimeout(function(){ count=0; dots.innerHTML=""; numbig.textContent=""; },900); }
+  }
+  stage.addEventListener("pointerdown", function(e){
+    if(!$("play").classList.contains("on")) return;
+    var x=e.clientX, y=e.clientY;
+    if(cur.section==="colours") burstColours(x,y);
+    else if(cur.section==="animals") burstAnimals(x,y);
+    else burstNumbers();
+    plink(); keepAwake();
+  });
+  window.addEventListener("resize", function(){ dots.innerHTML=""; count=0; numbig.textContent=""; });
+
+  /* ---------- parent gate: 2s hold ---------- */
+  var gate=$("gate"), ring=$("holdring"), panel=$("gatePanel");
+  var holdT=null, raf=null, t0=0, HOLDMS=2000;
+  function stopHold(){
+    if(holdT){ clearTimeout(holdT); holdT=null; }
+    if(raf){ cancelAnimationFrame(raf); raf=null; }
+    gate.classList.remove("press"); ring.style.display="none";
+  }
+  function beginHold(e){
+    if(e && e.cancelable) e.preventDefault();
+    stopHold();
+    t0=Date.now(); gate.classList.add("press"); ring.style.display="block";
+    (function tick(){
+      var p=Math.min(1,(Date.now()-t0)/HOLDMS);
+      ring.style.setProperty("--p",(p*100).toFixed(1)+"%");
+      if(p<1){ raf=requestAnimationFrame(tick); }
+    })();
+    holdT=setTimeout(function(){ stopHold(); openPanel(); }, HOLDMS);
+  }
+  gate.addEventListener("pointerdown", beginHold);
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){ gate.addEventListener(ev, stopHold); });
+  function openPanel(){
+    $("gpSound").textContent="Sound: "+(soundOn?"ON":"OFF");
+    panel.style.display="flex";
+  }
+  function closePanel(){ panel.style.display="none"; }
+  $("gpClose").addEventListener("click", closePanel);
+  $("gpSound").addEventListener("click", function(){ soundOn=!soundOn; $("gpSound").textContent="Sound: "+(soundOn?"ON":"OFF"); });
+  $("gpChange").addEventListener("click", function(){ closePanel(); show("section"); });
+  $("gpHome").addEventListener("click", function(){ closePanel(); show("home"); });
+
+  document.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
+  document.addEventListener("dblclick", function(e){ e.preventDefault(); }, {passive:false});
+
+  /* ---------- offline ---------- */
+  if("serviceWorker" in navigator && location.protocol!=="file:"){
+    window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+  }
+})();
+</script>
+<footer style="position:fixed;left:0;right:0;bottom:calc(4px + env(safe-area-inset-bottom,0px));text-align:center;font-size:11px;line-height:1.4;color:#7a6a52;pointer-events:none;">Made by SI Rebels &middot; nothing is collected</footer>
+</body>
+</html>
