@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0; height:100%; overflow:hidden; font-family:system-ui,-apple-system,sans-serif;
+  html,body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; font-family:system-ui,-apple-system,sans-serif;
               user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
   body { background:#101a3a; transition:background 1.2s ease; touch-action:manipulation; }
   #stage { position:fixed; inset:0; }
@@ -21,10 +21,10 @@
   .ripple { position:absolute; border:4px solid rgba(255,255,255,.65); border-radius:50%; pointer-events:none;
             animation:rip .7s ease-out forwards; }
   @keyframes rip { from{width:12px;height:12px;margin:-6px 0 0 -6px;opacity:.9;} to{width:46vmin;height:46vmin;margin:-23vmin 0 0 -23vmin;opacity:0;} }
-  #parentBtn { position:fixed; right:10px; bottom:10px; z-index:60; width:46px; height:46px; border-radius:50%;
+  #parentBtn { position:fixed; right:calc(10px + env(safe-area-inset-right, 0px)); bottom:calc(10px + env(safe-area-inset-bottom, 0px)); z-index:60; width:46px; height:46px; border-radius:50%;
                border:none; background:rgba(255,255,255,.16); color:rgba(255,255,255,.75); font-size:19px; }
   #parentPanel { position:fixed; inset:0; z-index:70; background:rgba(8,12,32,.96); color:#eaf2ff; display:none;
-                 overflow-y:auto; padding:52px 20px 30px; }
+                 overflow-y:auto; padding:calc(52px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) calc(30px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px)); }
   #parentPanel h1 { font-size:20px; margin:0 0 4px; } #parentPanel .sub { opacity:.7; font-size:13px; margin-bottom:16px; }
   .card { background:rgba(255,255,255,.07); border-radius:12px; padding:14px; margin:0 0 12px; }
   .card h2 { margin:0 0 6px; font-size:16px; }
@@ -34,7 +34,7 @@
   .live { background:#57d977; } .soon { background:#5a6480; }
   .rowbtn { display:flex; gap:10px; }
   .rowbtn button { flex:1; border:none; border-radius:10px; padding:12px; font-size:15px; font-weight:600; background:#2a3860; color:#eaf2ff; }
-  #closePanel { position:fixed; top:52px; right:14px; z-index:71; border:none; background:#2a3860; color:#fff; border-radius:8px; padding:8px 14px; font-size:14px; display:none; }
+  #closePanel { position:fixed; top:calc(52px + env(safe-area-inset-top, 0px)); right:calc(14px + env(safe-area-inset-right, 0px)); z-index:71; border:none; background:#2a3860; color:#fff; border-radius:8px; padding:8px 14px; font-size:14px; display:none; }
   footer { font-size:11px; opacity:.55; text-align:center; margin-top:10px; }
 
   /* ---------- Numbers (3+) tier ---------- */
@@ -169,7 +169,7 @@ function plink(){
    o.type = "sine"; o.frequency.value = scale[Math.floor(Math.random()*scale.length)];
    var t = t0 + i*0.09;
    g.gain.setValueAtTime(0.0001, t);
-   g.gain.exponentialRampToValueAtTime(0.16, t+0.02);
+   g.gain.exponentialRampToValueAtTime(0.10, t+0.03);
    g.gain.exponentialRampToValueAtTime(0.0001, t+0.5);
    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+0.55);
  }
@@ -183,6 +183,7 @@ function keepAwake(){
 }
 document.addEventListener("visibilitychange", function(){ if(!document.hidden) keepAwake(); });
 document.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, {passive:false});
 function buzz(){ try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){} }
 function spawn(x,y){
  taps++;
