@@ -36,10 +36,47 @@
   .rowbtn button { flex:1; border:none; border-radius:10px; padding:12px; font-size:15px; font-weight:600; background:#2a3860; color:#eaf2ff; }
   #closePanel { position:fixed; top:52px; right:14px; z-index:71; border:none; background:#2a3860; color:#fff; border-radius:8px; padding:8px 14px; font-size:14px; display:none; }
   footer { font-size:11px; opacity:.55; text-align:center; margin-top:10px; }
+
+  /* ---------- Numbers (3+) tier ---------- */
+  #numbers { position:fixed; inset:0; display:none; }
+  #nprompt { position:absolute; top:0; left:0; right:0; padding:2.2vmin 4vmin 1vmin; text-align:center;
+             font-size:clamp(15px,4.4vmin,34px); font-weight:700; line-height:1.2; color:#eaf2ff;
+             text-shadow:0 2px 10px rgba(0,0,0,.5); pointer-events:none; }
+  #nstage { position:absolute; inset:0; display:grid; gap:1.5vmin; padding:16vmin 3vmin 20vmin; place-items:center; }
+  .ncell { position:relative; width:100%; height:auto; aspect-ratio:1/1; display:flex; align-items:center;
+           justify-content:center; cursor:pointer; }
+  .ncell svg { width:100%; height:auto; max-height:100%; filter:drop-shadow(0 6px 14px rgba(0,0,0,.35));
+               animation:pop .45s cubic-bezier(.2,1.6,.4,1) both; }
+  .ncell.counted svg { animation:starred .5s ease; }
+  @keyframes starred { 0%{transform:scale(1);} 40%{transform:scale(1.16) rotate(5deg);} 100%{transform:scale(1.02);} }
+  .ncell.wobble svg { animation:wob .4s ease; }
+  @keyframes wob { 0%,100%{transform:rotate(0);} 25%{transform:rotate(-6deg);} 75%{transform:rotate(6deg);} }
+  .nstar { position:absolute; top:-2%; right:0; font-size:clamp(16px,5vmin,40px); color:#ffd54a;
+           text-shadow:0 2px 6px rgba(0,0,0,.45); animation:starIn .35s ease both; }
+  @keyframes starIn { from{transform:scale(0) rotate(-40deg);} to{transform:scale(1) rotate(0);} }
+  #nnum { position:absolute; left:0; right:0; bottom:1.5vmin; text-align:center; pointer-events:none;
+          color:#fff; text-shadow:0 4px 16px rgba(0,0,0,.55); line-height:1; }
+  #nnum .digit { font-size:clamp(40px,17vmin,130px); font-weight:800; display:inline-block; }
+  #nnum .word { display:block; font-size:clamp(14px,4vmin,30px); font-weight:700; opacity:.85; margin-top:.2em; }
+  #nnum.bump .digit { animation:bump .45s cubic-bezier(.2,1.8,.4,1); }
+  @keyframes bump { 0%{transform:scale(.4);} 60%{transform:scale(1.18);} 100%{transform:scale(1);} }
+  #nhooray { position:fixed; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column;
+             background:rgba(16,26,58,.92); z-index:65; color:#fff; text-align:center; }
+  #nhooray .big { font-size:clamp(34px,13vmin,110px); font-weight:800; text-shadow:0 6px 20px rgba(0,0,0,.5); }
+  .conf { position:absolute; width:12px; height:12px; border-radius:3px; pointer-events:none; }
+  @keyframes fall { to { transform:translateY(112vh) rotate(720deg); opacity:.9; } }
+  .modebtn { font-size:15px; font-weight:700; }
+  .modebtn.on { background:#57d977; color:#10281a; }
 </style>
 </head>
 <body>
 <div id="stage"></div>
+<div id="numbers" aria-hidden="true">
+  <div id="nprompt"></div>
+  <div id="nstage"></div>
+  <div id="nnum"><span class="digit">0</span><span class="word"></span></div>
+</div>
+<div id="nhooray"><div class="big">Hooray!</div></div>
 <button id="parentBtn" title="Grown-ups (hold)" aria-label="Grown-ups">&#9881;</button>
 <div id="parentPanel">
   <h1>Giggle Garden</h1>
@@ -54,7 +91,12 @@
     <div class="tier"><span class="dot live"></span><span><b>Giggle (0-1)</b> - this tier: tap, pop, giggle.</span></div>
     <div class="tier"><span class="dot soon"></span><span><b>Colours (1-2)</b> - "tap the red one": big single-colour friends, always cheered, never wrong.</span></div>
     <div class="tier"><span class="dot soon"></span><span><b>Animals (2-3)</b> - "find the cat": pick from two big faces.</span></div>
-    <div class="tier"><span class="dot soon"></span><span><b>Numbers (3+)</b> - counting taps: one friend, two friends, three friends.</span></div>
+    <div class="tier"><span class="dot live"></span><span><b>Numbers (3+)</b> - counting taps: one friend, two friends, three friends.</span></div>
+  </div>
+  <div class="card">
+    <h2>Mode</h2>
+    <div class="rowbtn"><button id="modeGiggle" class="modebtn">Giggle (0-1)</button><button id="modeNumbers" class="modebtn">Numbers (3+)</button></div>
+    <p id="modeNote" style="margin-top:8px">Giggle: tap anywhere, a face pops up. Numbers: tap each friend to count them.</p>
   </div>
   <div class="card">
     <h2>Settings</h2>
@@ -184,6 +226,139 @@ function savePrefs(){ try{ localStorage.setItem("gg-prefs", JSON.stringify({s:so
      if(calm) document.body.style.background = BGS_CALM[bgIx];
    }
  }catch(e){}
+})();
+
+// ---------- Numbers (3+) tier ----------
+var TASKS = [{"id":1,"say":"Let's count! Tap the cat.","friends":[{"face":"cat","count":1}],"total":1,"cheer":"One friend!"},{"id":2,"say":"Let's count the bears. Tap each one!","friends":[{"face":"bear","count":2}],"total":2,"cheer":"Two friends!"},{"id":3,"say":"Let's count the bunnies. Tap each one!","friends":[{"face":"bunny","count":3}],"total":3,"cheer":"Three friends!"},{"id":4,"say":"A panda and a frog! Tap them both.","friends":[{"face":"panda","count":1},{"face":"frog","count":1}],"total":2,"cheer":"Two friends!"},{"id":5,"say":"Let's count the owls. Tap each one!","friends":[{"face":"owl","count":4}],"total":4,"cheer":"Four friends!"},{"id":6,"say":"Cats and bears! Tap them all.","friends":[{"face":"cat","count":2},{"face":"bear","count":2}],"total":4,"cheer":"Four friends!"},{"id":7,"say":"Let's count the bunnies. Tap each one!","friends":[{"face":"bunny","count":5}],"total":5,"cheer":"Five friends!"},{"id":8,"say":"Last one! Count the pandas. Tap each one!","friends":[{"face":"panda","count":6}],"total":6,"cheer":"Six friends!"}];
+var WORDS = ["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
+var GRID = {1:"1 / 1",2:"2 / 1",3:"3 / 1",4:"2 / 2",5:"3 / 2",6:"3 / 2"};
+var numBox = document.getElementById("numbers"), nstage = document.getElementById("nstage"),
+    nprompt = document.getElementById("nprompt"), nnum = document.getElementById("nnum"),
+    nhooray = document.getElementById("nhooray"), modeG = document.getElementById("modeGiggle"),
+    modeN = document.getElementById("modeNumbers"), modeNote = document.getElementById("modeNote");
+var mode = "giggle", roundIx = 0, counted = 0, faceEls = [], busy = false;
+
+function getMode(){ try{ return localStorage.getItem("gg-mode") || "giggle"; }catch(e){ return mode; } }
+function setMode(m){ mode = m; try{ localStorage.setItem("gg-mode", m); }catch(e){} }
+
+function speak(text){
+  if(!soundOn) return;                                  // sound toggle gates speech
+  try{
+    if(!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.9; u.pitch = 1.15; u.volume = 1;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function confetti(){
+  var cols = ["#ffd54a","#ff8a65","#f48fb1","#81c784","#90caf9","#ffffff"];
+  for(var i=0;i<28;i++){
+    var d = document.createElement("div");
+    d.className = "conf";
+    d.style.left = (Math.random()*100) + "vw";
+    d.style.top = "-20px";
+    d.style.background = cols[i % cols.length];
+    d.style.animation = "fall " + (1.6 + Math.random()*1.2).toFixed(2) + "s linear forwards";
+    d.style.animationDelay = (Math.random()*0.35).toFixed(2) + "s";
+    document.body.appendChild(d);
+    (function(el){ setTimeout(function(){ el.remove(); }, 3400); })(d);
+  }
+}
+
+function layoutRound(r){
+  nstage.innerHTML = ""; faceEls = []; counted = 0;
+  var n = r.total, g = GRID[n] || "3 / 2", cols = +g.split("/")[0], rows = +g.split("/")[1];
+  nstage.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
+  nstage.style.gridTemplateRows    = "repeat(" + rows + ", 1fr)";
+  var list = [];
+  r.friends.forEach(function(f){ for(var i=0;i<f.count;i++) list.push(f.face); });
+  list.forEach(function(name){
+    var def = null;
+    for(var i=0;i<FRIENDS.length;i++) if(FRIENDS[i].name === name) def = FRIENDS[i];
+    var cell = document.createElement("div");
+    cell.className = "ncell";
+    cell.setAttribute("data-face", name);
+    cell.setAttribute("role", "button");
+    cell.setAttribute("aria-label", name);
+    cell.innerHTML = def ? def.svg() : "";
+    cell.addEventListener("pointerdown", function(e){ e.preventDefault(); e.stopPropagation(); tap(cell); });
+    nstage.appendChild(cell);
+    faceEls.push(cell);
+  });
+  nprompt.textContent = r.say;
+  nnum.querySelector(".digit").textContent = "0";
+  nnum.querySelector(".word").textContent = "";
+  nnum.classList.remove("bump");
+  speak(r.say);
+}
+
+function tap(cell){
+  if(busy) return;
+  if(cell.classList.contains("counted")){            // already counted: wobble only
+    cell.classList.remove("wobble"); void cell.offsetWidth; cell.classList.add("wobble");
+    buzz();
+    return;
+  }
+  cell.classList.add("counted");
+  var star = document.createElement("span");
+  star.className = "nstar"; star.textContent = "\u2605";
+  cell.appendChild(star);
+  counted++;
+  var d = nnum.querySelector(".digit"), w = nnum.querySelector(".word");
+  d.textContent = String(counted);
+  w.textContent = WORDS[counted] || String(counted);
+  nnum.classList.remove("bump"); void nnum.offsetWidth; nnum.classList.add("bump");
+  plink(); buzz();
+  speak(WORDS[counted] || String(counted));
+  if(counted >= faceEls.length) finishRound();
+}
+
+function finishRound(){
+  busy = true;
+  var r = TASKS[roundIx];
+  nprompt.textContent = r.cheer;
+  speak(r.cheer);
+  confetti();
+  setTimeout(function(){
+    roundIx++;
+    if(roundIx >= TASKS.length){
+      roundIx = 0;
+      nhooray.style.display = "flex";
+      speak("Hooray! You counted every friend!");
+      setTimeout(function(){ nhooray.style.display = "none"; layoutRound(TASKS[roundIx]); busy = false; }, 2600);
+    } else {
+      layoutRound(TASKS[roundIx]); busy = false;
+    }
+  }, 2400);
+}
+
+function applyMode(){
+  var m = mode;
+  modeG.classList.toggle("on", m === "giggle");
+  modeN.classList.toggle("on", m === "numbers");
+  if(m === "numbers"){
+    numBox.style.display = "block"; numBox.setAttribute("aria-hidden","false");
+    roundIx = 0; busy = false;
+    modeNote.textContent = "Numbers (3+): tap each friend to count them.";
+    layoutRound(TASKS[0]);
+  } else {
+    numBox.style.display = "none"; numBox.setAttribute("aria-hidden","true");
+    nstage.innerHTML = ""; faceEls = []; counted = 0;
+    nhooray.style.display = "none";
+    try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+    modeNote.textContent = "Giggle (0-1): tap anywhere, a face pops up.";
+  }
+}
+modeG.onclick = function(){ setMode("giggle"); applyMode(); };
+modeN.onclick = function(){ setMode("numbers"); applyMode(); };
+
+(function restoreMode(){
+  var m = getMode();
+  mode = (m === "numbers") ? "numbers" : "giggle";
+  if(mode === "numbers") applyMode();
+  else { modeG.classList.add("on"); modeNote.textContent = "Giggle (0-1): tap anywhere, a face pops up."; }
 })();
 
 // ---------- offline ----------
