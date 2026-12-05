@@ -19,7 +19,7 @@ for attempt in 1 2; do
   adb shell am force-stop com.android.chrome
   sleep 5
 done
-adb shell cat /proc/net/unix | grep chrome_devtools_remote || echo "NO DEVTOOLS SOCKET after retry"
+adb shell cat /proc/net/unix | grep chrome_devtools_remote || { echo "NO DEVTOOLS SOCKET after retry"; exit 1; }
 adb forward tcp:9222 localabstract:chrome_devtools_remote
 for i in $(seq 1 30); do curl -sf http://127.0.0.1:9222/json/version && break; sleep 2; done
 adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png ./emulator.png || true
