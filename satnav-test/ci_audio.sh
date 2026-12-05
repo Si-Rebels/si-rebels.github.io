@@ -7,7 +7,13 @@
 set -e; cd "$(dirname "$0")"; URL=${1:-https://si-rebels.github.io/t/sn-4f9k2q7xw/v8.html}
 pip install -q faster-whisper==1.2.1 av==17.1.0 piper-tts==1.8.0; npm i --silent puppeteer-core
 export PATH=$PATH:~/.local/bin PULSE_SINK=rec
-python3 -m piper.download_voices en_GB-alan-medium --download-dir voice >/dev/null
+# Retry the voice download: the model host rate-limits (HTTP 429) now and then.
+ok=0
+for attempt in 1 2 3; do
+  python3 -m piper.download_voices en_GB-alan-medium --download-dir voice >/dev/null && { ok=1; break; }
+  echo "voice download failed (attempt $attempt), retrying after 30s"; sleep 30
+done
+[ "$ok" = 1 ] || { echo 'FAIL: voice model download kept failing (rate limit?)'; exit 1; }
 python3 tts_server.py & S=$!
 n=0
 for i in $(seq 1 90); do
