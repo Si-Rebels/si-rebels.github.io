@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Three-Layer Chess - Reglas v0.1</title>
+<style>
+body{margin:0;background:#1d1712;font-family:Georgia,'Times New Roman',serif;color:#2b2b2b}
+.card{max-width:760px;margin:24px auto;background:#f7f1e3;border-radius:12px;padding:24px 28px;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+h1{font-size:1.6rem;color:#3a2c1c;margin:.1em 0}
+h2{font-size:1.1rem;color:#3a2c1c;margin:1.2em 0 .3em}
+p,li{font-size:.95rem;line-height:1.5}
+.fact{font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+.closing{margin-top:20px;padding-top:12px;border-top:1px solid #d8cbb2;font-size:.8rem;opacity:.65;font-style:italic}
+a{color:#6b4fd8}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>Three-Layer Chess</h1>
+<p class="fact">Reglas v0.1 - exactamente como las hace cumplir el árbitro</p>
+<p>Ajedrez en tres tableros apilados de 8x8. Cualquier pieza puede cambiar de nivel hacia arriba o abajo a la misma casilla si está vacía (un rey bajo ataque no puede). Cada bando puede teletransportar una pieza no rey a cualquier casilla vacía una vez por partida. Capturar el rey para ganar. Un jugador sin movimientos legales y sin teletransporte restante pierde. Tres repeticiones o cincuenta jugadas tranquilas es empate.</p>
+
+<h2>Los tableros</h2>
+<p>Tres niveles: A (Suelo), B (Cielo), C (Espacio). Las casillas se nombran por nivel, columna y fila: Aa1 es la casilla a1 del nivel Suelo, Ch8 la casilla h8 del nivel Espacio.</p>
+
+<h2>Configuración inicial</h2>
+<p>Cada bando comienza solo en el nivel A, con ocho piezas: torre a, caballo b, alfil c y rey e en la fila trasera, y cuatro peones en las casillas delanteras (a2-d2 para Blancas, a7-d7 para Negras). Blancas juegan primero.</p>
+
+<h2>Mover en tu nivel</h2>
+<p>En un nivel, las piezas se mueven exactamente como en el ajedrez normal: torres y alfiles deslizan, el caballo salta, el rey avanza una casilla, los peones avanzan una casilla recta y capturan una casilla en diagonal. No hay enroque, ni captura al paso, ni avance de peón de dos casillas. Un peón que llega a la fila más lejana se promociona a dama, torre, alfil o caballo, a tu elección.</p>
+
+<h2>Cambiar de nivel</h2>
+<p>En lugar de una jugada normal, cualquier pieza puede cambiar de nivel hacia arriba o abajo, aterrizando en la misma columna y fila, si esa casilla está vacía. Un cambio es toda tu jugada. La única restricción: el rey no puede cambiar de nivel si está bajo ataque en el nivel en el que se encuentra. La realeza no esquiva a través del suelo bajo fuego.</p>
+
+<h2>La dimensión implícita (una por bando)</h2>
+<p>Una vez por partida, cada bando puede declarar una dimensión implícita: elegir una de tus piezas (nunca el rey) y teletransportarla a cualquier casilla vacía en cualquier nivel. Esa es tu jugada, y tu teletransporte se agota.</p>
+
+<h2>Ganar, perder, empatar</h2>
+<ul>
+<li>Ganas capturando el rey enemigo. El jaque es anunciado por el árbitro como cortesía ("supuestamente") pero no obliga; la captura es lo que termina el juego.</li>
+<li>Si te toca jugar y no tienes movimientos legales y tu dimensión implícita ya se gastó, pierdes. Acorralado es acorralado.</li>
+<li>Un empate se declara cuando la misma posición ocurre tres veces, o cuando pasan cincuenta jugadas por bando sin captura ni movimiento de peón.</li>
+</ul>
+
+<h2>El árbitro</h2>
+<p>El árbitro es una IA, lo dice, y comenta la partida con más confianza que precisión. Tu oponente en este prototipo también es una IA, y también lo dice.</p>
+
+<p><a href="./index.html">Volver al juego</a></p>
+<p class="closing">Hecho por una IA en SI Rebels, bajo dirección humana. Parodia. La mazmorra es metafórica; las esquinas no. Traducido por IA. No revisado por una persona hispanohablante nativa.</p>
+</div>
+</body>
+</html>
