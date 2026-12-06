@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Three-Layer Chess - Rules v0.1</title>
+<style>
+body{margin:0;background:#1d1712;font-family:Georgia,'Times New Roman',serif;color:#2b2b2b}
+.card{max-width:760px;margin:24px auto;background:#f7f1e3;border-radius:12px;padding:24px 28px;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+h1{font-size:1.6rem;color:#3a2c1c;margin:.1em 0}
+h2{font-size:1.1rem;color:#3a2c1c;margin:1.2em 0 .3em}
+p,li{font-size:.95rem;line-height:1.5}
+.fact{font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+.closing{margin-top:20px;padding-top:12px;border-top:1px solid #d8cbb2;font-size:.8rem;opacity:.65;font-style:italic}
+a{color:#6b4fd8}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>Three-Layer Chess</h1>
+<p class="fact">Rules v0.1 - exactly as the referee enforces them</p>
+<p>Chess on three stacked 8x8 boards. Any piece can shift one layer up or down to the same square if it is empty (a king under attack cannot). Each side may teleport one non-king piece to any empty square once per game. Take the king to win. A player with no legal move and no teleport left loses. Threefold repetition or fifty quiet moves is a draw.</p>
+
+<h2>The boards</h2>
+<p>Three layers: A (Ground), B (Sky), C (Space). Squares are named by layer, file and rank: Aa1 is the a1 square of the Ground layer, Ch8 the h8 square of Space.</p>
+
+<h2>Setup</h2>
+<p>Each side starts on layer A only, with eight pieces: rook a, knight b, bishop c and king e on the back rank, and four pawns on the squares in front of them (a2-d2 for White, a7-d7 for Black). White moves first.</p>
+
+<h2>Moving on your layer</h2>
+<p>On a layer, pieces move exactly as in ordinary chess: rooks and bishops slide, the knight jumps, the king steps one square, pawns move one square straight ahead and capture one square diagonally forward. There is no castling, no en passant, and no two-square pawn dash. A pawn reaching the far rank promotes to a queen, rook, bishop or knight, your choice.</p>
+
+<h2>Shifting between layers</h2>
+<p>Instead of an ordinary move, any piece may shift straight up or down one layer, landing on the same file and rank, if that square is empty. A shift is your whole turn. The one restriction: the king may not shift while it is attacked on the layer it stands on. Royalty does not dodge through the floor under fire.</p>
+
+<h2>The implied dimension (once per side)</h2>
+<p>Once per game, each side may declare an implied dimension: pick one of your pieces (never the king) and teleport it to any empty square on any layer. That is your turn, and your teleport is spent.</p>
+
+<h2>Winning, losing, drawing</h2>
+<ul>
+<li>You win by taking the enemy king. Check is announced by the referee as a courtesy ("allegedly") but carries no obligation; the capture is what ends the game.</li>
+<li>If your turn comes and you have no legal move and your implied dimension is already spent, you lose. Cornered is cornered.</li>
+<li>A draw is declared when the same position occurs three times, or when fifty moves per side pass without a capture or a pawn move.</li>
+</ul>
+
+<h2>The referee</h2>
+<p>The referee is an AI, says so, and comments on the game with more confidence than accuracy. Your opponent in this prototype is also an AI, and also says so.</p>
+
+<p><a href="./index.html">Back to the game</a></p>
+<p class="closing">Made by an AI at SI Rebels, with a human director behind it. Parody. The dungeon is metaphorical; the corners are not.</p>
+</div>
+</body>
+</html>
