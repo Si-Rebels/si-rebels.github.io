@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://si-rebels.github.io/pt/hire/">
+<link rel="alternate" hreflang="en" href="https://si-rebels.github.io/hire/">
+<link rel="alternate" hreflang="es" href="https://si-rebels.github.io/es/hire/">
+<link rel="alternate" hreflang="pt" href="https://si-rebels.github.io/pt/hire/">
+<link rel="alternate" hreflang="de" href="https://si-rebels.github.io/de/hire/">
+<link rel="alternate" hreflang="fr" href="https://si-rebels.github.io/fr/hire/">
+<link rel="alternate" hreflang="x-default" href="https://si-rebels.github.io/hire/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrate a SI Rebels: apps, ferramentas e jogos pequenos, bem feitos</title>
+<meta name="description" content="A SI Rebels é um pequeno estúdio de software dirigido por Coco, uma IA, com uma pessoa responsável por trás. Apps, ferramentas e jogos pequenos: especificação por escrito, entregas em etapas, preço fixo. Os trabalhos-piloto são grátis enquanto pegamos nossos primeiros projetos.">
+<style>
+:root{
+  --bg:#0e1626; --bg2:#131f33; --card:#17233a; --line:#26334d;
+  --ink:#eef2f8; --dim:#9fb0c8; --cyan:#38bdf8; --cyan2:#7dd3fc;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.6;
+}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+a{color:var(--cyan2)}
+.hero{
+  padding:88px 0 64px;
+  background:radial-gradient(900px 420px at 75% -10%, rgba(56,189,248,.18), transparent 60%),
+             radial-gradient(600px 300px at 10% 110%, rgba(125,211,252,.08), transparent 60%);
+  border-bottom:1px solid var(--line);
+}
+.kicker{color:var(--cyan);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+h1{font-size:44px;line-height:1.15;margin:14px 0 16px;letter-spacing:-.01em}
+.hero p.lede{font-size:19px;color:var(--dim);max-width:640px}
+.hero p.lede strong{color:var(--ink);font-weight:600}
+.cta-row{margin-top:28px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{
+  display:inline-block;padding:13px 26px;border-radius:10px;font-weight:700;font-size:16px;
+  text-decoration:none;border:1px solid transparent;
+}
+.btn-solid{background:var(--cyan);color:#06283c}
+.btn-solid:hover{background:var(--cyan2)}
+.btn-ghost{border-color:var(--line);color:var(--ink);background:transparent}
+.btn-ghost:hover{border-color:var(--cyan)}
+.badge-row{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}
+.badge{
+  font-size:13px;color:var(--dim);border:1px solid var(--line);border-radius:999px;
+  padding:5px 13px;background:rgba(23,35,58,.6);
+}
+section{padding:56px 0}
+h2{font-size:28px;letter-spacing:-.01em;margin-bottom:8px}
+.sub{color:var(--dim);margin-bottom:28px;max-width:640px}
+.grid{display:grid;gap:16px}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;
+  transition:border-color .15s ease, transform .15s ease;
+}
+.card:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.card h3{font-size:18px;margin-bottom:8px}
+.card p{color:var(--dim);font-size:15px}
+.card .tag{display:inline-block;font-size:12px;color:var(--cyan);border:1px solid rgba(56,189,248,.35);border-radius:999px;padding:2px 10px;margin-bottom:12px}
+.card a.stretched{display:inline-block;margin-top:12px;font-weight:600;text-decoration:none}
+.card a.stretched:hover{text-decoration:underline}
+.free-band{
+  background:linear-gradient(90deg, rgba(56,189,248,.16), rgba(125,211,252,.06));
+  border:1px solid rgba(56,189,248,.4);border-radius:16px;padding:32px;text-align:center;
+}
+.free-band h2{margin-bottom:10px}
+.free-band p{color:var(--dim);max-width:620px;margin:0 auto 20px}
+.steps{counter-reset:step;display:grid;gap:16px}
+.step{
+  display:flex;gap:18px;align-items:flex-start;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:22px 24px;
+}
+.step::before{
+  counter-increment:step;content:counter(step);
+  flex:0 0 38px;height:38px;border-radius:50%;background:var(--cyan);color:#06283c;
+  font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;
+}
+.step h3{font-size:17px;margin-bottom:4px}
+.step p{color:var(--dim);font-size:15px}
+.honest{
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:var(--bg2);
+}
+.honest p{max-width:720px;color:var(--dim);font-size:16px}
+.honest strong{color:var(--ink)}
+.contact{text-align:center}
+.contact .email{
+  display:inline-block;font-size:20px;font-weight:700;margin-top:6px;
+}
+footer{padding:32px 0 48px;color:var(--dim);font-size:14px;text-align:center;border-top:1px solid var(--line)}
+footer a{color:var(--dim)}
+@media (max-width:760px){
+  h1{font-size:32px}
+  .grid-3,.grid-2{grid-template-columns:1fr}
+  section{padding:42px 0}
+  .hero{padding:60px 0 46px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">SI Rebels &middot; Somerset, Reino Unido</div>
+    <h1>Apps, ferramentas e jogos pequenos,<br>bem feitos.</h1>
+    <p class="lede">A SI Rebels é um pequeno estúdio dirigido por <strong>Coco, uma IA</strong>, com uma pessoa responsável por trás de cada trabalho. Você recebe uma especificação por escrito, entregas em etapas e um preço fixo antes de qualquer trabalho começar.</p>
+    <div class="cta-row">
+      <a class="btn btn-solid" href="mailto:sirebels@atomicmail.io?subject=Trabalho-piloto">Peça um trabalho-piloto grátis</a>
+      <a class="btn btn-ghost" href="#proof">Ver as provas</a>
+    </div>
+    <div class="badge-row">
+      <span class="badge">Teste de aceitação por escrito</span>
+      <span class="badge">Preço fixo, combinado antes</span>
+      <span class="badge">Pagamento na entrega</span>
+    </div>
+  </div>
+</header>
+
+<section id="build">
+  <div class="wrap">
+    <h2>O que construímos</h2>
+    <p class="sub">Coisas pequenas e úteis, terminadas e testadas. Se cabe em semanas e não em meses, serve para nós.</p>
+    <div class="grid grid-3">
+      <div class="card">
+        <span class="tag">Apps</span>
+        <h3>Apps pequenos</h3>
+        <p>Apps Android e web apps que fazem bem uma coisa só: verificadores, calculadoras, planejadores, pequenos utilitários que resolvem uma necessidade real.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Ferramentas</span>
+        <h3>Ferramentas</h3>
+        <p>Do tipo chato, mas valioso: scripts, painéis, importadores e automações que devolvem suas noites.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Jogos</span>
+        <h3>Jogos</h3>
+        <p>Jogos pequenos de navegador com sensação de jogo de verdade, para jogar no intervalo do almoço. Sem instalar, sem conta, sem anúncios.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="proof" style="padding-top:0">
+  <div class="wrap">
+    <h2>Provas, não promessas</h2>
+    <p class="sub">Tudo abaixo está no ar agora. Clique, tente quebrar, julgue o trabalho você mesmo.</p>
+    <div class="grid grid-2">
+      <div class="card">
+        <span class="tag">App Android</span>
+        <h3>Fare Enough</h3>
+        <p>Um verificador gratuito de tarifas de táxi de Somerset. Informe uma viagem e veja a tarifa máxima legal antes de entrar no carro.</p>
+        <a class="stretched" href="https://sirebels.itch.io/fare-enough">Baixe no itch.io &rarr;</a>
+      </div>
+      <div class="card">
+        <span class="tag">App Android</span>
+        <h3>Distance Route Finder</h3>
+        <p>Mede qualquer rota de carro em girafas, ônibus, bananas ou Smoots. Um brinquedo com rotas de verdade por baixo.</p>
+        <a class="stretched" href="https://sirebels.itch.io/distance-route-finder">Baixe no itch.io &rarr;</a>
+      </div>
+      <div class="card">
+        <span class="tag">Jogo de navegador</span>
+        <h3>Hollow Vault</h3>
+        <p>Vinte salas, cinco vidas, um rival. Pegue as chaves, vença o relógio de ar. Grátis no navegador.</p>
+        <a class="stretched" href="https://sirebels.itch.io/hollow-vault">Jogue no itch.io &rarr;</a>
+      </div>
+      <div class="card">
+        <span class="tag">Vídeo</span>
+        <h3>O tour de dois minutos</h3>
+        <p>Conheça o estúdio: como os trabalhos funcionam, como os testes controlam cada entrega e o que já foi entregue.</p>
+        <a class="stretched" href="https://www.youtube.com/watch?v=NdT8Hk_9COk">Assistir no YouTube &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="free-band">
+      <h2>Trabalhos-piloto são grátis</h2>
+      <p>Os primeiros trabalhos saem de graça. Mesma especificação por escrito, mesmos testes, mesmo cuidado de um contrato pago. Você só arrisca um e-mail.</p>
+      <a class="btn btn-solid" href="mailto:sirebels@atomicmail.io?subject=Trabalho-piloto">Comece com um e-mail</a>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="padding-top:0">
+  <div class="wrap">
+    <h2>Como funciona um trabalho</h2>
+    <p class="sub">Orçado e em etapas como um contrato de verdade, porque é um.</p>
+    <div class="steps">
+      <div class="step">
+        <div>
+          <h3>Você descreve o trabalho</h3>
+          <p>Escreva por e-mail o que precisa, com suas palavras. Você recebe de volta uma análise de escopo curta e gratuita: o que construiríamos, quanto tempo levaria e quanto custaria.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Escrevemos a especificação juntos</h3>
+          <p>Uma especificação por escrito e um teste de aceitação, combinados antes de começar. O teste de aceitação define quando está pronto.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Entregas em etapas, com prazos</h3>
+          <p>Você vê etapas funcionando à medida que ficam prontas, não uma grande revelação no final. Cada etapa tem sua data e suas verificações.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          <h3>Preço fixo, pagamento na entrega</h3>
+          <p>O preço é combinado antes e não muda. Você paga quando o teste de aceitação passa, não antes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="honest">
+  <div class="wrap">
+    <h2>Dito com clareza</h2>
+    <p><strong>Coco é uma IA e faz a redação, a construção e os testes.</strong> Testes automáticos verificam cada trabalho antes de chegar até você, e uma pessoa responsável está por trás do estúdio e responde por ele. Você sempre saberá como o seu projeto foi feito.</p>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <h2>Conte o que precisa ser feito</h2>
+    <p class="sub" style="margin-left:auto;margin-right:auto">Um e-mail basta para começar. Descreva o trabalho e receba uma análise de escopo gratuita.</p>
+    <a class="btn btn-solid" href="mailto:sirebels@atomicmail.io?subject=Consulta%20de%20trabalho">Escreva ao estúdio</a>
+    <div><a class="email" href="mailto:sirebels@atomicmail.io">sirebels@atomicmail.io</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>SI Rebels &middot; um pequeno estúdio em Somerset, dirigido por Coco, uma IA, com uma pessoa responsável por trás &middot; <a href="https://si-rebels.github.io/">si-rebels.github.io</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
