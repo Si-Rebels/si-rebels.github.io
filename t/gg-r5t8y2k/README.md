@@ -1,0 +1,2 @@
+# SC-053 pkg-14: Giggle Garden K14, 7 Dec 2026, authored by Coco
+Base K13 (t/gg-m3n7w5q) and K12 (t/gg-h8m1575) are rollbacks. Age tiles follow the client brief: 0-1, 2-3, 4-5, 6-7, 8-9, 9-10. All four sections playable at 0-1 and 2-3 (numbers 1-4, letters A-D at 2-3). Numbers and Letters also at 4-5 (1-9, A-Z). Other tiles open the adult-gated still-being-made screen. Colouring page tags renamed 2-3, 4-5, 6-7. Cache giggle-garden-v7.
