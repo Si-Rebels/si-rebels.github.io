@@ -1,0 +1,40 @@
+name: gg-colours-test
+on:
+  workflow_dispatch:
+    inputs:
+      url: {description: page to test, required: true}
+jobs:
+  chrome-android-iphone-emulation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd gg-test && npm i --silent puppeteer-core
+      - run: set -o pipefail; cd gg-test && node colours_voice.js "${{ inputs.url }}" stub 2>&1 | tee out-pixel.txt
+      - run: set -o pipefail; cd gg-test && DEVICE=iphone node colours_voice.js "${{ inputs.url }}" stub 2>&1 | tee out-iphone.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: chrome-emulation, path: "gg-test/*.png\ngg-test/out-*.txt"}
+  webkit-iphone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd gg-test && npm i --silent playwright && npx playwright install --with-deps webkit
+      - run: set -o pipefail; cd gg-test && ENGINE=playwright node colours_voice.js "${{ inputs.url }}" stub 2>&1 | tee out-webkit-stub.txt
+      - run: set -o pipefail; cd gg-test && ENGINE=playwright node colours_voice.js "${{ inputs.url }}" nospeech 2>&1 | tee out-webkit-nospeech.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: webkit-iphone, path: "gg-test/*.png\ngg-test/out-*.txt"}
+  android-emulator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0 (pinned)
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          script: bash gg-test/emulator_colours.sh ${{ inputs.url }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: android-emulator, path: "gg-test/emulator.png\ngg-test/colours-*.png"}
