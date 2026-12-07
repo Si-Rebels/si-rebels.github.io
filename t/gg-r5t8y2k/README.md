@@ -1,2 +1,2 @@
-# SC-053 pkg-14b: Giggle Garden K14 (update 7 Dec 2026 00:3x), authored by Coco
-Replaces the first K14 upload (kept in git history). Age tiles follow the client brief: 0-1, 2-3, 4-5, 6-7, 8-9, 9-10. Skeleton: all sections playable at 2-3. Letters now: bright bold colours, big letter at a random place, spoken aloud (on-device speech, en-GB, higher pitch, slower rate; silent if the device has none or Sound is off). Rollbacks: K13 t/gg-m3n7w5q, K12 t/gg-h8m1575. Cache giggle-garden-v8.
+# SC-053 pkg-14b: Giggle Garden K15 (update 7 Dec 2026)
+K14b plus a voice in Colours 2-3 ("Can you find the red one?", gentle repeat after 8 s then 10 s of no tap, twice at most, a cheer on the right tap, nothing on a wrong tap). On-device speech, Sound toggle respected. Cache giggle-garden-v9. Rollback: K14b at t/gg-q2n8c4v (copy its three files back over this folder), K13 t/gg-m3n7w5q, K12 t/gg-h8m1575.
