@@ -337,6 +337,7 @@ $("pickBack").addEventListener("click", function(){ show("section"); });
 /* child back arrows: colouring -> page picker, play -> section screen */
 $("colourBack").addEventListener("click", function(){ show("picker"); });
 $("playBack").addEventListener("click", function(){
+colourIdleStop(); if(speechOK){ try{ window.speechSynthesis.cancel(); }catch(e){} }
 cur.tier=null;
 $("round").classList.remove("on");
 stage.innerHTML="";
@@ -447,6 +448,7 @@ $("round").classList.add("on");
 show("play");
 try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){}
 audio(); keepAwake();
+colourNewRound(false);
 }
 /* ---------- colours 2-3: taps ---------- */
 var tapLock=false;
@@ -459,13 +461,16 @@ var col=b.getAttribute("data-colour");
 keepAwake();
 if(col===rnd.target){
 tapLock=true;
+colourIdleStop();
 plink();
+sayPhrase(CHEERS[(Math.random()*CHEERS.length)|0],false);
 b.classList.remove("wrong");
 b.classList.add("correct");
 setTimeout(function(){
 b.classList.remove("correct");
 tapLock=false;
 setupRound(); renderRound();
+colourNewRound(true);
 },560);
 } else {
 b.classList.remove("wrong");
@@ -473,6 +478,7 @@ void b.offsetWidth;
 b.classList.add("wrong");
 try{ if(navigator.vibrate) navigator.vibrate(14); }catch(e){}
 setTimeout(function(){ b.classList.remove("wrong"); },560);
+colourIdleArm();
 }
 });
 });
@@ -686,6 +692,47 @@ if(v) u.voice=v;
 ss.speak(u);
 }catch(e){}
 }
+/* colours voice (K15): same on-device speech as the letters; nothing downloaded; silent if the device has none or Sound is off */
+var COLNAME={"#e03131":"red","#1971c2":"blue","#f2c200":"yellow","#2f9e44":"green","#8b4fbf":"purple","#f76707":"orange"};
+var CHEERS=["Well done!","Yay, you found it!","Hooray!","Lovely!","Brilliant!"];
+var cvIdle=null, cvRepeats=0;
+function sayPhrase(text,queue){
+if(!soundOn||!speechOK) return;
+try{
+var ss=window.speechSynthesis; if(!queue) ss.cancel();
+var u=new SpeechSynthesisUtterance(text);
+u.lang="en-GB"; u.pitch=1.5; u.rate=0.8; u.volume=1;
+var vs=ss.getVoices?ss.getVoices():[], v=null;
+for(var i=0;i<vs.length;i++){ if(/^en/i.test(vs[i].lang) && /female|woman|samantha|serena|kate|google uk english female/i.test(vs[i].name)){ v=vs[i]; break; } }
+if(!v){ for(var j=0;j<vs.length;j++){ if(/^en/i.test(vs[j].lang)){ v=vs[j]; break; } } }
+if(v) u.voice=v;
+ss.speak(u);
+window.__lastSpoken=text;
+}catch(e){}
+}
+function colourRoundLive(){ return cur.section==="colours" && cur.tier==="2-3" && $("play").classList.contains("on") && $("round").classList.contains("on"); }
+function colourPrompt(queue){
+if(!colourRoundLive()) return;
+var n=COLNAME[rnd.target]; if(!n) return;
+sayPhrase("Can you find the "+n+" one?",queue);
+}
+function colourIdleStop(){ if(cvIdle){ clearTimeout(cvIdle); cvIdle=null; } }
+function colourIdleArm(){
+/* gentle repeat if nothing is tapped: after 8 s, then 10 s, at most twice per round, then quiet */
+colourIdleStop();
+if(!colourRoundLive() || cvRepeats>=2) return;
+cvIdle=setTimeout(function(){
+cvIdle=null;
+if(!colourRoundLive() || document.hidden) return;
+cvRepeats++;
+colourPrompt(false);
+colourIdleArm();
+}, cvRepeats===0?8000:10000);
+}
+function colourNewRound(queue){
+cvRepeats=0;
+setTimeout(function(){ colourPrompt(queue); colourIdleArm(); }, queue?0:300);
+}
 function randPlace(){
 /* random spot for the big target letter (kept clear of the three tiles): window.__lp is read by tests */
 var dx=((Math.random()*2-1)*22), dy=((Math.random()*2-1)*5);
@@ -823,9 +870,9 @@ panel.style.display="flex";
 }
 function closePanel(){ panel.style.display="none"; adultUnlocked=false; pendingTier=null; }
 $("gpClose").addEventListener("click", closePanel);
-$("gpSound").addEventListener("click", function(){ soundOn=!soundOn; $("gpSound").textContent="Sound: "+(soundOn?"ON":"OFF"); });
-$("gpChange").addEventListener("click", function(){ panel.style.display="none"; pendingTier=null; show("section"); });
-$("gpHome").addEventListener("click", function(){ closePanel(); show("home"); });
+$("gpSound").addEventListener("click", function(){ soundOn=!soundOn; $("gpSound").textContent="Sound: "+(soundOn?"ON":"OFF"); if(!soundOn && speechOK){ try{ window.speechSynthesis.cancel(); }catch(e){} } });
+$("gpChange").addEventListener("click", function(){ colourIdleStop(); if(speechOK){ try{ window.speechSynthesis.cancel(); }catch(e){} } panel.style.display="none"; pendingTier=null; show("section"); });
+$("gpHome").addEventListener("click", function(){ colourIdleStop(); if(speechOK){ try{ window.speechSynthesis.cancel(); }catch(e){} } closePanel(); show("home"); });
 document.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
 document.addEventListener("dblclick", function(e){ e.preventDefault(); }, {passive:false});
