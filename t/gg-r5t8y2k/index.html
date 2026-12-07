@@ -424,7 +424,7 @@ rnd.shape=Math.random()<0.5?"circle":"square";
 }
 function renderRound(){
 var t=$("rtarget");
-t.className="rshape "+rnd.shape;
+t.className="rshape "+rnd.shape; t.style.transform="";
 t.innerHTML=""; t.textContent="";
 t.removeAttribute("data-animal"); t.removeAttribute("data-count");
 t.style.setProperty("--c",rnd.target);
@@ -505,7 +505,7 @@ rndA.order=shuffle([0,1,2]);
 }
 function renderAnimalRound(){
 var t=$("rtarget");
-t.className="rshape animal";
+t.className="rshape animal"; t.style.transform="";
 t.textContent="";
 t.removeAttribute("data-count");
 t.style.setProperty("--c",rndA.target.col);
@@ -552,7 +552,7 @@ rndN.order=shuffle([0,1,2]);
 }
 function renderNumberRound(){
 var t=$("rtarget");
-t.className="rdots";
+t.className="rdots"; t.style.transform="";
 t.style.setProperty("--c",rndN.target.col);
 t.removeAttribute("data-animal");
 var N=rndN.target.n, html="";
@@ -646,7 +646,7 @@ if(!v) return;
 keepAwake();
 if(v===rndL.target.l){
 tapLock=true;
-plink();
+plink(); sayLetter(v);
 b.classList.remove("wrong");
 b.classList.add("correct");
 setTimeout(function(){
@@ -665,11 +665,32 @@ setTimeout(function(){ b.classList.remove("wrong"); },560);
 });
 /* ---------- letters 4-5: match-the-letter (not reachable from the UI yet) ---------- */
 var LETTER_SET=(function(){
-var HUE=["#e03131","#f76707","#f2c200","#2f9e44","#0ca678","#1971c2","#4c6ef5","#8b4fbf","#e64980"], out=[];
+var HUE=["#ff1744","#ff6d00","#00c853","#00b0ff","#2962ff","#d500f9","#ff4081","#ff9100"], out=[];
 for(var i=0;i<26;i++) out.push({l:String.fromCharCode(65+i),col:HUE[i%HUE.length]});
 return out;
 })();
 var rndL={target:null,opts:[],order:[0,1,2]};
+/* spoken letter names (K14b): on-device speech only, nothing is downloaded; silent if the device has none or Sound is off */
+var LNAME={A:"ay",B:"bee",C:"see",D:"dee",E:"ee",F:"eff",G:"jee",H:"aitch",I:"eye",J:"jay",K:"kay",L:"ell",M:"em",N:"en",O:"oh",P:"pee",Q:"cue",R:"are",S:"ess",T:"tee",U:"you",V:"vee",W:"double you",X:"ex",Y:"why",Z:"zed"};
+var speechOK=("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window);
+function sayLetter(l){
+if(!soundOn||!speechOK||!LNAME[l]) return;
+try{
+var ss=window.speechSynthesis; ss.cancel();
+var u=new SpeechSynthesisUtterance(LNAME[l]);
+u.lang="en-GB"; u.pitch=1.5; u.rate=0.8; u.volume=1;
+var vs=ss.getVoices?ss.getVoices():[], v=null;
+for(var i=0;i<vs.length;i++){ if(/^en/i.test(vs[i].lang) && /female|woman|samantha|serena|kate|google uk english female/i.test(vs[i].name)){ v=vs[i]; break; } }
+if(!v){ for(var j=0;j<vs.length;j++){ if(/^en/i.test(vs[j].lang)){ v=vs[j]; break; } } }
+if(v) u.voice=v;
+ss.speak(u);
+}catch(e){}
+}
+function randPlace(){
+/* random spot for the big target letter (kept clear of the three tiles): window.__lp is read by tests */
+var dx=((Math.random()*2-1)*22), dy=((Math.random()*2-1)*5);
+return {dx:dx,dy:dy};
+}
 function setupLetterRound(){
 /* one target letter, three different letters including it, positions shuffled */
 var POOL=(cur.tier==="2-3")?4:LETTER_SET.length; /* 2-3: A-D; 4-5: A-Z */
@@ -685,6 +706,8 @@ var t=$("rtarget");
 t.className="rletter";
 t.style.setProperty("--c",rndL.target.col);
 t.textContent=rndL.target.l;
+var pl=randPlace(); window.__lp=pl; t.style.transform="translate("+pl.dx.toFixed(1)+"vw,"+pl.dy.toFixed(1)+"vh)";
+setTimeout(function(){ sayLetter(rndL.target.l); },280);
 t.removeAttribute("data-animal");
 t.removeAttribute("data-count");
 t.removeAttribute("data-letter");
@@ -701,6 +724,7 @@ bs[i].setAttribute("data-colour","");
 }
 }
 function startLetterRound(){
+$("rtarget").style.transform="";
 setupLetterRound(); renderLetterRound();
 $("stage").className="c1"; $("stage").innerHTML="";
 $("dots").innerHTML=""; if($("numbig")) $("numbig").textContent="";
@@ -745,8 +769,16 @@ var cols=Math.ceil(Math.sqrt(n));
 dots.style.gridTemplateColumns="repeat("+Math.min(cols,4)+",auto)";
 }
 function burstLetters(){
-lettbig.textContent=LETTER_SET[letterPos].l;
-letterPos=(letterPos+1)%LETTER_SET.length;
+var L=LETTER_SET[letterPos]; letterPos=(letterPos+1)%LETTER_SET.length;
+var d=document.createElement("div");
+d.textContent=L.l;
+var sz=Math.min(window.innerWidth,window.innerHeight)*0.42;
+d.style.cssText="position:absolute;pointer-events:none;font-weight:900;line-height:1;color:"+L.col+";font-size:"+sz+"px;text-shadow:0 8px 0 rgba(0,0,0,.12);transition:opacity .5s";
+d.style.left=Math.max(4,Math.random()*(window.innerWidth-sz*0.8))+"px";
+d.style.top=Math.max(60,Math.random()*(window.innerHeight-sz*1.3-60)+60)+"px";
+stage.appendChild(d);
+sayLetter(L.l);
+(function(el){ setTimeout(function(){ el.style.opacity=0; },1100); setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },1700); })(d);
 }
 function burstNumbers(){
 addDot(); count++;

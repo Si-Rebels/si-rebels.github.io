@@ -1,4 +1,4 @@
-var CACHE="giggle-garden-v7";
+var CACHE="giggle-garden-v8";
 var FILES=["./","./index.html","./manifest.webmanifest"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES);}).then(function(){return self.skipWaiting();}));
