@@ -35,7 +35,8 @@ const spy = (mode) => {
   } else {
     if (process.env.CONNECT) browser = await puppeteer.connect({ browserURL: process.env.CONNECT, defaultViewport: null });
     else browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
-    page = await browser.newPage();
+    if (process.env.CONNECT) { const ps = await browser.pages(); page = ps.find(p => p.url().startsWith('about:blank')) || ps[0]; console.log('using existing tab', page.url()); } else page = await browser.newPage();
+    page.setDefaultTimeout(60000);
     if (!process.env.CONNECT) {
       const dev = process.env.DEVICE === 'iphone' ? puppeteer.KnownDevices['iPhone 13'] : puppeteer.KnownDevices['Pixel 5'];
       await page.emulate(dev);
@@ -43,7 +44,7 @@ const spy = (mode) => {
     await page.evaluateOnNewDocument(spy, MODE);
   }
   const logs = []; page.on('pageerror', e => logs.push('pageerror: ' + e.message));
-  await page.goto(URL_, { waitUntil: 'load' }); await sleep(800);
+  console.log('goto'); await page.goto(URL_, { waitUntil: 'load', timeout: 90000 }); console.log('loaded'); await sleep(800);
   const sp = async () => (await page.evaluate(() => window.__sp)).filter(x => x.text);
   const osc = () => page.evaluate(() => window.__osc);
   const tgt = () => page.evaluate(() => getComputedStyle(document.getElementById('rtarget')).getPropertyValue('--c').trim() || document.getElementById('rtarget').style.getPropertyValue('--c').trim());
