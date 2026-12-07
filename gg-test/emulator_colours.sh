@@ -17,13 +17,13 @@ adb shell settings put global window_animation_scale 0
 adb shell pm clear com.android.chrome
 adb shell am set-debug-app --persistent com.android.chrome
 adb shell am force-stop com.android.chrome
-adb shell am start -a android.intent.action.VIEW -d "about:blank" com.android.chrome
+adb shell am start -a android.intent.action.VIEW -d "$URL" com.android.chrome
 wait_for socket "$DEADLINE" socket_up || { diag; exit 2; }
 adb forward tcp:9222 localabstract:chrome_devtools_remote
 wait_for version 60 version_up || { diag; exit 2; }
 adb shell getprop ro.build.version.release | sed 's/^/android version: /'
 adb shell dumpsys package com.android.chrome | grep versionName | head -1
-CONNECT=http://127.0.0.1:9222 node colours_voice.js "$URL" real; rc=$?
+sleep 15; node emulator_cdp.js "$URL"; rc=$?
 adb exec-out screencap -p > emulator.png 2>/dev/null || true
 [ "$rc" = 0 ] && exit 0
 [ "$rc" = 1 ] && { echo "TEST FAIL (real)"; diag; exit 1; }
