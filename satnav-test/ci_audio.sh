@@ -5,7 +5,14 @@
 # Part B: clip audibility. Real clips are played one by one through the page's own Audio path into a fresh recording, after a
 #         silent warm-up so the sink is awake; retried up to 3 times; Whisper must hear >=3 of the 4 expected clip words.
 set -e; cd "$(dirname "$0")"; URL=${1:-https://si-rebels.github.io/t/sn-4f9k2q7xw/v8.html}
-pip install -q faster-whisper==1.2.1 av==17.1.0 piper-tts==1.8.0; npm i --silent puppeteer-core
+pip install -q faster-whisper==1.2.1 av==17.1.0 piper-tts==1.8.0
+# npm registry flakes from shared runner IPs (429/5xx episodes); retry, and keep errors visible (no --silent).
+ok=0
+for i in 1 2 3; do
+  npm i puppeteer-core && { ok=1; break; }
+  echo "npm i puppeteer-core failed (attempt $i), retrying after 20s"; sleep 20
+done
+[ "$ok" = 1 ] || { echo 'FAIL: npm i puppeteer-core kept failing (npmjs flake?)'; exit 1; }
 export PATH=$PATH:~/.local/bin PULSE_SINK=rec
 # Retry the voice download: the model host rate-limits (HTTP 429) now and then.
 ok=0
