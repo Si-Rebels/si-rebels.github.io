@@ -1,31 +1,52 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Drifting Jigsaw (prototype)</title>
+<title>Drifting Jigsaw</title>
 <style>
 html,body{margin:0;height:100%;background:#16213a;color:#fff;font-family:system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-#hud{position:absolute;top:0;left:0;right:0;height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:15px;box-sizing:border-box}
-#hud button{background:#2d4170;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-size:14px}
+#hud{position:absolute;top:0;left:0;right:0;height:40px;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 10px;font-size:14px;box-sizing:border-box;z-index:3}
+#hud button{background:#2d4170;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer}
 canvas{position:absolute;top:40px;left:0;touch-action:none}
-#ov{position:absolute;inset:0;background:rgba(10,16,34,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;box-sizing:border-box}
-#ov h1{margin:0 0 6px;font-size:26px}#ov p{margin:6px 0 14px;max-width:300px;line-height:1.35;color:#c9d4f0}
-.lv{display:block;width:240px;margin:6px;padding:14px;font-size:18px;border:0;border-radius:12px;color:#fff;cursor:pointer}
+#ov{position:absolute;inset:0;background:rgba(10,16,34,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;box-sizing:border-box;z-index:4;overflow-y:auto}
+#ov h1{margin:0 0 6px;font-size:26px}#ov p{margin:6px 0 12px;max-width:320px;line-height:1.35;color:#c9d4f0;font-size:15px}
+.lv{display:block;width:240px;margin:5px;padding:13px;font-size:18px;border:0;border-radius:12px;color:#fff;cursor:pointer}
 #b-easy{background:#2e9e5b}#b-medium{background:#d8962a}#b-hard{background:#c8423f}
 .hide{display:none!important}
-#th{margin:4px 0 8px}.th{background:#2d4170;color:#fff;border:2px solid transparent;border-radius:10px;padding:8px 12px;margin:3px;font-size:15px}.th.on{border-color:#fff}
+#th{margin:2px 0 6px;max-width:330px}.th{background:#2d4170;color:#fff;border:2px solid transparent;border-radius:10px;padding:8px 11px;margin:3px;font-size:15px;cursor:pointer}.th.on{border-color:#fff}
+#cr{max-width:320px;font-size:12px;line-height:1.4;color:#8fa3cc;margin:4px 0 10px}
+#pauseov{position:absolute;left:0;right:0;top:40px;bottom:0;background:#16213a;display:flex;align-items:center;justify-content:center;font-size:30px;letter-spacing:1px;z-index:2;cursor:pointer}
+#win{font-size:16px;line-height:1.6;color:#fff}
+#win b{font-size:20px}
 </style></head><body>
-<div id="hud"><span id="st">Pieces 0/0</span><span id="ms">Misses 0</span><button id="menu">Menu</button></div>
+<div id="hud"><span id="st">Pieces 0/0</span><span id="tm">00:00</span><span id="ms">Misses 0</span><button id="pause" class="hide">Pause</button><button id="menu">Menu</button></div>
 <canvas id="c"></canvas>
+<div id="pauseov" class="hide">Paused</div>
 <div id="ov"><h1 id="t">Drifting Jigsaw</h1><p id="d">The pieces float about. Tap a piece when it drifts over its own spot in the faint picture, and it locks in.</p>
-<div id="th"><button class="th on" id="th-scenic">Cottage</button><button class="th" id="th-beans">Baked beans</button><button class="th" id="th-donkey">Donkeys</button></div>
+<div id="th"></div><div id="cr"></div>
 <button class="lv" id="b-easy">Easy</button><button class="lv" id="b-medium">Medium</button><button class="lv" id="b-hard">Hard</button></div>
 <script>
 (function(){
+"use strict";
 var LEVELS={easy:{cols:3,rows:2,speed:45,snap:0.42},medium:{cols:4,rows:3,speed:80,snap:0.30},hard:{cols:5,rows:4,speed:125,snap:0.20}};
+
+/* ---------- picture registry: add a theme by adding one entry ---------- */
+var CARTOONS=[
+ {id:'cartoon-cottage',legacy:'cottage',name:'Cartoon cottage',credit:'Cartoon cottage: drawn for Drifting Jigsaw',make:makeScenic},
+ {id:'cartoon-beans',legacy:'beans',name:'Cartoon beans',credit:'Cartoon beans: drawn for Drifting Jigsaw',make:makeBeans},
+ {id:'cartoon-donkey',legacy:'donkey',name:'Cartoon donkeys',credit:'Cartoon donkeys: drawn for Drifting Jigsaw',make:makeDonkey}
+];
+/* photo themes come from themes/manifest.json and sit first in the picker */
+var PHOTOS=[];
+function allThemes(){return PHOTOS.concat(CARTOONS)}
+function findTheme(id){var A=allThemes();for(var i=0;i<A.length;i++)if(A[i].id===id)return A[i];return CARTOONS[0]}
+
 var cv=document.getElementById('c'),cx=cv.getContext('2d');
-var theme='scenic',ovT=-1000,W,H,bx,by,bw,bh,pw,ph,img,pieces=[],level=null,misses=0,running=false,startT=0,lastT=0,flash=0,G={};
-function resize(){W=innerWidth;H=innerHeight-40;cv.width=W;cv.height=H;cv.style.width=W+'px';cv.style.height=H+'px';if(level)layout(true)}
+var ovEl=document.getElementById('ov'),pauseEl=document.getElementById('pauseov'),pauseBtn=document.getElementById('pause');
+var theme='cartoon-cottage',ovT=-1000,W,H,bx,by,bw,bh,pw,ph,img,pieces=[],level=null,misses=0,running=false,paused=false,
+    elapsed=0,lastT=performance.now(),startedAt=0,G={};
+
+function rnd(seed){var a=seed;return function(){a=(a*1664525+1013904223)%4294967296;return a/4294967296}}
 function makeScenic(w,h){var o=document.createElement('canvas');o.width=w;o.height=h;var g=o.getContext('2d');
  var s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,'#5fb3ff');s.addColorStop(.6,'#ffd9a0');g.fillStyle=s;g.fillRect(0,0,w,h);
  g.fillStyle='#ffe45c';g.beginPath();g.arc(w*.75,h*.25,h*.12,0,7);g.fill();
@@ -35,13 +56,12 @@ function makeScenic(w,h){var o=document.createElement('canvas');o.width=w;o.heig
  g.fillStyle='#ffd37a';g.fillRect(w*.27,h*.68,w*.04,h*.1);
  g.fillStyle='#fff';[[.15,.15],[.45,.2],[.6,.12]].forEach(function(c){g.beginPath();g.arc(w*c[0],h*c[1],h*.05,0,7);g.arc(w*c[0]+h*.06,h*c[1]+3,h*.04,0,7);g.fill()});
  return o}
-function rnd(seed){var a=seed;return function(){a=(a*1664525+1013904223)%4294967296;return a/4294967296}}
 function makeBeans(w,h){var o=document.createElement('canvas');o.width=w;o.height=h;var g=o.getContext('2d'),R=rnd(7);
  g.fillStyle='#b8321a';g.fillRect(0,0,w,h);
  var u=Math.max(w,h)/14;
  for(var i=0;i<900;i++){var x=R()*w,y=R()*h,r=u*(0.5+R()*0.7);g.fillStyle='rgba('+(150+R()*60|0)+','+(30+R()*25|0)+',20,0.35)';g.beginPath();g.arc(x,y,r,0,7);g.fill()}
- for(var i=0;i<260;i++){var x=R()*w,y=R()*h,a=R()*6.283,l=u*(0.75+R()*0.25),t=l*0.62;
-  g.save();g.translate(x,y);g.rotate(a);
+ for(i=0;i<260;i++){var x2=R()*w,y2=R()*h,a=R()*6.283,l=u*(0.75+R()*0.25),t=l*0.62;
+  g.save();g.translate(x2,y2);g.rotate(a);
   var c=R()<.5?['#e8a45a','#c97a3a']:['#f0b36a','#d08a45'];
   var gr=g.createRadialGradient(-l*.15,-t*.2,1,0,0,l);gr.addColorStop(0,c[0]);gr.addColorStop(1,c[1]);
   g.fillStyle=gr;g.shadowColor='rgba(60,10,0,.5)';g.shadowBlur=u*.25;
@@ -58,7 +78,7 @@ function makeDonkey(w,h){var o=document.createElement('canvas');o.width=w;o.heig
  leg(w*.3,h*.58);leg(w*.36,h*.6);leg(w*.55,h*.6);leg(w*.61,h*.58);
  g.fillStyle='#3b3b3f';[.3,.36,.55,.61].forEach(function(x){g.fillRect(w*x,h*.78,w*.035,h*.03)});
  g.fillStyle='#8a8e96';g.beginPath();g.ellipse(w*.46,h*.5,w*.2,h*.14,0,0,7);g.fill();
- g.fillStyle='#8a8e96';g.save();g.translate(w*.65,h*.4);g.rotate(-.5);g.fillRect(-w*.04,-h*.02,w*.09,h*.2);g.restore();
+ g.save();g.translate(w*.65,h*.4);g.rotate(-.5);g.fillRect(-w*.04,-h*.02,w*.09,h*.2);g.restore();
  g.beginPath();g.ellipse(w*.74,h*.36,w*.09,h*.075,.3,0,7);g.fill();
  g.fillStyle='#d8d2c4';g.beginPath();g.ellipse(w*.81,h*.4,w*.045,h*.045,.3,0,7);g.fill();
  g.fillStyle='#8a8e96';g.save();g.translate(w*.7,h*.3);g.rotate(-.3);g.beginPath();g.ellipse(0,-h*.07,w*.02,h*.09,0,0,7);g.fill();g.restore();
@@ -69,45 +89,184 @@ function makeDonkey(w,h){var o=document.createElement('canvas');o.width=w;o.heig
  g.fillStyle='#4b4e55';g.fillRect(w*.64,h*.27,w*.025,h*.12);
  g.fillStyle='#ffe45c';g.beginPath();g.arc(w*.9,h*.12,h*.07,0,7);g.fill();
  return o}
-function makeImage(w,h){return theme==='beans'?makeBeans(w,h):theme==='donkey'?makeDonkey(w,h):makeScenic(w,h)}
-function layout(keep){var L=LEVELS[level];bw=Math.min(W-24,(H-80)*1.25,420);bw=Math.floor(bw/L.cols)*L.cols;bh=bw*0.75;bh=Math.floor(bh/L.rows)*L.rows;
+
+function photoCanvas(im,w,h){var o=document.createElement('canvas');o.width=w;o.height=h;var g=o.getContext('2d');
+ var nw=im.naturalWidth||im.width,nh=im.naturalHeight||im.height;
+ if(!nw||!nh)return o;
+ var sc=Math.max(w/nw,h/nh),sw=w/sc,sh=h/sc;
+ g.drawImage(im,(nw-sw)/2,(nh-sh)/2,sw,sh,0,0,w,h);return o}
+function makeImage(w,h){var th=findTheme(theme);
+ if(th.photo){return th.imgEl?photoCanvas(th.imgEl,w,h):makeScenic(w,h)}
+ return th.make(w,h)}
+
+/* ---------- menu built from the registry ---------- */
+var thWrap=document.getElementById('th'),crEl=document.getElementById('cr');
+function renderMenu(){
+ thWrap.innerHTML='';crEl.innerHTML='';
+ allThemes().forEach(function(th){
+  var b=document.createElement('button');b.id='th-'+th.id;
+  var waiting=!!(th.photo&&!th.ready);
+  b.className='th'+(th.id===theme?' on':'');
+  b.textContent=waiting?'Loading\u2026':th.name;
+  b.setAttribute('data-theme',th.id);
+  if(waiting){b.disabled=true;b.setAttribute('aria-disabled','true');b.style.opacity='.55'}
+  else b.addEventListener('click',function(){
+   theme=th.id;G.theme=theme;img=null;
+   Array.prototype.forEach.call(thWrap.children,function(el){el.classList.toggle('on',el.getAttribute('data-theme')===theme)});
+   publish();
+  });
+  thWrap.appendChild(b);
+ });
+ crEl.textContent='Picture credits \u2014 '+allThemes().map(function(th){return th.credit}).join(' \u00b7 ');
+}
+/* load the photo themes listed beside this file; none of them is fatal */
+function loadPhotos(){
+ var haveFetch=(typeof fetch==='function');
+ if(!haveFetch)return;
+ fetch('themes/manifest.json').then(function(r){if(!r.ok)throw new Error('manifest');return r.json()}).then(function(m){
+  var list=(m&&m.themes)||[];
+  for(var i=0;i<list.length;i++){
+   var t=list[i];if(!t||!t.id||!t.file)continue;
+   (function(t){
+    var ph={id:t.id,name:t.name||t.id,photo:true,ready:false,file:t.file,
+            credit:(t.name||t.id)+': '+(t.credit||'')};
+    PHOTOS.push(ph);
+    /* fetch first: a missing file then ends as a failed request we handle, not a broken <img> */
+    fetch('themes/'+encodeURIComponent(t.file)).then(function(r){
+     if(!r.ok)throw new Error('image');return r.blob()}).then(function(b){
+     var im=new Image();
+     im.onload=function(){if(!im.naturalWidth){dropPhoto(ph);return}ph.imgEl=im;ph.ready=true;renderMenu();publish()};
+     im.onerror=function(){dropPhoto(ph)};
+     im.src=URL.createObjectURL(b);
+    }).catch(function(){dropPhoto(ph)});
+   })(t);
+  }
+  renderMenu();publish();
+ }).catch(function(){PHOTOS=[];renderMenu()});
+}
+function dropPhoto(ph){var i=PHOTOS.indexOf(ph);if(i>=0)PHOTOS.splice(i,1);if(theme===ph.id)theme='cartoon-cottage';renderMenu();publish()}
+
+function resize(){W=Math.max(280,innerWidth);H=Math.max(320,innerHeight-40);
+ cv.width=W;cv.height=H;cv.style.width=W+'px';cv.style.height=H+'px';cv.style.top='40px';
+ if(level)layout(true)}
+function layout(keep){var L=LEVELS[level];
+ bw=Math.min(W-24,(H-80)*1.25,420);bw=Math.floor(bw/L.cols)*L.cols;
+ bh=Math.floor(bw*0.75/L.rows)*L.rows;
+ if(bw<L.cols*24){bw=L.cols*24;bh=L.rows*24}
  pw=bw/L.cols;ph=bh/L.rows;bx=(W-bw)/2;by=Math.max(8,(H-bh)/2-20);
  img=makeImage(bw,bh);
- if(!keep)return;pieces.forEach(function(p){p.tx=bx+p.c*pw;p.ty=by+p.r*ph;if(p.locked){p.x=p.tx;p.y=p.ty}})}
-function start(lv){level=lv;var L=LEVELS[lv];layout(false);pieces=[];misses=0;flash=0;
+ if(!keep)return;
+ pieces.forEach(function(p){p.tx=bx+p.c*pw;p.ty=by+p.r*ph;if(p.locked){p.x=p.tx;p.y=p.ty}});
+ G.pw=pw;G.ph=ph;G.bx=bx;G.by=by}
+
+function fmt(ms){var s=Math.max(0,Math.floor(ms/1000));var m=Math.floor(s/60);s=s%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+
+function start(lv){level=lv;var L=LEVELS[lv];layout(false);pieces=[];misses=0;paused=false;
  for(var r=0;r<L.rows;r++)for(var c=0;c<L.cols;c++){var a=Math.random()*6.283,sp=L.speed*(0.6+Math.random()*0.8);
-  pieces.push({c:c,r:r,tx:bx+c*pw,ty:by+r*ph,x:Math.random()*(W-pw),y:Math.random()*(H-ph),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,locked:false,bad:0})}
- document.getElementById('ov').classList.add('hide');running=true;startT=performance.now();lastT=startT;hud();publish()}
-function hud(){var n=pieces.filter(function(p){return p.locked}).length;document.getElementById('st').textContent='Pieces '+n+'/'+pieces.length;document.getElementById('ms').textContent='Misses '+misses}
-function publish(){G.level=level;G.pieces=pieces;G.misses=misses;G.running=running;G.W=W;G.H=H;G.snap=level?LEVELS[level].snap:0;G.cv=cv;G.theme=theme}
+  pieces.push({c:c,r:r,tx:bx+c*pw,ty:by+r*ph,
+   x:bx+Math.random()*Math.max(1,bw-pw),y:by+Math.random()*Math.max(1,bh-ph),
+   vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,locked:false,bad:0})}
+ ovEl.classList.add('hide');pauseEl.classList.add('hide');pauseBtn.classList.remove('hide');
+ running=true;elapsed=0;startedAt=performance.now();lastT=startedAt;
+ hud();publish()}
+
+function hud(){var n=0;for(var i=0;i<pieces.length;i++)if(pieces[i].locked)n++;
+ document.getElementById('st').textContent='Pieces '+n+'/'+pieces.length;
+ document.getElementById('ms').textContent='Misses '+misses;
+ document.getElementById('tm').textContent=fmt(elapsed)}
+
+function publish(){var ready=[];for(var i=0;i<PHOTOS.length;i++)if(PHOTOS[i].ready)ready.push(PHOTOS[i].id);
+ G.photoThemes=ready;
+ G.level=level;G.theme=theme;G.themes=CARTOONS.concat(PHOTOS);G.pieces=pieces;G.misses=misses;
+ G.running=running;G.paused=paused;G.snap=level?LEVELS[level].snap:0;G.elapsed=elapsed;
+ G.time=elapsed;G.cv=cv;G.W=W;G.H=H;G.PW=pw;G.PH=ph;G.bx=bx;G.by=by}
+
 function dist(p){return Math.hypot(p.x-p.tx,p.y-p.ty)}
+
 function tick(t){var dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
- if(running){pieces.forEach(function(p){if(p.locked)return;p.x+=p.vx*dt;p.y+=p.vy*dt;
-  if(p.x<0){p.x=0;p.vx=Math.abs(p.vx)}if(p.x>W-pw){p.x=W-pw;p.vx=-Math.abs(p.vx)}
-  if(p.y<0){p.y=0;p.vy=Math.abs(p.vy)}if(p.y>H-ph){p.y=H-ph;p.vy=-Math.abs(p.vy)}
-  if(p.bad>0)p.bad-=dt})}
+ if(running){
+  elapsed+=dt*1000;
+  for(var i=0;i<pieces.length;i++){var p=pieces[i];if(p.locked)continue;
+   p.x+=p.vx*dt;p.y+=p.vy*dt;
+   if(p.x<0){p.x=0;p.vx=Math.abs(p.vx)}if(p.x>W-pw){p.x=W-pw;p.vx=-Math.abs(p.vx)}
+   if(p.y<0){p.y=0;p.vy=Math.abs(p.vy)}if(p.y>H-ph){p.y=H-ph;p.vy=-Math.abs(p.vy)}
+   if(p.bad>0)p.bad-=dt}
+  hud();publish();
+ }
  draw();requestAnimationFrame(tick)}
+
 function draw(){cx.clearRect(0,0,W,H);if(!level)return;
- cx.globalAlpha=theme==='beans'?.4:.22;cx.drawImage(img,bx,by);cx.globalAlpha=1;cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=1;
- for(var i=0;i<=LEVELS[level].cols;i++){cx.beginPath();cx.moveTo(bx+i*pw,by);cx.lineTo(bx+i*pw,by+bh);cx.stroke()}
- for(var j=0;j<=LEVELS[level].rows;j++){cx.beginPath();cx.moveTo(bx,by+j*ph);cx.lineTo(bx+bw,by+j*ph);cx.stroke()}
+ var L=LEVELS[level];
+ cx.globalAlpha=(theme==='cartoon-beans')?.4:.22;cx.drawImage(img,bx,by);cx.globalAlpha=1;
+ cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=1;
+ for(var i=0;i<=L.cols;i++){cx.beginPath();cx.moveTo(bx+i*pw,by);cx.lineTo(bx+i*pw,by+bh);cx.stroke()}
+ for(var j=0;j<=L.rows;j++){cx.beginPath();cx.moveTo(bx,by+j*ph);cx.lineTo(bx+bw,by+j*ph);cx.stroke()}
+ if(paused)return;
  var order=pieces.slice().sort(function(a,b){return (a.locked?0:1)-(b.locked?0:1)});
- order.forEach(function(p){cx.drawImage(img,p.c*pw,p.r*ph,pw,ph,p.x,p.y,pw,ph);
-  cx.lineWidth=p.locked?1:2;cx.strokeStyle=p.bad>0?'#ff4d4d':(p.locked?'rgba(255,255,255,.4)':'#fff');cx.strokeRect(p.x+.5,p.y+.5,pw-1,ph-1)})}
-function tap(px,py){if(!running)return;var win_=LEVELS[level].snap*Math.min(pw,ph),hit=null;
- for(var i=pieces.length-1;i>=0;i--){var p=pieces[i];if(p.locked)continue;
-  if(px>=p.x&&px<=p.x+pw&&py>=p.y&&py<=p.y+ph){if(!hit)hit=p;if(dist(p)<=win_){hit=p;break}}}
+ for(var k=0;k<order.length;k++){var p=order[k];
+  cx.drawImage(img,p.c*pw,p.r*ph,pw,ph,p.x,p.y,pw,ph);
+  cx.lineWidth=p.locked?1:2;
+  cx.strokeStyle=p.bad>0?'#ff4d4d':(p.locked?'rgba(255,255,255,.4)':'#fff');
+  cx.strokeRect(p.x+.5,p.y+.5,pw-1,ph-1)}}
+
+function tap(px,py){if(!running||!level)return;var win_=LEVELS[level].snap*Math.min(pw,ph),hit=null;
+ for(var i=pieces.length-1;i>=0;i--){var q=pieces[i];if(q.locked)continue;
+  if(px>=q.x&&px<=q.x+pw&&py>=q.y&&py<=q.y+ph&&dist(q)<=win_){hit=q;break}}
+ if(!hit)for(var j=pieces.length-1;j>=0;j--){var q2=pieces[j];if(q2.locked)continue;
+  if(px>=q2.x&&px<=q2.x+pw&&py>=q2.y&&py<=q2.y+ph){hit=q2;break}}
  if(!hit)return;
- if(dist(hit)<=win_){hit.locked=true;hit.x=hit.tx;hit.y=hit.ty;hud();publish();if(pieces.every(function(q){return q.locked}))win()}
+ if(dist(hit)<=win_){hit.locked=true;hit.x=hit.tx;hit.y=hit.ty;hit.bad=0;hud();publish();
+  var all=true;for(var q=0;q<pieces.length;q++)if(!pieces[q].locked)all=false;
+  if(all)winGame()}
  else{misses++;hit.bad=0.4;hud();publish()}}
-function win(){running=false;publish();var s=((performance.now()-startT)/1000).toFixed(1);
- document.getElementById('t').textContent='Done!';document.getElementById('d').textContent='All '+pieces.length+' pieces in '+s+'s with '+misses+' wrong taps. Play again?';
- G.won=true;setTimeout(function(){ovT=performance.now();document.getElementById('ov').classList.remove('hide')},1000)}
+
+function bestKey(){return 'dj_best_'+theme+'_'+level}
+function legacyKey(){var th=findTheme(theme);return th&&th.legacy?'dj_best_'+th.legacy+'_'+level:null}
+function readBest(){try{var v=localStorage.getItem(bestKey());
+ if(v===null){var k=legacyKey();if(k)v=localStorage.getItem(k)}
+ var n=v===null?null:parseFloat(v);return isFinite(n)?n:null}catch(e){return null}}
+function writeBest(sec){try{localStorage.setItem(bestKey(),String(sec))}catch(e){}}
+
+function winGame(){running=false;publish();
+ var sec=elapsed/1000, prev=readBest(), best=prev;
+ if(prev===null||sec<prev){best=sec;writeBest(sec)}
+ var row=document.createElement('div');row.id='win';
+ row.innerHTML='<b>Time '+sec.toFixed(1)+'s</b><br>Misses '+misses+
+  '<br>Best for '+findTheme(theme).name+' \u00b7 '+level+': '+best.toFixed(1)+'s';
+ var t=document.getElementById('t'),d=document.getElementById('d');
+ t.textContent='Done!';d.textContent='';
+ d.appendChild(row);
+ var again=document.createElement('button');again.className='lv';again.id='b-again';again.textContent='Play again';
+ again.style.background='#2d4170';
+ again.addEventListener('click',function(){toMenu()});
+ d.appendChild(again);
+ G.won=true;running=false;publish();
+ setTimeout(function(){if(level)ovEl.classList.remove('hide')},250)}
+
+function toMenu(){running=false;paused=false;level=null;pieces=[];misses=0;elapsed=0;
+ pauseEl.classList.add('hide');pauseBtn.classList.add('hide');
+ document.getElementById('t').textContent='Drifting Jigsaw';
+ var d=document.getElementById('d');d.textContent='The pieces float about. Tap a piece when it drifts over its own spot in the faint picture, and it locks in.';
+ ovEl.classList.remove('hide');hud();publish();draw()}
+
+function togglePause(){if(!level||(!running&&!paused))return;
+ paused=!paused;running=!paused;pauseEl.classList.toggle('hide',!paused);
+ pauseBtn.textContent=paused?'Resume':'Pause';
+ lastT=performance.now();hud();publish();draw()}
+
 function pt(e){var r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
 cv.addEventListener('pointerdown',function(e){e.preventDefault();var q=pt(e);tap(q[0],q[1])});
-['easy','medium','hard'].forEach(function(k){document.getElementById('b-'+k).addEventListener('click',function(){if(performance.now()-ovT<500)return;G.won=false;start(k)})});
-['scenic','beans','donkey'].forEach(function(k){document.getElementById('th-'+k).addEventListener('click',function(){theme=k;G.theme=k;['scenic','beans','donkey'].forEach(function(j){document.getElementById('th-'+j).classList.toggle('on',j===k)})})});
-document.getElementById('menu').addEventListener('click',function(){running=false;document.getElementById('t').textContent='Drifting Jigsaw';document.getElementById('d').textContent='Pick a level.';document.getElementById('ov').classList.remove('hide')});
-addEventListener('resize',resize);resize();window.__jig=G;publish();requestAnimationFrame(tick);
+pauseEl.addEventListener('pointerdown',function(e){e.preventDefault();togglePause()});
+pauseBtn.addEventListener('click',function(e){e.preventDefault();togglePause()});
+
+['easy','medium','hard'].forEach(function(k){
+ document.getElementById('b-'+k).addEventListener('click',function(){
+  if(performance.now()-ovT<300)return;G.won=false;start(k)})});
+document.getElementById('menu').addEventListener('click',function(){toMenu()});
+addEventListener('resize',resize);
+
+window.__jig=G;
+renderMenu();loadPhotos();
+resize();publish();requestAnimationFrame(tick);
 })();
 </script></body></html>
