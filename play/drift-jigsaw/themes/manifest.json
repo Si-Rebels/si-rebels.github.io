@@ -1,0 +1,12 @@
+{"themes":[
+ {"id":"beans","name":"Baked beans","file":"beans.jpg","credit":"CC0, via Wikimedia Commons"},
+ {"id":"donkey","name":"Donkeys","file":"donkey.jpg","credit":"CC0, via Wikimedia Commons"},
+ {"id":"cottage","name":"Thatched cottage","file":"cottage.jpg","credit":"Bob Harvey / geograph.org.uk, CC BY-SA 2.0"},
+ {"id":"train","name":"Flying Scotsman","file":"train.jpg","credit":"Jusben, CC BY 3.0"},
+ {"id":"highland-cow","name":"Highland cow","file":"highland-cow.jpg","credit":"foxypar4, CC BY 2.0"},
+ {"id":"beach-huts","name":"Beach huts","file":"beach-huts.jpg","credit":"Bernard Spragg, CC0"},
+ {"id":"rose","name":"Red rose","file":"rose.jpg","credit":"Wilson Hui, CC BY 2.0"},
+ {"id":"autumn","name":"Autumn forest","file":"autumn.jpg","credit":"Bold Frontiers, CC BY 2.0"},
+ {"id":"etype","name":"Red E-Type","file":"etype.jpg","credit":"polapix, CC BY 2.0"},
+ {"id":"spaniel","name":"Spaniel","file":"spaniel.jpg","credit":"localpups, CC BY 2.0"}
+]}
