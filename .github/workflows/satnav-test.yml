@@ -24,7 +24,12 @@ jobs:
         page: [v8, v8-ob, v8-light, v7, v7-ob, v7-light]
     steps:
       - uses: actions/checkout@v4
-      - run: cd satnav-test && npm i --silent puppeteer-core
+      - name: install puppeteer-core (3x retry; npmjs flakes from shared runner IPs)
+        run: |
+          cd satnav-test
+          ok=0
+          for i in 1 2 3; do npm i puppeteer-core && { ok=1; break; }; echo "npm i failed (attempt $i), retrying after 20s"; sleep 20; done
+          [ "$ok" = 1 ]
       - run: node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/${{ matrix.page }}.html 5
       - name: speech that never ends (Android quirk)
         run: node satnav-test/overlap.js https://si-rebels.github.io/t/sn-4f9k2q7xw/${{ matrix.page }}.html 5 stall
@@ -98,6 +103,11 @@ jobs:
         page: [v8, v8-ob, v8-light, v7, v7-ob, v7-light]
     steps:
       - uses: actions/checkout@v4
-      - run: cd satnav-test && npm i --silent puppeteer-core
+      - name: install puppeteer-core (3x retry; npmjs flakes from shared runner IPs)
+        run: |
+          cd satnav-test
+          ok=0
+          for i in 1 2 3; do npm i puppeteer-core && { ok=1; break; }; echo "npm i failed (attempt $i), retrying after 20s"; sleep 20; done
+          [ "$ok" = 1 ]
       - name: border regression (announce at/after the border, scottish clips, no long silence)
         run: node satnav-test/scot_border.js https://si-rebels.github.io/t/sn-4f9k2q7xw/${{ matrix.page }}.html ${{ matrix.page == 'v8' && 'scottish_take_exit' || '' }}
