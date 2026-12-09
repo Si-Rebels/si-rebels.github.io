@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cockpit</title>
+<style>
+  html,body{margin:0;height:100%;background:#05070f;overflow:hidden;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#dfe8ff;
+    -webkit-user-select:none;user-select:none;touch-action:none}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #cv{display:block;background:#05070f}
+  #hud{position:absolute;top:10px;left:12px;right:12px;display:flex;
+    align-items:center;justify-content:space-between;font-size:14px;letter-spacing:1px;
+    color:#9fb4e0;pointer-events:none}
+  #hud .col{display:flex;flex-direction:column;gap:3px}
+  #hud .col.right{align-items:flex-end;gap:6px}
+  #hud .col.right button{pointer-events:auto}
+  #fever{font-size:12px;letter-spacing:1.2px;color:#ffe066;font-weight:700;display:none;text-shadow:0 0 8px #ff9d00}
+  #glow{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 26px 8px rgba(255,170,0,0);transition:box-shadow .25s}
+  #glow.on{box-shadow:inset 0 0 26px 8px rgba(255,170,0,.55)}
+  #combo{font-size:11px;letter-spacing:.8px;color:#ffd76b;display:none}
+  #bestCombo{font-size:11px;letter-spacing:.8px;color:#7f93bd}
+  #best,#shields,#time{font-size:11px;letter-spacing:.8px;color:#7f93bd}
+  #pause{background:rgba(40,60,100,.65);color:#e6eeff;border:0;
+    border-radius:9px;padding:7px 10px;font-size:11px;letter-spacing:.6px;font-weight:700}
+  #sound{pointer-events:auto;background:rgba(40,60,100,.65);color:#e6eeff;border:0;
+    border-radius:9px;padding:7px 10px;font-size:11px;letter-spacing:.6px;font-weight:700}
+  #paused{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    pointer-events:none;font-size:26px;letter-spacing:5px;color:#9fe8c8;
+    text-shadow:0 0 14px rgba(120,255,200,.45)}
+  #paused.show{display:flex}
+  #wave{font-size:11px;letter-spacing:.8px;color:#7f93bd}
+  #bestWave{font-size:11px;letter-spacing:.8px;color:#7f93bd}
+  #waveBanner{position:absolute;left:0;right:0;top:44%;text-align:center;
+    font-size:30px;letter-spacing:5px;color:#ffe9a3;opacity:0;
+    transition:opacity .35s;pointer-events:none;text-shadow:0 0 18px rgba(255,220,120,.5)}
+  #waveBanner.show{opacity:1}
+  #waveBanner.big{font-size:44px;letter-spacing:10px}
+  #shields.warn{animation:shieldflash .5s 3}
+  @keyframes shieldflash{0%,100%{color:#7f93bd}50%{color:#ff5d6c;text-shadow:0 0 10px rgba(255,80,90,.8)}}
+  #over{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
+    justify-content:center;gap:14px;background:rgba(4,8,18,.82);text-align:center}
+  #over.show{display:flex}
+  #over h1{margin:0;font-size:28px;letter-spacing:2px;color:#ff8f8f}
+  #over p{margin:0;font-size:14px;color:#9fb4e0}
+  #again{background:#7ee2b8;color:#08202a;border:0;border-radius:11px;padding:12px 22px;
+    font-size:15px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="hud">
+    <div class="col">
+      <div id="score">SCORE 0</div>
+      <div id="best">Best: 0</div>
+      <div id="shields">Shields: 0</div>
+      <div id="time">TIME 0s</div>
+      <div id="wave">Wave: 1</div>
+      <div id="bestWave">Best wave: 1</div>
+      <div id="combo">Combo: x1</div>
+      <div id="bestCombo">Best combo: x1</div>
+      <div id="fever">FEVER x2</div>
+    </div>
+    <div class="col right">
+      <button id="pause" aria-label="pause game">PAUSE</button>
+      <button id="sound" aria-label="toggle sound">SOUND ON</button>
+    </div>
+  </div>
+  <div id="glow"></div>
+  <div id="paused">PAUSED</div>
+  <div id="waveBanner"></div>
+  <div id="over">
+    <h1>ROCK AT THE GLASS</h1>
+    <p id="finalScore">Score 0</p>
+    <p id="finalBest">Best: 0</p>
+    <p id="finalWave">Best wave: 1</p>
+    <p id="finalCombo">Best combo: x1</p>
+    <p id="finalFevers">Fevers: 0</p>
+    <p id="finalBestFevers">Best fevers: 0</p>
+    <p id="finalAcc">Accuracy: 0%</p>
+    <p id="finalBestAcc">Best accuracy: 0%</p>
+    <button id="again">Restart</button>
+  </div>
+</div>
+
+<script>
+var cv = document.getElementById('cv');
+var ctx = cv.getContext('2d');
+var scoreEl = document.getElementById('score');
+var soundEl = document.getElementById('sound');
+var overEl = document.getElementById('over');
+var finalEl = document.getElementById('finalScore');
+var againEl = document.getElementById('again');
+var bestEl = document.getElementById('best');
+var shieldsEl = document.getElementById('shields');
+var timeEl = document.getElementById('time');
+var pauseEl = document.getElementById('pause');
+var pausedEl = document.getElementById('paused');
+var finalBestEl = document.getElementById('finalBest');
+var waveEl = document.getElementById('wave');
+var bestWaveEl = document.getElementById('bestWave');
+var waveBannerEl = document.getElementById('waveBanner');
+var finalWaveEl = document.getElementById('finalWave');
+var finalComboEl = document.getElementById('finalCombo');
+var comboEl = document.getElementById('combo');
+var bestComboEl = document.getElementById('bestCombo');
+var feverEl = document.getElementById('fever');
+var glowEl = document.getElementById('glow');
+var finalFeversEl = document.getElementById('finalFevers');
+var finalBestFeversEl = document.getElementById('finalBestFevers');
+var finalAccEl = document.getElementById('finalAcc');
+var finalBestAccEl = document.getElementById('finalBestAcc');
+
+var W = 360, H = 640;
+var F = 380;
+var soundOn = true;
+var running = false;
+var score = 0;
+var best = 0;
+var shields = 0;
+var broken = 0;
+var elapsed = 0;
+var paused = false;
+var BEST_KEY = 'cockpit_best';
+var BEST_WAVE_KEY = 'cockpit_best_wave';
+var BEST_COMBO_KEY = 'cockpit_best_combo';
+var combo = 1;
+var bestCombo = 1;
+var lastKillT = -99;
+var runCombo = 1;
+var floaters = [];
+var COMBO_GAP = 1.5;
+var BEST_FEVERS_KEY = 'cockpit_best_fevers';
+var feverT = 0;
+var fevers = 0;
+var bestFevers = 0;
+var FEVER_LEN = 5;
+var FEVER_AT = 5;
+var wave = 1;
+var waveKills = 0;
+var bestWave = 1;
+var bannerTimer = null;
+var shotsFired = 0;
+var BEST_ACC_KEY = 'cockpit_best_acc';
+var bestAcc = 0;
+var aimX = 0, aimY = 0;
+var lastT = 0;
+
+var rocks = [];
+var bullets = [];
+var stars = [];
+
+var actx = null;
+function beep(freq, dur, vol){
+  if(!soundOn) return;
+  try{
+    if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    var o = actx.createOscillator();
+    var g = actx.createGain();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    g.gain.value = vol;
+    o.connect(g); g.connect(actx.destination);
+    var t0 = actx.currentTime;
+    o.start(t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.stop(t0 + dur + 0.02);
+  }catch(e){}
+}
+
+function fit(){
+  var s = Math.min(window.innerWidth / W, window.innerHeight / H);
+  cv.style.width = (W * s) + 'px';
+  cv.style.height = (H * s) + 'px';
+  var dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(W * s * dpr);
+  cv.height = Math.round(H * s * dpr);
+  ctx.setTransform(s * dpr, 0, 0, s * dpr, 0, 0);
+}
+window.addEventListener('resize', fit);
+
+function rnd(a, b){ return a + Math.random() * (b - a); }
+
+function makeStars(){
+  stars = [];
+  for(var i = 0; i < 150; i++){
+    stars.push({ x: rnd(-700, 700), y: rnd(-700, 700), z: rnd(1, 1200) });
+  }
+}
+
+function makeRock(){
+  var verts = [];
+  var n = 9;
+  for(var i = 0; i < n; i++){
+    verts.push(rnd(0.72, 1.15));
+  }
+  return {
+    x: rnd(-300, 300),
+    y: rnd(-320, 260),
+    z: rnd(900, 1500),
+    r: rnd(60, 120),
+    vx: rnd(-18, 18),
+    vy: rnd(-14, 14),
+    vz: -rnd(70, 110),
+    spin: rnd(0, 6.28),
+    spinV: rnd(-1.2, 1.2),
+    verts: verts
+  };
+}
+
+function resetLevel(){
+  rocks = [];
+  bullets = [];
+  aimX = 0; aimY = 0;
+  for(var i = 0; i < 7; i++) rocks.push(makeRock());
+  for(var j = 0; j < rocks.length; j++) rocks[j].z = 900 + j * 220 + rnd(0, 120);
+}
+
+function loadBest(){
+  best = 0;
+  try{
+    var v = localStorage.getItem(BEST_KEY);
+    if(v !== null){
+      var n = parseInt(v, 10);
+      if(!isNaN(n) && n >= 0) best = n;
+    }
+  }catch(e){ best = 0; }
+}
+
+function loadBestWave(){
+  bestWave = 1;
+  try{
+    var v = localStorage.getItem(BEST_WAVE_KEY);
+    if(v !== null){
+      var n = parseInt(v, 10);
+      if(!isNaN(n) && n >= 1) bestWave = n;
+    }
+  }catch(e){ bestWave = 1; }
+}
+
+function saveBestWave(){
+  if(wave <= bestWave) return;
+  bestWave = wave;
+  try{ localStorage.setItem(BEST_WAVE_KEY, String(bestWave)); }catch(e){}
+}
+
+function saveBest(){
+  if(score <= best) return;
+  best = score;
+  try{ localStorage.setItem(BEST_KEY, String(best)); }catch(e){}
+}
+
+function loadBestCombo(){
+  bestCombo = 1;
+  try{
+    var v = localStorage.getItem(BEST_COMBO_KEY);
+    if(v !== null){
+      var n = parseInt(v, 10);
+      if(!isNaN(n) && n >= 1) bestCombo = n;
+    }
+  }catch(e){ bestCombo = 1; }
+}
+
+function loadBestFevers(){
+  bestFevers = 0;
+  try{
+    var v = localStorage.getItem(BEST_FEVERS_KEY);
+    if(v !== null){
+      var n = parseInt(v, 10);
+      if(!isNaN(n) && n >= 0) bestFevers = n;
+    }
+  }catch(e){ bestFevers = 0; }
+}
+
+function saveBestFevers(){
+  if(fevers > bestFevers) bestFevers = fevers;
+  try{ localStorage.setItem(BEST_FEVERS_KEY, String(bestFevers)); }catch(e){}
+}
+
+function saveBestCombo(){
+  if(runCombo > bestCombo){ bestCombo = runCombo; }
+  try{ localStorage.setItem(BEST_COMBO_KEY, String(bestCombo)); }catch(e){}
+}
+
+function loadBestAcc(){
+  bestAcc = 0;
+  try{
+    var v = localStorage.getItem(BEST_ACC_KEY);
+    if(v !== null){
+      var n = parseInt(v, 10);
+      if(!isNaN(n) && n >= 0 && n <= 100) bestAcc = n;
+    }
+  }catch(e){ bestAcc = 0; }
+}
+
+function saveBestAcc(v){
+  if(v <= bestAcc) return;
+  bestAcc = v;
+  try{ localStorage.setItem(BEST_ACC_KEY, String(bestAcc)); }catch(e){}
+}
+
+function accuracyPct(){
+  if(shotsFired <= 0) return 0;
+  return Math.round(broken / shotsFired * 100);
+}
+
+function flashShields(){
+  shieldsEl.classList.remove('warn');
+  void shieldsEl.offsetWidth;
+  shieldsEl.classList.add('warn');
+  setTimeout(function(){ shieldsEl.classList.remove('warn'); }, 1600);
+}
+
+function hud(){
+  scoreEl.textContent = 'SCORE ' + score;
+  bestEl.textContent = 'Best: ' + best;
+  shieldsEl.textContent = 'Shields: ' + shields;
+  timeEl.textContent = 'TIME ' + Math.floor(elapsed) + 's';
+  waveEl.textContent = 'Wave: ' + wave;
+  bestWaveEl.textContent = 'Best wave: ' + bestWave;
+  if(combo >= 2){
+    comboEl.style.display = '';
+    comboEl.textContent = 'Combo: x' + combo;
+  } else {
+    comboEl.style.display = 'none';
+  }
+  bestComboEl.textContent = 'Best combo: x' + bestCombo;
+  if(feverT > 0){
+    feverEl.style.display = '';
+    feverEl.textContent = 'FEVER x2 ' + Math.ceil(feverT) + 's';
+    glowEl.classList.add('on');
+  } else {
+    feverEl.style.display = 'none';
+    glowEl.classList.remove('on');
+  }
+}
+
+function flashWave(n){
+  waveBannerEl.textContent = 'WAVE ' + n;
+  waveBannerEl.classList.add('big');
+  waveBannerEl.classList.add('show');
+  if(bannerTimer) clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(function(){
+    waveBannerEl.classList.remove('show');
+    bannerTimer = null;
+  }, 1200);
+}
+
+function nextWave(){
+  wave++;
+  waveKills = 0;
+  saveBestWave();
+  for(var i = 0; i < wave; i++){
+    var rk = makeRock();
+    rk.z = 1400 + i * 220 + rnd(0, 120);
+    rk.vz -= Math.min(90, wave * 8);
+    rocks.push(rk);
+  }
+  hud();
+  flashWave(wave);
+  beep(880, 0.25, 0.08);
+}
+
+function setPaused(v){
+  if(!running) return;
+  paused = v;
+  pauseEl.textContent = paused ? 'RESUME' : 'PAUSE';
+  if(paused) pausedEl.classList.add('show'); else pausedEl.classList.remove('show');
+}
+
+function startGame(){
+  score = 0;
+  shields = 0;
+  broken = 0;
+  elapsed = 0;
+  wave = 1;
+  waveKills = 0;
+  paused = false;
+  combo = 1;
+  runCombo = 1;
+  feverT = 0;
+  fevers = 0;
+  lastKillT = -99;
+  floaters = [];
+  if(bannerTimer){ clearTimeout(bannerTimer); bannerTimer = null; }
+  waveBannerEl.classList.remove('show');
+  pausedEl.classList.remove('show');
+  pauseEl.textContent = 'PAUSE';
+  loadBest();
+  loadBestWave();
+  loadBestCombo();
+  loadBestFevers();
+  hud();
+  overEl.classList.remove('show');
+  makeStars();
+  resetLevel();
+  shotsFired = 0;
+  loadBestAcc();
+  flashWave(1);
+  running = true;
+  lastT = performance.now();
+}
+
+function fire(){
+  if(!running || paused) return;
+  bullets.push({ x: -aimX, y: -aimY, z: 40, vz: 1500 });
+  shotsFired++;
+  beep(520, 0.07, 0.06);
+}
+
+function project(ox, oy, oz){
+  var z = oz < 1 ? 1 : oz;
+  return {
+    x: W / 2 + (ox + aimX) * F / z,
+    y: H / 2 + (oy + aimY) * F / z,
+    s: F / z
+  };
+}
+
+function drawStars(){
+  for(var i = 0; i < stars.length; i++){
+    var st = stars[i];
+    var p = project(st.x, st.y, st.z);
+    if(p.x < -20 || p.x > W + 20 || p.y < -20 || p.y > H + 20) continue;
+    var size = st.z < 400 ? 2.2 : 1.2;
+    var a = Math.min(1, 1 - st.z / 1400);
+    ctx.fillStyle = 'rgba(200,220,255,' + a.toFixed(2) + ')';
+    ctx.fillRect(p.x, p.y, size, size);
+  }
+}
+
+function drawRocks(){
+  var order = rocks.slice().sort(function(a, b){ return b.z - a.z; });
+  for(var i = 0; i < order.length; i++){
+    var rk = order[i];
+    var p = project(rk.x, rk.y, rk.z);
+    var rad = rk.r * p.s;
+    if(rad < 1) continue;
+    ctx.beginPath();
+    var n = rk.verts.length;
+    for(var k = 0; k < n; k++){
+      var ang = rk.spin + k * (Math.PI * 2 / n);
+      var rr = rad * rk.verts[k];
+      var px = p.x + Math.cos(ang) * rr;
+      var py = p.y + Math.sin(ang) * rr;
+      if(k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    var near = Math.max(0, Math.min(1, 1 - rk.z / 1500));
+    ctx.fillStyle = 'rgba(' + Math.round(60 + near * 90) + ',' +
+                    Math.round(90 + near * 70) + ',' + Math.round(140 + near * 60) + ',0.9)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(190,220,255,0.85)';
+    ctx.lineWidth = Math.max(1, rad * 0.06);
+    ctx.stroke();
+  }
+}
+
+function drawBullets(){
+  for(var i = 0; i < bullets.length; i++){
+    var b = bullets[i];
+    var p = project(b.x, b.y, b.z);
+    var rad = Math.max(1.5, 26 * p.s);
+    ctx.fillStyle = '#ffe9a3';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawCross(){
+  ctx.strokeStyle = 'rgba(140,255,210,0.85)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.arc(W / 2, H / 2, 16, 0, Math.PI * 2);
+  ctx.moveTo(W / 2 - 26, H / 2); ctx.lineTo(W / 2 - 20, H / 2);
+  ctx.moveTo(W / 2 + 20, H / 2); ctx.lineTo(W / 2 + 26, H / 2);
+  ctx.moveTo(W / 2, H / 2 - 26); ctx.lineTo(W / 2, H / 2 - 20);
+  ctx.moveTo(W / 2, H / 2 + 20); ctx.lineTo(W / 2, H / 2 + 26);
+  ctx.stroke();
+}
+
+function update(dt){
+  var i, j;
+
+  elapsed += dt;
+
+  if(feverT > 0){
+    feverT -= dt;
+    if(feverT <= 0){
+      feverT = 0;
+      combo = 1;
+      hud();
+    }
+  }
+
+  if(feverT <= 0 && combo > 1 && elapsed - lastKillT > COMBO_GAP){
+    combo = 1;
+  }
+
+  for(i = 0; i < floaters.length; i++){
+    floaters[i].life -= dt;
+  }
+  var liveF = [];
+  for(i = 0; i < floaters.length; i++) if(floaters[i].life > 0) liveF.push(floaters[i]);
+  floaters = liveF;
+
+  for(i = 0; i < stars.length; i++){
+    stars[i].z -= 90 * dt;
+    if(stars[i].z < 1){
+      stars[i].z = 1200;
+      stars[i].x = rnd(-700, 700);
+      stars[i].y = rnd(-700, 700);
+    }
+  }
+
+  for(i = 0; i < rocks.length; i++){
+    var rk = rocks[i];
+    rk.x += rk.vx * dt;
+    rk.y += rk.vy * dt;
+    rk.z += rk.vz * dt;
+    rk.spin += rk.spinV * dt;
+    if(rk.x < -420 || rk.x > 420) rk.vx = -rk.vx;
+    if(rk.y < -420 || rk.y > 380) rk.vy = -rk.vy;
+  }
+
+  for(i = 0; i < bullets.length; i++){
+    bullets[i].z += bullets[i].vz * dt;
+  }
+
+  for(i = 0; i < bullets.length; i++){
+    if(bullets[i].z > 1700){ bullets[i].dead = true; continue; }
+    for(j = 0; j < rocks.length; j++){
+      var rr = rocks[j];
+      var dx = bullets[i].x - rr.x;
+      var dy = bullets[i].y - rr.y;
+      var dz = bullets[i].z - rr.z;
+      var tol = rr.r + 30;
+      if(dx * dx + dy * dy + dz * dz < tol * tol){
+        bullets[i].dead = true;
+        rocks[j].dead = true;
+        if(elapsed - lastKillT <= COMBO_GAP) combo++; else combo = 1;
+        lastKillT = elapsed;
+        if(combo > runCombo) runCombo = combo;
+        if(combo >= FEVER_AT && feverT <= 0){
+          feverT = FEVER_LEN;
+          fevers++;
+          beep(1040, 0.3, 0.09);
+        }
+        var gain = combo * (feverT > 0 ? 2 : 1);
+        score += gain;
+        var kp = project(rr.x, rr.y, rr.z);
+        floaters.push({x: kp.x, y: kp.y, life: 1.0, txt: '+' + gain});
+        broken++;
+        waveKills++;
+        if(waveKills >= 15) nextWave();
+        if(broken % 10 === 0 && shields < 3){
+          shields++;
+          beep(760, 0.2, 0.07);
+        }
+        hud();
+        beep(300, 0.16, 0.09);
+        break;
+      }
+    }
+  }
+
+  var fresh = [];
+  for(i = 0; i < bullets.length; i++) if(!bullets[i].dead) fresh.push(bullets[i]);
+  bullets = fresh;
+
+  for(i = 0; i < rocks.length; i++){
+    if(rocks[i].dead){
+      rocks[i] = makeRock();
+      rocks[i].z = 1500;
+      rocks[i].vz -= Math.min(60, score * 2);
+    } else if(rocks[i].z < 70){
+      if(shields > 0){
+        shields--;
+        hud();
+        if(shields === 1) flashShields();
+        rocks[i] = makeRock();
+        rocks[i].z = 1500;
+        rocks[i].vz -= Math.min(60, score * 2);
+        beep(210, 0.3, 0.11);
+      } else {
+        gameOver();
+        return;
+      }
+    }
+  }
+  hud();
+}
+
+function gameOver(){
+  running = false;
+  paused = false;
+  pausedEl.classList.remove('show');
+  pauseEl.textContent = 'PAUSE';
+  saveBest();
+  saveBestWave();
+  saveBestCombo();
+  saveBestFevers();
+  hud();
+  finalEl.textContent = 'Score ' + score;
+  finalBestEl.textContent = 'Best: ' + best;
+  finalWaveEl.textContent = 'Best wave: ' + bestWave;
+  finalComboEl.textContent = 'Best combo: x' + bestCombo;
+  finalFeversEl.textContent = 'Fevers: ' + fevers;
+  finalBestFeversEl.textContent = 'Best fevers: ' + bestFevers;
+  var acc = accuracyPct();
+  finalAccEl.textContent = 'Accuracy: ' + acc + '%';
+  saveBestAcc(acc);
+  finalBestAccEl.textContent = 'Best accuracy: ' + bestAcc + '%';
+  overEl.classList.add('show');
+  beep(150, 0.5, 0.1);
+}
+
+function draw(){
+  ctx.fillStyle = '#05070f';
+  ctx.fillRect(0, 0, W, H);
+  drawStars();
+  drawRocks();
+  drawBullets();
+  drawFloat();
+  drawCross();
+}
+
+function drawFloat(){
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for(var i = 0; i < floaters.length; i++){
+    var f = floaters[i];
+    var a = Math.max(0, Math.min(1, f.life));
+    ctx.globalAlpha = a;
+    ctx.fillStyle = '#ffe9a3';
+    ctx.font = 'bold 15px system-ui,sans-serif';
+    ctx.fillText(f.txt, f.x, f.y - (1 - f.life) * 34);
+    ctx.globalAlpha = 1;
+  }
+  ctx.textAlign = 'start';
+  ctx.textBaseline = 'alphabetic';
+}
+
+function loop(now){
+  var dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  if(running && !paused) update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+var dragging = false;
+var lastPX = 0, lastPY = 0;
+var moved = 0;
+
+function ptOf(ev){
+  var rect = cv.getBoundingClientRect();
+  return {
+    x: (ev.clientX - rect.left) / rect.width * W,
+    y: (ev.clientY - rect.top) / rect.height * H
+  };
+}
+
+cv.addEventListener('pointerdown', function(ev){
+  dragging = true;
+  moved = 0;
+  var p = ptOf(ev);
+  lastPX = p.x; lastPY = p.y;
+  if(cv.setPointerCapture) cv.setPointerCapture(ev.pointerId);
+});
+
+cv.addEventListener('pointermove', function(ev){
+  if(!dragging) return;
+  var p = ptOf(ev);
+  var dx = p.x - lastPX;
+  var dy = p.y - lastPY;
+  lastPX = p.x; lastPY = p.y;
+  moved += Math.abs(dx) + Math.abs(dy);
+  if(running && !paused){
+    aimX = Math.max(-180, Math.min(180, aimX - dx * 1.4));
+    aimY = Math.max(-180, Math.min(180, aimY - dy * 1.4));
+  }
+});
+
+cv.addEventListener('pointerup', function(){
+  if(dragging && moved < 12) fire();
+  dragging = false;
+});
+
+cv.addEventListener('pointercancel', function(){ dragging = false; });
+
+pauseEl.addEventListener('click', function(){
+  setPaused(!paused);
+});
+window.addEventListener('keydown', function(ev){
+  if(ev.key === 'r' || ev.key === 'R'){
+    if(!running){ startGame(); }
+    return;
+  }
+  if(ev.key === 'p' || ev.key === 'P' || ev.key === ' '){ setPaused(!paused); }
+});
+
+soundEl.addEventListener('click', function(){
+  soundOn = !soundOn;
+  soundEl.textContent = soundOn ? 'SOUND ON' : 'SOUND OFF';
+});
+
+againEl.addEventListener('click', startGame);
+
+fit();
+startGame();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
