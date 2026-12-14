@@ -3,24 +3,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Drifting Jigsaw</title>
 <style>
-html,body{margin:0;height:100%;background:#16213a;color:#fff;font-family:system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-#hud{position:absolute;top:0;left:0;right:0;height:40px;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 10px;font-size:14px;box-sizing:border-box;z-index:3}
+html,body{margin:0;height:100%;background:#16213a;color:#fff;font-family:system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{--top:env(safe-area-inset-top,0px);--right:env(safe-area-inset-right,0px);--bottom:env(safe-area-inset-bottom,0px);--left:env(safe-area-inset-left,0px);--hud-height:44px}
+#hud{position:absolute;top:var(--top);left:var(--left);right:var(--right);height:var(--hud-height);display:flex;justify-content:space-between;align-items:center;gap:4px;padding:0 6px;font-size:14px;box-sizing:border-box;z-index:3}
 #hud button{background:#2d4170;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer}
-canvas{position:absolute;top:40px;left:0;touch-action:none}
-#ov{position:absolute;inset:0;background:rgba(10,16,34,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;box-sizing:border-box;z-index:4;overflow-y:auto}
+#field{position:absolute;inset:calc(var(--top) + var(--hud-height)) var(--right) var(--bottom) var(--left)}
+#c{display:block;width:100%;height:100%;touch-action:none}
+@media (max-width:365px){#hud{font-size:12px}#hud button{font-size:12px;padding:6px 7px}}
+#ov{position:absolute;inset:0;background:rgba(10,16,34,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;text-align:center;padding:calc(16px + var(--top)) calc(16px + var(--right)) calc(16px + var(--bottom)) calc(16px + var(--left));box-sizing:border-box;z-index:4;overflow-y:auto}
 #ov h1{margin:0 0 6px;font-size:26px}#ov p{margin:6px 0 12px;max-width:320px;line-height:1.35;color:#c9d4f0;font-size:15px}
-.lv{display:block;width:240px;margin:5px;padding:13px;font-size:18px;border:0;border-radius:12px;color:#fff;cursor:pointer}
+.lv{display:block;flex-shrink:0;width:min(240px,100%);margin:5px;padding:13px;font-size:18px;border:0;border-radius:12px;color:#fff;cursor:pointer}
 #b-easy{background:#2e9e5b}#b-medium{background:#d8962a}#b-hard{background:#c8423f}
 .hide{display:none!important}
 #th{margin:2px 0 6px;max-width:330px}.th{background:#2d4170;color:#fff;border:2px solid transparent;border-radius:10px;padding:8px 11px;margin:3px;font-size:15px;cursor:pointer}.th.on{border-color:#fff}
 #cr{max-width:320px;font-size:12px;line-height:1.4;color:#8fa3cc;margin:4px 0 10px}
-#pauseov{position:absolute;left:0;right:0;top:40px;bottom:0;background:#16213a;display:flex;align-items:center;justify-content:center;font-size:30px;letter-spacing:1px;z-index:2;cursor:pointer}
+#pauseov{position:absolute;left:0;right:0;top:0;bottom:0;background:#16213a;display:flex;align-items:center;justify-content:center;font-size:30px;letter-spacing:1px;z-index:2;cursor:pointer}
 #win{font-size:16px;line-height:1.6;color:#fff}
 #win b{font-size:20px}
 </style></head><body>
 <div id="hud"><span id="st">Pieces 0/0</span><span id="tm">00:00</span><span id="ms">Misses 0</span><button id="pause" class="hide">Pause</button><button id="menu">Menu</button></div>
-<canvas id="c"></canvas>
-<div id="pauseov" class="hide">Paused</div>
+<div id="field"><canvas id="c"></canvas>
+<div id="pauseov" class="hide">Paused</div></div>
 <div id="ov"><h1 id="t">Drifting Jigsaw</h1><p id="d">The pieces float about. Tap a piece when it drifts over its own spot in the faint picture, and it locks in.</p>
 <div id="th"></div><div id="cr"></div>
 <button class="lv" id="b-easy">Easy</button><button class="lv" id="b-medium">Medium</button><button class="lv" id="b-hard">Hard</button></div>
@@ -145,22 +148,33 @@ function loadPhotos(){
 }
 function dropPhoto(ph){var i=PHOTOS.indexOf(ph);if(i>=0)PHOTOS.splice(i,1);if(theme===ph.id)theme='cartoon-cottage';renderMenu();publish()}
 
-function resize(){W=Math.max(280,innerWidth);H=Math.max(320,innerHeight-40);
- cv.width=W;cv.height=H;cv.style.width=W+'px';cv.style.height=H+'px';cv.style.top='40px';
- if(level)layout(true)}
-function layout(keep){var L=LEVELS[level];
- bw=Math.min(W-24,(H-80)*1.25,420);bw=Math.floor(bw/L.cols)*L.cols;
- bh=Math.floor(bw*0.75/L.rows)*L.rows;
- if(bw<L.cols*24){bw=L.cols*24;bh=L.rows*24}
- pw=bw/L.cols;ph=bh/L.rows;bx=(W-bw)/2;by=Math.max(8,(H-bh)/2-20);
- img=makeImage(bw,bh);
- if(!keep)return;
- pieces.forEach(function(p){p.tx=bx+p.c*pw;p.ty=by+p.r*ph;if(p.locked){p.x=p.tx;p.y=p.ty}});
- G.pw=pw;G.ph=ph;G.bx=bx;G.by=by}
+function resize(){var oldW=W,oldH=H,oldPW=pw,oldPH=ph;
+ W=Math.max(1,cv.clientWidth);H=Math.max(1,cv.clientHeight);
+ var dpr=Math.min(window.devicePixelRatio||1,2);
+ cv.width=Math.max(1,Math.round(W*dpr));cv.height=Math.max(1,Math.round(H*dpr));
+ cx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+ if(level){
+  layout();
+  pieces.forEach(function(p){
+   p.tx=bx+p.c*pw;p.ty=by+p.r*ph;
+   if(p.locked){p.x=p.tx;p.y=p.ty}
+   else{p.x=moveOnResize(p.x,oldW-oldPW,W-pw);p.y=moveOnResize(p.y,oldH-oldPH,H-ph)}
+  });
+ }
+ publish();draw()}
+function moveOnResize(pos,oldRoom,newRoom){return oldRoom>0?Math.max(0,Math.min(1,pos/oldRoom))*newRoom:0}
+function layout(){var L=LEVELS[level];
+ // Use a taller picture on portrait screens. On both orientations the playfield
+ // constrains the board, with a small inset to keep its outline easy to see.
+ var ratio=W<H?3/4:4/3,availW=Math.max(1,W-8),availH=Math.max(1,H-8);
+ bw=Math.max(1,Math.floor(Math.min(availW,availH*ratio)));
+ bh=Math.max(1,Math.floor(Math.min(availH,bw/ratio)));
+ pw=bw/L.cols;ph=bh/L.rows;bx=(W-bw)/2;by=(H-bh)/2;
+ img=makeImage(bw,bh)}
 
 function fmt(ms){var s=Math.max(0,Math.floor(ms/1000));var m=Math.floor(s/60);s=s%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s}
 
-function start(lv){level=lv;var L=LEVELS[lv];layout(false);pieces=[];misses=0;paused=false;
+function start(lv){level=lv;var L=LEVELS[lv];layout();pieces=[];misses=0;paused=false;
  for(var r=0;r<L.rows;r++)for(var c=0;c<L.cols;c++){var a=Math.random()*6.283,sp=L.speed*(0.6+Math.random()*0.8);
   pieces.push({c:c,r:r,tx:bx+c*pw,ty:by+r*ph,
    x:bx+Math.random()*Math.max(1,bw-pw),y:by+Math.random()*Math.max(1,bh-ph),
