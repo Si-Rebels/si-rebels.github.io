@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fare Enough - Somerset taxi fare checker, free in your browser | SI Rebels</title>
+<meta name="description" content="Fare Enough: a free Somerset taxi fare checker that runs in your browser. Estimated council maximum fare for a licensed Somerset taxi journey, with the maths shown. By SI Rebels.">
+<link rel="canonical" href="https://si-rebels.github.io/fare-enough/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="SI Rebels"><meta property="og:title" content="Fare Enough - Somerset taxi fare checker (web)"><meta property="og:description" content="Free Somerset taxi fare checker for the browser: an estimated council maximum fare, with the maths shown."><meta property="og:url" content="https://si-rebels.github.io/fare-enough/"><meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+  :root{
+    --bg:#f2f6f3; --card:#ffffff; --ink:#1c2a23; --muted:#5d6f66;
+    --accent:#1f6f50; --accent-dark:#174f3a; --accent-soft:#e4f2ea;
+    --line:#dde8e1; --warn:#a34a1c; --warn-soft:#fdf0e5;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:28px 16px 60px}
+  header h1{margin:0 0 4px;font-size:26px;letter-spacing:-.3px}
+  header p{margin:0 0 20px;color:var(--muted);font-size:14px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:22px 22px 24px;box-shadow:0 1px 3px rgba(28,42,35,.06);
+  }
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field.full{grid-column:1/-1}
+  label{font-size:13px;font-weight:600;color:var(--ink)}
+  input[type=text],input[type=date],input[type=time],input[type=number]{
+    font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:9px;
+    background:#fff;color:var(--ink);width:100%;
+  }
+  input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+  .geo{position:relative}
+  .suggest{
+    position:absolute;top:100%;left:0;right:0;margin-top:4px;background:#fff;
+    border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(28,42,35,.14);
+    z-index:20;max-height:230px;overflow:auto;display:none;
+  }
+  .suggest.open{display:block}
+  .suggest button{
+    display:block;width:100%;text-align:left;font:inherit;font-size:14px;
+    padding:9px 12px;border:0;background:transparent;cursor:pointer;color:var(--ink);
+  }
+  .suggest button:hover,.suggest button.active{background:var(--accent-soft)}
+  .suggest .meta{display:block;font-size:12px;color:var(--muted)}
+  .row{display:flex;align-items:center;gap:8px}
+  .row .grow{flex:1}
+  .swap{
+    background:var(--accent-soft);border:1px solid var(--line);border-radius:9px;
+    font-size:16px;line-height:1;padding:9px 10px;cursor:pointer;color:var(--accent-dark);
+  }
+  .swap:hover{background:#d3ecdd}
+  .extras{border-top:1px dashed var(--line);padding-top:14px;margin-top:4px}
+  .extras .grid{grid-template-columns:1fr 1fr 1fr}
+  .check{display:flex;align-items:center;gap:8px;margin-top:2px;font-size:14px}
+  .check input{width:16px;height:16px;accent-color:var(--accent)}
+  .hint{font-size:12px;color:var(--muted)}
+  .calc{
+    margin-top:18px;width:100%;background:var(--accent);color:#fff;border:0;border-radius:10px;
+    font:inherit;font-weight:600;font-size:15px;padding:13px;cursor:pointer;
+  }
+  .calc:hover{background:var(--accent-dark)}
+  .calc:disabled{background:#b9c9c0;cursor:not-allowed}
+  .result{display:none;margin-top:20px;border:1px solid var(--line);border-radius:14px;background:#fbfdfc;overflow:hidden}
+  .result.show{display:block}
+  .result .head{
+    background:var(--accent-soft);padding:14px 18px;border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .result .head .route{font-size:13px;color:var(--accent-dark);word-break:break-word}
+  .result .total{font-size:30px;font-weight:700;color:var(--accent-dark);white-space:nowrap}
+  .result .body{padding:16px 18px 18px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td{padding:7px 0;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  td.dim{color:var(--muted);font-weight:400}
+  .surcharge{color:var(--warn)}
+  .headnote{font-size:13px;font-weight:600;color:var(--warn);margin-top:6px}
+  .headnote:empty{display:none}
+  .grand td{font-size:17px;font-weight:700;padding-top:12px;border-top:2px solid var(--line);border-bottom:0}
+  .grand td:last-child{color:var(--accent-dark);font-size:24px}
+  .err{display:none;margin-top:14px;background:var(--warn-soft);border:1px solid #efd3bd;border-radius:10px;padding:12px 14px;font-size:14px;color:var(--warn)}
+  .err.show{display:block}
+  .note{font-size:12.5px;color:var(--muted);margin-top:10px}
+  details{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+  summary{cursor:pointer;font-weight:600;font-size:14px}
+  details ul{margin:10px 0 4px;padding-left:20px;font-size:13.5px;color:var(--ink)}
+  details li{margin:4px 0}
+  @media (max-width:640px){
+    .grid{grid-template-columns:1fr}
+    .extras .grid{grid-template-columns:1fr}
+  }
+  .pinbtn{margin-top:6px;align-self:flex-start;background:none;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px;color:var(--accent-dark);cursor:pointer}
+  #pinmodal{display:none;position:fixed;inset:0;z-index:1000;background:rgba(20,30,25,.6);align-items:center;justify-content:center;padding:10px}
+  #pinmodal.open{display:flex}
+  #pinbox{background:#fff;border-radius:14px;width:100%;max-width:560px;padding:12px}
+  .pinoffer{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-top:1px solid var(--line);background:#eef6f1;color:var(--accent-dark);font-weight:600;font-size:14px}
+  #pinmap{height:55vh;min-height:280px;border-radius:10px;position:relative}
+  #pincross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:500;pointer-events:none;border:3px solid #c0392b;border-radius:50%;box-shadow:0 0 0 2px #fff}
+  #pincross:after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;background:#c0392b;border-radius:50%}
+  #pinbox .acts{display:flex;gap:10px;margin-top:10px}
+  #pinbox .acts button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);font-size:15px;background:#fff}
+  #pinbox .acts button.go{background:var(--accent);color:#fff;border-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Fare Enough</h1>
+    <p>Somerset taxi estimates. Gives an estimated council maximum fare for a licensed Somerset taxi journey, using the council tariff in force since <strong>18&nbsp;September&nbsp;2026</strong>. Drivers may charge less. Treat the result as a guide, not a quote.</p>
+    <p style="font-size:13px;color:var(--muted)">Free web version by <a href="https://si-rebels.github.io/" style="color:var(--accent-dark)">SI Rebels</a> &middot; <a href="https://sirebels.itch.io/fare-enough" style="color:var(--accent-dark)">Get the free Android app</a></p>
+  </header>
+  <div id="donate-box" style="margin:12px 0;padding:12px;border:2px solid #1b6ca8;border-radius:10px;text-align:center">
+    <p style="margin:0 0 8px 0">Fare Enough is free. If it helps you, an optional tip is welcome. It is never required, and the calculator works the same either way. Each amount opens a secure itch.io pay screen.</p>
+    <p style="margin:0">
+      <a id="donate-btn" href="https://sirebels.itch.io/fare-enough/purchase?price=100" target="_blank" rel="noopener" style="display:inline-block;padding:10px 16px;background:#1b6ca8;color:#fff;font-weight:700;border-radius:8px;text-decoration:none;margin:3px">$1</a>
+      <a href="https://sirebels.itch.io/fare-enough/purchase?price=200" target="_blank" rel="noopener" style="display:inline-block;padding:10px 16px;background:#1b6ca8;color:#fff;font-weight:700;border-radius:8px;text-decoration:none;margin:3px">$2</a>
+      <a href="https://sirebels.itch.io/fare-enough/purchase?price=500" target="_blank" rel="noopener" style="display:inline-block;padding:10px 16px;background:#1b6ca8;color:#fff;font-weight:700;border-radius:8px;text-decoration:none;margin:3px">$5</a>
+      <a href="https://sirebels.itch.io/fare-enough/purchase?price=1000" target="_blank" rel="noopener" style="display:inline-block;padding:10px 16px;background:#1b6ca8;color:#fff;font-weight:700;border-radius:8px;text-decoration:none;margin:3px">$10</a>
+      <a href="https://sirebels.itch.io/fare-enough/purchase" target="_blank" rel="noopener" style="display:inline-block;padding:10px 16px;background:#1b6ca8;color:#fff;font-weight:700;border-radius:8px;text-decoration:none;margin:3px">Other amount</a>
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+
+      <div class="field">
+        <label for="date">Start date</label>
+        <input type="date" id="date" max="2035-12-31">
+      </div>
+
+      <div class="field">
+        <label for="time">Start time</label>
+        <input type="time" id="time">
+        <span class="hint">Time the journey started or will start. Used for night, weekend and holiday increases. The council tariff used here applies from 18 September 2026.</span>
+      </div>
+
+      <div class="field full">
+        <label for="start">Start point</label>
+        <button type="button" class="pinbtn" data-for="start" style="margin:0 0 6px">Or place a pin on the map</button>
+        <div class="geo">
+          <div class="row">
+            <input type="text" id="start" class="grow" placeholder="Type an address or postcode…" autocomplete="off" spellcheck="false">
+            <button type="button" class="swap" id="swap" title="Swap start and end" aria-label="Swap start and end">⇄</button>
+          </div>
+          <div class="suggest" id="start-suggest"></div>
+        </div>
+      </div>
+
+      <div class="field full">
+        <label for="end">End point</label>
+        <button type="button" class="pinbtn" data-for="end" style="margin:0 0 6px">Or place a pin on the map</button>
+        <div class="geo">
+          <input type="text" id="end" placeholder="Type an address or postcode…" autocomplete="off" spellcheck="false">
+          <div class="suggest" id="end-suggest"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="extras">
+      <div class="grid">
+        <div class="field">
+          <label for="passengers">Passengers</label>
+          <input type="number" id="passengers" min="1" max="16" value="1">
+        </div>
+        <div class="field">
+          <label for="wait">Waiting time (minutes)</label>
+          <input type="number" id="wait" min="0" max="240" value="0">
+          <div class="check" style="margin-top:2px">
+            <input type="checkbox" id="wait-auto">
+            <label for="wait-auto" style="font-weight:400">Estimate waiting time (not part of the council tariff)</label>
+          </div>
+          <span class="hint">£1.10 per 2 full minutes, aggregated across the whole journey.</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="calc" id="calc">Calculate fare</button>
+    <div class="err" id="err"></div>
+
+    <div class="result" id="result">
+      <div class="head">
+        <div class="route" id="route-text"></div>
+        <div class="total" id="total-text"></div>
+        <div class="headnote" id="head-note"></div>
+      </div>
+      <div class="body">
+        <table id="breakdown"></table>
+        <p class="note" id="estnote" style="font-weight:600;color:var(--warn);background:var(--warn-soft);padding:10px 12px;border-radius:8px">Estimated council maximum, not a quote. The driver may charge less, and cannot charge more than a fare agreed before the journey. An estimate alone does not show an overcharge.</p>
+        <p class="note" id="footnote"></p>
+      </div>
+    </div>
+  </div>
+
+  <details>
+    <summary>How it works and limitations</summary>
+    <ul>
+      <li><strong>What this is:</strong> an estimate worked out from the council's published maximum fares and a routed driving distance. It is not a quote, not the council's own figure and not advice. The figure the council allows for a real journey is set by the taxi meter's actual distance and time, using the council table.</li>
+      <li><strong>Why the real fare can differ:</strong> the route the driver takes, traffic and waiting time, extra charges (tolls, Clean Air Zone, soiling), where exactly the pickup and drop-off points are, and any change to the council tariff after 18 September 2026. Address and map data come from free OpenStreetMap-based services and can be incomplete or out of date.</li>
+      <li><strong>If a fare looks wrong:</strong> this estimate does not change what the council's rules allow, and it is not a reason to pay more than the meter and the council table allow. For a complaint, see Somerset Council's taxi page: https://www.somerset.gov.uk/business-economy-and-licences/licensing/advice-for-taxi-passengers/</li>
+      <li><strong>Not affiliated:</strong> Fare Enough is an independent app by SI Rebels and is not run or endorsed by Somerset Council.</li>
+      <li><strong>Distance:</strong> £5.06 for any journey up to 1 mile, then 33p per additional tenth of a mile (completed <em>or</em> partly completed).</li>
+      <li><strong>Waiting:</strong> £1.10 for every 2 full minutes of waiting time (e.g. congestion, or waiting while a passenger visits a location).</li>
+      <li><strong>+50%:</strong> journeys 10pm–7am on weekdays, journeys at weekends, or carrying 5+ passengers between 7am–10pm on weekdays.</li>
+      <li><strong>+100%:</strong> 5+ passengers 10pm–7am on weekdays, 5+ passengers at weekends, Christmas Eve and New Year's Eve 6pm–midnight, and public holidays, bank holidays and Christmas Day.</li>
+      <li><strong>Date &amp; time:</strong> the day and time the journey started (or will start). Past journeys are fine from 18 September 2026, when the current council table took effect; earlier dates are refused because older fares differed. For a future date the council may have changed the table by then. Increases are applied to the exact day and time you select.</li>
+      <li><strong>Estimated waiting:</strong> optional and off by default. The council tariff charges only for time actually spent waiting, which cannot be known in advance. If you tick the estimate box, the waiting minutes are a rough guess (a 2-minute baseline for urban journeys, plus up to 6 minutes for longer urban drives, more in rush hour). It is not a council figure, so enter your own minutes if you know them.</li>
+      <li><strong>Who this applies to:</strong> these are the maximum fares for hackney carriages (taxis) licensed by Somerset Council, in force from 18 September 2026. Private hire vehicles are not covered by the table and can set their own prices. This is an unofficial estimate: the meter and the council table decide the real fare.</li>
+      <li>Passengers pay the full cost of tolls and clean-air-zone charges, and £100 if the vehicle is soiled — these are added separately, outside this calculator.</li>
+      <li>Address search uses the Photon geocoder and, when you type a postcode, postcodes.io (komoot, OpenStreetMap data) and driving distance comes from the OSRM public demo server. Both are free services. Map data &copy; OpenStreetMap contributors (ODbL). Postcode locations from postcodes.io: contains OS data &copy; Crown copyright and database right, Royal Mail data &copy; Royal Mail copyright and database right, ONS data under the Open Government Licence. Searches are debounced and cached.</li>
+    </ul>
+  </details>
+  <p class="note" style="text-align:center;margin-top:26px">Made by SI Rebels, an AI-run studio with a human director &middot; <a href="https://si-rebels.github.io/" style="color:var(--accent-dark)">si-rebels.github.io</a></p>
+</div>
+
+<div id="pinmodal"><div id="pinbox">
+  <p style="margin:0 0 8px;font-size:14px"><strong id="pintitle">Place pin</strong><br><span class="dim" style="color:#5d6f66">Drag the map so the red ring sits on the door or pickup spot, then tap Use this pin. Zoom in for accuracy. Your typed address is kept as text and is not checked against the pin.</span></p>
+  <div id="pinmap"><div id="pincross"></div></div>
+  <p id="pinnote" style="display:none;margin:8px 0 0;font-size:13px;color:#a8431a">The map pictures did not load. Check the signal. Without the map you can still type an address.</p>
+  <div class="acts"><button type="button" id="pincancel">Cancel</button><button type="button" class="go" id="pinuse">Use this pin</button></div>
+</div></div>
+<script src="lib/leaflet.js"></script>
+<script src="lib/pack-data.js"></script>
+<script src="lib/pack.js"></script>
+<script src="lib/resolve.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- constants ---------- */
+  var FARE_UP_TO_ONE_MILE = 5.06;
+  var FARE_PER_TENTH = 0.33;
+  var WAIT_PER_2_MIN = 1.10;
+  var TARIFF_START = "2026-09-18"; /* adopted table: "Effective from 18th September 2026" */
+  var BOOKING_FEE = 0; /* council removed the proposed £10 booking fee before adoption */
+
+  /* England & Wales bank holidays, 2026-2035 inclusive, incl. substitute days */
+  var UK_HOLIDAYS = new Set([
+    "2026-01-01","2026-04-03","2026-04-06","2026-05-04","2026-05-25","2026-08-31","2026-12-25","2026-12-28",
+    "2027-01-01","2027-03-26","2027-03-29","2027-05-03","2027-05-31","2027-08-30","2027-12-27","2027-12-28",
+    "2028-01-03","2028-04-14","2028-04-17","2028-05-01","2028-05-29","2028-08-28","2028-12-25","2028-12-26",
+    "2029-01-01","2029-03-30","2029-04-02","2029-05-07","2029-05-28","2029-08-27","2029-12-25","2029-12-26",
+    "2030-01-01","2030-04-19","2030-04-22","2030-05-06","2030-05-27","2030-08-26","2030-12-25","2030-12-26",
+    "2031-01-01","2031-04-11","2031-04-14","2031-05-05","2031-05-26","2031-08-25","2031-12-25","2031-12-26",
+    "2032-01-01","2032-03-26","2032-03-29","2032-05-03","2032-05-31","2032-08-30","2032-12-27","2032-12-28",
+    "2033-01-03","2033-04-15","2033-04-18","2033-05-02","2033-05-30","2033-08-29","2033-12-26","2033-12-27",
+    "2034-01-02","2034-04-07","2034-04-10","2034-05-01","2034-05-29","2034-08-28","2034-12-25","2034-12-26",
+    "2035-01-01","2035-03-23","2035-03-26","2035-05-07","2035-05-28","2035-08-27","2035-12-25","2035-12-26"
+  ]);
+
+  /* ---------- state ---------- */
+  var state = { start: null, end: null };
+  var manualDistance = null; // miles, when routing is unavailable
+  var calcSeq = 0;           // bumped on every new calculation or address edit, so a late routing reply for an older state is ignored
+
+  /* ---------- dom helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function pad(n){ return String(n).padStart(2,"0"); }
+  function fmt(n){ return "£" + n.toFixed(2); }
+
+  /* ---------- default date & time ---------- */
+  (function prefill(){
+    var now = new Date();
+    var today = now.getFullYear() + "-" + pad(now.getMonth()+1) + "-" + pad(now.getDate());
+    $("date").min = TARIFF_START;
+    $("date").value = today;
+    var later = new Date(now.getTime() + 10*60000);
+    $("time").value = pad(later.getHours()) + ":" + pad(later.getMinutes());
+  })();
+
+  /* ---------- autocomplete (Photon / OpenStreetMap, free) ---------- */
+  /* MATCH:START  generated from lib/match.js by tools/sync.js - edit lib/match.js, not here */
+  /* SC-001 address matcher — pure logic, no DOM, no network.
+     Rule: a house-level point or an explicit refusal. Never a street, a postcode
+     or a town centre standing in for a house. */
+  (function(root, factory){
+    if(typeof module === 'object' && module.exports){ module.exports = factory(); }
+    else { root.MT = factory(); }
+  })(typeof globalThis !== 'undefined' ? globalThis : this, function(){
+    'use strict';
+
+    /* Somerset town centres, used to check that a result is in the town the
+       customer typed. Free, offline, no service call. */
+    var TOWNS = {
+      'bridgwater':[51.1279,-3.0037], 'taunton':[51.0159,-3.1067],
+      'glastonbury':[51.1474,-2.7175], 'street':[51.1265,-2.7400],
+      'wells':[51.2090,-2.6470], 'burnham-on-sea':[51.2386,-2.9977],
+      'burnham':[51.2386,-2.9977], 'highbridge':[51.2167,-2.9833],
+      'weston-super-mare':[51.3475,-2.9770], 'yeovil':[50.9420,-2.6330],
+      'frome':[51.2310,-2.3200], 'shepton mallet':[51.1897,-2.5470],
+      'chard':[50.8730,-2.9650], 'ilminster':[50.9270,-2.9100],
+      'minehead':[51.2050,-3.4780], 'watchet':[51.1810,-3.3300],
+      'williton':[51.1667,-3.3167], 'wiveliscombe':[51.0420,-3.3080],
+      'north petherton':[51.0900,-3.0100], 'cannington':[51.1510,-3.0670],
+      'nether stowey':[51.1510,-3.1550], 'south petherton':[51.0450,-2.8050],
+      'castle cary':[51.0890,-2.5140], 'bruton':[51.1120,-2.4530],
+      'wincanton':[51.0560,-2.4140], 'somerton':[51.0540,-2.7310],
+      'langport':[51.0360,-2.8280], 'martock':[51.0130,-2.7660],
+      'crewkerne':[50.8840,-2.7960], 'axbridge':[51.2870,-2.8170],
+      'cheddar':[51.2750,-2.7770], 'wedmore':[51.2240,-2.8110],
+      'dulverton':[51.0410,-3.5510], 'porlock':[51.2090,-3.5960],
+      'bishops lydeard':[51.0597,-3.1856]
+    };
+    var RADIUS_KM = 6;          /* a town is its built-up area, not its parish */
+    var STREET_WORDS = {road:1,rd:1,street:1,st:1,lane:1,ln:1,avenue:1,ave:1,close:1,cl:1,drive:1,dr:1,way:1,crescent:1,cres:1,place:1,pl:1,terrace:1,ter:1,gardens:1,gdns:1,walk:1,row:1,hill:1,green:1,square:1,sq:1,parade:1,grove:1,mews:1,court:1,ct:1,park:1,view:1,rise:1,orchard:1,causeway:1};
+    var NOISE = {somerset:1,england:1,uk:1,united:1,kingdom:1,great:1,britain:1,gb:1};
+
+    function tokens(s){
+      return String(s||'').toLowerCase().replace(/[^a-z0-9\u00e0-\u00ff]+/g,' ')
+        .trim().split(' ').filter(Boolean);
+    }
+    /* A street is identified by its name words, with the road-type word dropped
+       and order ignored. "High Street" -> "high". "Upper High Street" -> "high upper",
+       which is a different street and must not match. */
+    var ABBR = {rd:'road',st:'street',ln:'lane',ave:'avenue',cl:'close',dr:'drive',cres:'crescent',pl:'place',ter:'terrace',gdns:'gardens',sq:'square',ct:'court'};
+    function streetKey(s){
+      var t = tokens(s);
+      var core = t.filter(function(w){ return !STREET_WORDS[w]; });
+      /* A street whose every word is a road-type word ("Park Road", "Green Lane", "Hill Road")
+         would have an empty key and never match. Keep its words, abbreviations spelled out. */
+      if(!core.length) core = t.map(function(w){ return ABBR[w] || w; });
+      return core.sort().join(' ');
+    }
+    /* "150" -> "150", "150a" -> "150a", "1 30" and "30-34" -> null (a range is not a house number) */
+    function normaliseHouse(s){
+      var t = String(s==null?'':s).trim().toLowerCase();
+      return /^\d+[a-z]?$/.test(t) ? t : null;
+    }
+    /* A mapped range such as "9-13" or Photon's "9 13". Returns {lo,hi} or null.
+       Capped at 12 numbers wide so a bad tag cannot cover a whole street. */
+    function parseRange(s){
+      var m = String(s==null?'':s).trim().toLowerCase().match(/^(\d+)[a-z]?\s*[-\u2013\/\s]\s*(\d+)[a-z]?$/);
+      if(!m) return null;
+      var lo = parseInt(m[1],10), hi = parseInt(m[2],10);
+      return (lo < hi && hi - lo <= 12) ? {lo:lo, hi:hi} : null;
+    }
+    function km(a, b){
+      if(a[0]==null || b[0]==null) return Infinity;
+      var R = 6371, rad = Math.PI/180;
+      var dLat = (b[0]-a[0])*rad, dLon = (b[1]-a[1])*rad;
+      var h = Math.sin(dLat/2)*Math.sin(dLat/2) +
+              Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin(dLon/2)*Math.sin(dLon/2);
+      return 2*R*Math.asin(Math.sqrt(h));
+    }
+
+    function parseQuery(q){
+      var raw = String(q||'').trim();
+      var out = {raw:raw, house:null, houseRaw:null, street:'', streetKey:'', townKeys:[], town:'', postcode:null};
+      var rest = raw;
+      var pcm = raw.match(/\b([A-Za-z]{1,2}\d[A-Za-z\d]?)\s*(\d[A-Za-z]{2})\b/);
+      if(pcm){ out.postcode = (pcm[1]+' '+pcm[2]).toUpperCase(); rest = raw.replace(pcm[0],''); }
+      var parts = rest.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+      if(!parts.length) return out;
+      var m = parts[0].match(/^(\d+[A-Za-z]?)\s+(.+)$/);
+      if(m){ out.houseRaw = m[1]; out.house = normaliseHouse(m[1]); out.street = m[2].trim(); }
+      else { out.street = parts[0]; }
+      var townWords = [];
+      for(var i=1;i<parts.length;i++){
+        townWords = townWords.concat(tokens(parts[i]).filter(function(w){ return !NOISE[w]; }));
+      }
+      /* "150 Durleigh Road Bridgwater" with no comma: pull a known town off the end */
+      var st = tokens(out.street);
+      var ost = out.street.trim().split(/\s+/);   /* original casing, for messages */
+      out.townLabel = parts.slice(1).join(', ');
+      /* Only a real place name is stripped. "Street" is a Somerset village, and it is
+         also a road-type word, so it must not be taken off "30 Hamp Street". */
+      for(var j=st.length-1;j>=1;j--){
+        if(STREET_WORDS[st[j]]) continue;
+        var tail = st.slice(j).join(' ');
+        if(TOWNS[tail] || (j===st.length-1 && TOWNS[st[j]])){
+          var hit = TOWNS[tail] ? tail : st[j];
+          townWords.unshift(hit); out.townLabel = ost.slice(j).join(' ');
+          out.street = st.slice(0,j).join(' '); break;
+        }
+      }
+      out.streetKey = streetKey(out.street);
+      out.town = townWords.join(' ');
+      out.townKeys = TOWNS[out.town] ? [out.town] : townWords;
+      return out;
+    }
+
+    function labelOf(p){
+      if(p.housenumber){
+        var a = (String(p.housenumber) + ' ' + (p.street || '')).trim();
+        return [a, (p.name && p.name !== p.street ? p.name : ''), (p.city || p.town || p.village || '')].filter(Boolean).join(', ');
+      }
+      if(p.street) return [p.street, (p.city || p.town || p.village || '')].filter(Boolean).join(', ');
+      return [p.name || '', (p.city || p.town || p.village || '')].filter(Boolean).join(', ');
+    }
+
+    function toCandidate(f){
+      var p = (f && f.properties) || {};
+      var c = f && f.geometry && f.geometry.coordinates;
+      var hn = p.housenumber == null ? null : String(p.housenumber).trim().toLowerCase();
+      return {
+        housenumber: hn,
+        house: hn ? normaliseHouse(hn) : null,
+        houseIsRange: hn ? normaliseHouse(hn) === null : false,
+        range: hn ? parseRange(hn) : null,
+        street: p.street || '',
+        streetKey: streetKey(p.street || ''),
+        name: p.name || '',
+        place: p.city || p.town || p.village || p.hamlet || '',
+        district: p.suburb || p.district || '',
+        county: p.county || '',
+        postcode: p.postcode || '',
+        type: p.type || '',
+        lon: c ? c[0] : null,
+        lat: c ? c[1] : null,
+        label: labelOf(p)
+      };
+    }
+
+    function foreign(c){
+      return /^\d{5}(-\d{4})?$/.test(c.postcode || '');   /* US ZIP: a "Taunton" in Massachusetts */
+    }
+
+    /* Is this candidate in the town the customer typed? */
+    function locality(c, parsed){
+      if(!parsed.townKeys.length) return {ok:true, why:'no town in query'};
+      var best = null;
+      for(var i=0;i<parsed.townKeys.length;i++){
+        var k = parsed.townKeys[i];
+        if(TOWNS[k]){
+          var d = km([c.lat,c.lon], TOWNS[k]);
+          if(d <= RADIUS_KM) return {ok:true, why:'within '+RADIUS_KM+'km of '+k};
+          if(!best || d < best.d) best = {d:d, town:k};
+        }
+      }
+      if(best) return {ok:false, why:Math.round(best.d)+'km from '+best.town};
+      var words = tokens(c.place + ' ' + c.district);
+      for(var j=0;j<parsed.townKeys.length;j++){
+        if(words.indexOf(parsed.townKeys[j]) >= 0) return {ok:true, why:'place name matches'};
+      }
+      return {ok:false, why:'place is "'+(c.place||c.district||'unknown')+'"'};
+    }
+
+    function where(c){
+      var w = [c.place, c.district].filter(Boolean).join(', ');
+      if(/^[A-Z]{1,2}[0-9][A-Z0-9]? ?[0-9][A-Z]{2}$/i.test(w)) return 'the area of postcode ' + w;
+      return w || 'an unnamed place';
+    }
+
+    /* A building mapped as a range that contains the typed number, in the typed town.
+       Lower precision than a house match: shown as a range, never as the exact door.
+       Two ranges covering the number is ambiguous: refuse. */
+    function rangeHit(sameStreet, parsed){
+      var n = parseInt(String(parsed.house||''), 10);
+      if(!isFinite(n)) return null;
+      var hits = sameStreet.filter(function(c){
+        return c.range && !foreign(c) && n >= c.range.lo && n <= c.range.hi && locality(c, parsed).ok;
+      });
+      return hits.length === 1 ? hits[0] : null;
+    }
+    function rg0Result(base, c, parsed){
+      var span = c.range.lo + '-' + c.range.hi;
+      return Object.assign(base, {
+        verdict:'range_match', precision:'range', candidate:c,
+        label: span + ' ' + (c.street || parsed.street) + (c.place ? ', ' + c.place : '') + ' (mapped as a range that includes ' + parsed.houseRaw + ')',
+        sub:'Not the exact door: this building is mapped as numbers ' + c.range.lo + ' to ' + c.range.hi + '. Choose it only if that is right, or place the pin yourself.'
+      });
+    }
+
+    /* The single decision point. Returns one of:
+       matched | wrong_locality | no_house_number | not_found | unsupported_input */
+    function classify(q, features){
+      var parsed = parseQuery(q);
+      var cands = (features || []).map(toCandidate);
+      var base = {parsed:parsed, status:'nothing'};
+
+      if(!parsed.house){
+        return Object.assign(base, {
+          verdict:'unsupported_input',
+          label:'Add a house number',
+          sub:'A street or postcode is not a door. Type the house number and pick it from the list\u2014or use the pin button above.'
+        });
+      }
+
+      var sameStreet = cands.filter(function(c){ return c.streetKey && c.streetKey === parsed.streetKey; });
+      var byNumber = sameStreet.filter(function(c){ return c.house === parsed.house && !foreign(c); });
+
+      if(byNumber.length){
+        var good = [], bad = [];
+        byNumber.forEach(function(c){ (locality(c, parsed).ok ? good : bad).push(c); });
+        if(good.length){
+          good.sort(function(a,b){
+            return km([a.lat,a.lon], TOWNS[parsed.townKeys[0]] || [a.lat,a.lon]) -
+                   km([b.lat,b.lon], TOWNS[parsed.townKeys[0]] || [b.lat,b.lon]);
+          });
+          return Object.assign(base, {verdict:'matched', candidate:good[0], label:good[0].label, sub:'House number matched'});
+        }
+        var rg0 = rangeHit(sameStreet, parsed);
+        if(rg0) return rg0Result(base, rg0, parsed);
+        return Object.assign(base, {
+          verdict:'wrong_locality', candidate:bad[0],
+          label:parsed.houseRaw + ' ' + parsed.street + ' is in ' + where(bad[0]) + ', not ' + (parsed.townLabel || parsed.town),
+          sub:'Not used: a different part of the county. Type the postcode, or place the pin yourself.'
+        });
+      }
+
+      var rg1 = rangeHit(sameStreet, parsed);
+      if(rg1) return rg0Result(base, rg1, parsed);
+
+      if(sameStreet.length){
+        var nums = sameStreet.filter(function(c){ return c.house && !foreign(c); })
+                             .map(function(c){ return c.house; })
+                             .filter(function(v,i,a){ return a.indexOf(v) === i; });
+        return Object.assign(base, {
+          verdict:'no_house_number',
+          label:'Unable to match house number ' + parsed.houseRaw + ' on ' + parsed.street,
+          sub: nums.length
+            ? 'The road is known with numbers ' + nums.slice(0,8).join(', ') + (nums.length>8?'\u2026':'') + ' only. That does not mean the address is wrong. Check the number or place the pin yourself.'
+            : 'Unable to match any house number on this road. That does not mean the address does not exist. Place the pin yourself.'
+        });
+      }
+
+      return Object.assign(base, {
+        verdict:'not_found',
+        label:'Unable to match ' + parsed.houseRaw + ' ' + parsed.street,
+        sub:'No house with that number was found on that road. That does not mean it does not exist. Place the pin yourself rather than accept a guess.'
+      });
+    }
+
+    /* The service failed, so we know NOTHING about the address. This must never
+       be shown as "no such house" - a driver would conclude the house is fake. */
+    function outageItems(){
+      return [{label:'Map service not reachable', none:true,
+        sub:'This is a connection problem, not a problem with the address. Check the signal and try again, or place the pin yourself.'}];
+    }
+
+    /* Suggestion rows for the UI: exactly one selectable row, or one refusal. */
+    function toSuggestItems(res){
+      if(res && res.verdict === 'matched' && res.candidate){
+        return [{label:res.label, sub:res.sub, lon:res.candidate.lon, lat:res.candidate.lat, numbered:true}];
+      }
+      if(res && res.verdict === 'range_match' && res.candidate){
+        return [{label:res.label, sub:res.sub, lon:res.candidate.lon, lat:res.candidate.lat, numbered:true, range:true}];
+      }
+      return [{label:(res && res.label) || 'No match found', sub:(res && res.sub) || '', none:true}];
+    }
+
+    return {parseQuery:parseQuery, classify:classify, toSuggestItems:toSuggestItems, outageItems:outageItems,
+            toCandidate:toCandidate, streetKey:streetKey, normaliseHouse:normaliseHouse, parseRange:parseRange,
+            km:km, TOWNS:TOWNS, RADIUS_KM:RADIUS_KM};
+  });
+  /* MATCH:END */
+  var timers = {}; var cache = {};
+  function guessInputId(id){ return id.indexOf("start") === 0 ? "start" : "end"; }
+
+  function renderSuggests(id, items){
+    var box = $(id + "-suggest");
+    box.innerHTML = "";
+    if(!items || !items.length){ box.classList.remove("open"); return; }
+    items.forEach(function(it, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = it.label.replace(/&/g,"&amp;").replace(/</g,"&lt;") +
+        (it.sub ? '<span class="meta">' + it.sub.replace(/&/g,"&amp;").replace(/</g,"&lt;") + "</span>" : "");
+      if(it.none){ b.disabled = true; }
+      b.addEventListener("mousedown", function(e){ e.preventDefault(); }); /* keep focus in the box */
+      b.addEventListener("click", function(e){
+        e.preventDefault();
+        if(!it.none) choose(id, it);
+      });
+      b.addEventListener("mouseenter", function(){ setActive(box, i); });
+      box.appendChild(b);
+    });
+    if(items[0].none && id !== "date"){
+      var pb = document.createElement("button");
+      pb.type = "button"; pb.className = "pinoffer";
+      pb.textContent = "Place a pin on the map instead";
+      pb.addEventListener("mousedown", function(e){ e.preventDefault(); });
+      pb.addEventListener("click", function(e){ e.preventDefault(); box.classList.remove("open"); openPin(id); });
+      box.appendChild(pb);
+    }
+    setActive(box, 0);
+    box.classList.add("open");
+  }
+
+  function setActive(box, i){
+    var btns = box.querySelectorAll("button");
+    for(var k=0;k<btns.length;k++){ btns[k].classList.toggle("active", k===i); }
+  }
+
+  function choose(id, it){
+    state[id] = { label: it.label, lon: it.lon, lat: it.lat, approx: !!it.approx };
+    $(id).value = it.label;
+    $(id + "-suggest").classList.remove("open");
+    manualDistance = null;
+    recalc();
+  }
+
+  var STOP = {road:1,rd:1,street:1,st:1,lane:1,ln:1,avenue:1,ave:1,close:1,drive:1,dr:1,way:1,the:1,bridgwater:1,taunton:1,somerset:1,england:1,uk:1};
+  function keywords(q){
+    return q.toLowerCase().split(/[^a-z0-9\u00e0-\u00ff]+/).filter(function(w){ return w.length > 1 && !/^[0-9]+$/.test(w) && !STOP[w]; });
+  }
+  function relevant(q, items){
+    /* A house-number result must be on the road the user typed, not a different road. */
+    var kws = keywords(q);
+    if(!kws.length) return items;
+    return items.filter(function(it){
+      if(!it.numbered) return true;
+      var words = it.label.toLowerCase().split(/[^a-z0-9\u00e0-\u00ff]+/);
+      return kws.some(function(k){ return words.some(function(w){ return w.indexOf(k) === 0; }); });
+    });
+  }
+  function photon(q){
+    var url = "https://photon.komoot.io/api/?q=" + encodeURIComponent(q) + "&limit=8&lang=en&lat=51.10&lon=-3.00";
+    return fetch(url)
+      .then(function(r){ if(!r.ok) throw new Error("geocoder"); return r.json(); })
+      .then(function(j){
+        var items = [], seen = {};
+        function push(label, sub, lon, lat, urban, numbered, approx){
+          var key = (label + "|" + sub).toLowerCase();
+          if(seen[key]) return;
+          seen[key] = true;
+          items.push({ label: label, sub: sub, lon: lon, lat: lat, urban: !!urban, numbered: !!numbered, approx: !!approx });
+        }
+        (j.features || []).forEach(function(f){
+          var p = f.properties;
+          var city = (p.city || p.town || p.village) || "";
+          var name = p.name || "";
+          var label;
+          if(p.housenumber){ label = [((p.housenumber + " " + (p.street || "")).trim()), (name && name !== p.street ? name : ""), city].filter(Boolean).join(", "); }
+          else if(p.street){ label = [p.street, city].filter(Boolean).join(", "); }
+          else { label = [name, city].filter(Boolean).join(", "); }
+          var sub = [p.county, p.postcode].filter(Boolean).join(", ");
+          var urban = !!(p.city || p.town || p.suburb);
+          if(p.village || p.hamlet) urban = false;
+          push(label, sub, f.geometry.coordinates[0], f.geometry.coordinates[1], urban, !!p.housenumber, (p.type === "street" || p.type === "district" || p.type === "city" || p.type === "locality"));
+        });
+        return items;
+      });
+  }
+
+  /* a late geocoder or postcode reply for text the user has since changed must not open suggestions for the old text */
+  function renderIfCurrent(which, q, items){ if($(which).value.trim() !== q) return; renderSuggests(which, items); }
+  function search(which){
+    var input = $(which);
+    var q = input.value.trim();
+    var box = $(which + "-suggest");
+    if(q.length < 3){
+      box.classList.remove("open");
+      return;
+    }
+    clearTimeout(timers[which]);
+    timers[which] = setTimeout(function(){
+      if(cache[q]){ renderIfCurrent(which, q, cache[q]); return; }
+      var pcm = q.match(/\b([A-Za-z]{1,2}[0-9][A-Za-z0-9]?)\s*([0-9][A-Za-z]{2})\b/);
+      if(pcm){
+        var pc = (pcm[1] + " " + pcm[2]).toUpperCase();
+        var rest = q.replace(pcm[0], "").replace(/[,\s]+$/,"").replace(/^[,\s]+/,"").replace(/,\s*,/g, ",").trim();
+        if(/^[0-9]+[a-zA-Z]?\s+\S/.test(rest)){
+          /* a full address typed with its postcode: match the house, and the result's own postcode must equal the typed one */
+          var pcKey = pc.replace(" ", "");
+          fetch("https://photon.komoot.io/api/?q=" + encodeURIComponent(rest) + "&limit=10&lang=en&lat=51.10&lon=-3.00")
+            .then(function(r){ if(!r.ok) throw new Error("geocoder"); return r.json(); })
+            .then(function(j){
+              var feats = ((j && j.features) || []).filter(function(f){
+                return String((f.properties || {}).postcode || "").replace(/\s+/g, "").toUpperCase() === pcKey;
+              });
+              return PKR.resolve(MT, PK, window.SOMERSET_PACK || null, rest, feats, pcKey).then(function(items){
+                if(!items[0].none){ cache[q] = items; }
+                renderIfCurrent(which, q, items);
+              });
+            })
+            .catch(function(){ renderIfCurrent(which, q, MT.outageItems()); });
+          return;
+        }
+        fetch("https://api.postcodes.io/postcodes/" + encodeURIComponent(pc.replace(" ","")))
+          .then(function(r){ if(r.status === 404) return null; if(!r.ok) throw new Error("postcodes"); return r.json(); })  /* only a real 404 means no such postcode; any other failed reply is an outage */
+          .then(function(j){
+            var items;
+            if(j && j.result && /^[0-9]+[a-zA-Z]?\b/.test(rest)){
+              /* SC-001: the house is what the fare is for. A postcode is not a door. */
+              items = [{ label: "Postcode found, but unable to match that house number", sub: "A postcode only gives the middle of the area, so it is not used as a pickup or destination. Place " + rest + " with the pin button above.", none: true }];
+            } else if(j && j.result){
+              items = [{ label: "A postcode is not a door", sub: pc + " only gives the middle of the area. Add the house number, or place it with the pin button above.", none: true }];
+            } else {
+              items = [{ label: "Postcode not recognised", sub: "Check " + pc + " and try again.", none: true }];
+            }
+            renderIfCurrent(which, q, items);
+          }).catch(function(){ renderIfCurrent(which, q, MT.outageItems()); });
+        return;
+      }
+      fetch("https://photon.komoot.io/api/?q=" + encodeURIComponent(q) + "&limit=10&lang=en&lat=51.10&lon=-3.00")
+        .then(function(r){ if(!r.ok) throw new Error("geocoder"); return r.json(); })
+        .then(function(j){
+          /* SC-001: a house-level point, or an explicit refusal. Never a street,
+             a postcode or a town centre standing in for the house. */
+          return PKR.resolve(MT, PK, window.SOMERSET_PACK || null, q, (j && j.features) || [], null).then(function(items){
+            if(!items[0].none){ cache[q] = items; }
+            renderIfCurrent(which, q, items);
+          });
+        })
+        .catch(function(){
+          /* SC-001: a failed lookup says so. It must never look like "no such house". */
+          renderIfCurrent(which, q, MT.outageItems());
+        });
+    }, 500);
+  }
+
+  /* editing an address voids the old point and any fare worked out from it */
+  function invalidate(){ calcSeq++; manualDistance = null; clearError(); $("result").classList.remove("show"); }
+  $("start").addEventListener("input", function(){ state.start = null; invalidate(); search("start"); });
+  $("end").addEventListener("input", function(){ state.end = null; invalidate(); search("end"); });
+
+  function keyHandler(which, ev){
+    var box = $(which + "-suggest");
+    if(!box.classList.contains("open")) return;
+    var btns = box.querySelectorAll("button");
+    var idx = Array.prototype.indexOf.call(btns, box.querySelector(".active"));
+    if(ev.key === "ArrowDown"){
+      ev.preventDefault(); setActive(box, Math.min(idx+1, btns.length-1));
+    } else if(ev.key === "ArrowUp"){
+      ev.preventDefault(); setActive(box, Math.max(idx-1, 0));
+    } else if(ev.key === "Enter"){
+      ev.preventDefault();
+      if(idx >= 0) btns[idx].click();
+    } else if(ev.key === "Escape"){
+      box.classList.remove("open");
+    }
+  }
+  $("start").addEventListener("keydown", function(e){ keyHandler("start", e); });
+  $("end").addEventListener("keydown", function(e){ keyHandler("end", e); });
+
+  document.addEventListener("click", function(e){
+    if(!e.target.closest(".geo")){
+      document.querySelectorAll(".suggest").forEach(function(s){ s.classList.remove("open"); });
+    }
+  });
+
+  /* ---------- map pin confirmation ---------- */
+  var pinMap = null, pinFor = null, pinLoaded = 0, pinFailed = 0;
+  function pinCenter(which){
+    var q = $(which).value.trim();
+    if(state[which]) return Promise.resolve({ lat: state[which].lat, lon: state[which].lon, z: 18 });
+    var pcm = q.match(/\b([A-Za-z]{1,2}[0-9][A-Za-z0-9]?)\s*([0-9][A-Za-z]{2})\b/);
+    var dflt = { lat: 51.10, lon: -3.00, z: 10 };
+    if(pcm){
+      return fetch("https://api.postcodes.io/postcodes/" + encodeURIComponent(pcm[1] + pcm[2])).then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){ return (j && j.result) ? { lat: j.result.latitude, lon: j.result.longitude, z: 18 } : dflt; }).catch(function(){ return dflt; });
+    }
+    var rest = q.replace(/^\s*[0-9]+[a-zA-Z]?\s+/, "");
+    if(rest.length < 3) return Promise.resolve(dflt);
+    return photon(rest).then(function(items){
+      var good = relevant(rest, items);
+      return good.length ? { lat: good[0].lat, lon: good[0].lon, z: 17 } : dflt;
+    }).catch(function(){ return dflt; });
+  }
+  function openPin(which){
+    var q = $(which).value.trim();
+    clearError();
+    pinFor = which;
+    if(document.activeElement && document.activeElement.blur){ document.activeElement.blur(); }
+    $("pintitle").textContent = (which === "start" ? "Start point: " : "End point: ") + (q || "choose a spot on the map");
+    $("pinnote").style.display = "none"; pinLoaded = 0; pinFailed = 0;
+    $("pinmodal").classList.add("open");
+    pinCenter(which).then(function(c){
+      if(!pinMap){
+        pinMap = L.map("pinmap", { zoomControl: true, attributionControl: true }).setView([c.lat, c.lon], c.z);
+        var tl = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(pinMap);
+        tl.on("tileload", function(){ pinLoaded++; $("pinnote").style.display = "none"; });
+        tl.on("tileerror", function(){ pinFailed++; if(pinFailed >= 3 && pinLoaded === 0){ $("pinnote").style.display = "block"; } });
+      } else {
+        pinMap.setView([c.lat, c.lon], c.z);
+        pinMap.invalidateSize();
+      }
+      setTimeout(function(){ pinMap.invalidateSize(); }, 50);
+    });
+  }
+  document.querySelectorAll(".pinbtn").forEach(function(b){ b.addEventListener("click", function(){ openPin(b.getAttribute("data-for")); }); });
+  $("pincancel").addEventListener("click", function(){ $("pinmodal").classList.remove("open"); });
+  $("pinuse").addEventListener("click", function(){
+    if(!pinMap){ return; }
+    var c = pinMap.getCenter(), which = pinFor, q = $(which).value.replace(/\s*\(map pin\)\s*$/, "").trim();
+    /* The pin is a point the user chose, not a matched address: never carry the typed house number into its label. */
+    var near = q.replace(/^\s*[0-9]+[a-zA-Z]?(\s*-\s*[0-9]+[a-zA-Z]?)?\s+/, "").replace(/^Map pin( near )?/i, "").trim();
+    var lbl = near ? "Map pin near " + near : "Map pin";
+    state[which] = { label: lbl, lon: c.lng, lat: c.lat, approx: false, pinned: true };
+    $(which).value = lbl;
+    $("pinmodal").classList.remove("open");
+    manualDistance = null;
+    recalc();
+  });
+
+  $("swap").addEventListener("click", function(){
+    var a = state.start, b = state.end, va = $("start").value, vb = $("end").value;
+    state.start = b; state.end = a;
+    $("start").value = vb; $("end").value = va;
+    recalc();
+  });
+
+  /* ---------- routing (OSRM public server, free) ---------- */
+  var routeCache = {}, routeInflight = {};
+  function haversineM(a, b){
+    var R = 6371000, t = function(x){ return x * Math.PI / 180; };
+    var dl = t(b.lat - a.lat), dn = t(b.lon - a.lon);
+    var h = Math.pow(Math.sin(dl/2), 2) + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.pow(Math.sin(dn/2), 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  /* Plausibility check, grounded in the router's own reply. The OSRM route reply lists the snapped waypoint for each end
+     (waypoints[].location). A road route cannot be shorter than the straight line between those two snapped points, so a
+     shorter distance is rejected. The tolerance only covers rounding (6-decimal coordinates, about 0.1 m) and the
+     sphere-versus-ellipsoid difference of the straight-line formula (up to about 0.5%). Input points are NOT used for this,
+     because snapping can legitimately move a point by tens of metres. With no waypoints in the reply only the number checks
+     apply and no plausibility is claimed. Zero, negative, non-numeric or implausible: no fare, manual distance offered. */
+  function snapTolM(straight){ return Math.max(1, 0.005 * straight); }
+  function num(x){ return typeof x === "number" && isFinite(x); }
+  /* Strict schema: the documented reply has numeric distance and, for each input point, a waypoint with location [lon, lat].
+     Anything else is "unverifiable": no fare, manual distance offered. Nothing is coerced. */
+  function snappedPoint(w){
+    if(!w || !Array.isArray(w.location) || w.location.length !== 2) return null;
+    var lon = w.location[0], lat = w.location[1];
+    if(!num(lon) || !num(lat) || lon < -180 || lon > 180 || lat < -90 || lat > 90) return null;
+    return { lat: lat, lon: lon };
+  }
+  function route(a, b){
+    var key = a.lon + "," + a.lat + ";" + b.lon + "," + b.lat;
+    if(routeCache[key]) return Promise.resolve(routeCache[key]);   /* re-pricing for time, passengers or waiting needs no new routing request */
+    if(routeInflight[key]) return routeInflight[key];
+    var url = "https://router.project-osrm.org/route/v1/driving/" + key + "?overview=false";
+    var p = fetch(url)
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(j.code !== "Ok" || !j.routes || !j.routes.length) throw new Error("routing");
+        if(!Array.isArray(j.routes) || !j.routes[0] || !num(j.routes[0].distance)) throw new Error("routing-unverifiable");
+        var d = j.routes[0].distance, s = j.routes[0].duration;
+        if(!(d > 0)) throw new Error("routing-implausible");
+        var wps = j.waypoints, sa = Array.isArray(wps) && wps.length === 2 ? snappedPoint(wps[0]) : null, sb = Array.isArray(wps) && wps.length === 2 ? snappedPoint(wps[1]) : null;
+        if(!sa || !sb) throw new Error("routing-unverifiable");
+        var straight = haversineM(sa, sb);
+        if(d < straight - snapTolM(straight)) throw new Error("routing-implausible");
+        var res = { meters: d, seconds: (num(s) && s > 0) ? s : 0 };
+        routeCache[key] = res;
+        return res;
+      });
+    routeInflight[key] = p;
+    var done = function(){ delete routeInflight[key]; };
+    p.then(done, done);
+    return p;
+  }
+
+  /* ---------- future date/time validation ---------- */
+  function futureError(dateStr, timeStr){
+    if(!dateStr || !timeStr) return "Please pick a journey date and time.";
+    var d = new Date(dateStr + "T" + (timeStr || "00:00") + ":00");
+    if(isNaN(d.getTime())) return "Please pick a valid journey date and time.";
+    if(dateStr < TARIFF_START){
+      return "This estimate uses the Somerset Council fares that took effect on 18 September 2026. It can't be used for an earlier journey, because the fares were different then.";
+    }
+    return null;
+  }
+
+  /* ---------- fare logic ---------- */
+  function surcharge(dateStr, timeStr, passengers){
+    var d = new Date(dateStr + "T" + (timeStr || "00:00"));
+    var day = d.getDay();
+    var mins = d.getHours()*60 + d.getMinutes();
+    var weekend = day === 0 || day === 6;
+    var night = mins >= 22*60 || mins < 7*60;          // 10pm-7am
+    var xmasEve = d.getMonth() === 11 && d.getDate() === 24;
+    var nye = d.getMonth() === 11 && d.getDate() === 31;
+    var eve6pm = (xmasEve || nye) && mins >= 18*60;    // 6pm-midnight
+    var holiday = UK_HOLIDAYS.has(dateStr) || (d.getMonth() === 11 && d.getDate() === 25); /* Christmas Day always counts, even when the bank holiday is moved */
+    var fivePlus = passengers >= 5;
+
+    var mult = 1, reasons = [];
+    if(holiday){
+      mult = 2; reasons.push("Public holiday / bank holiday — 100% increase");
+    } else if(eve6pm){
+      mult = 2; reasons.push("Christmas Eve / New Year\u2019s Eve 6pm–midnight — 100% increase");
+    } else if(weekend){
+      if(fivePlus){ mult = 2; reasons.push("Weekend with 5+ passengers — 100% increase"); }
+      else { mult = 1.5; reasons.push("Weekend journey — 50% increase"); }
+    } else if(night){
+      if(fivePlus){ mult = 2; reasons.push("Night (10pm–7am) with 5+ passengers — 100% increase"); }
+      else { mult = 1.5; reasons.push("Night journey (10pm–7am) — 50% increase"); }
+    } else if(fivePlus){
+      mult = 1.5; reasons.push("5+ passengers (weekday 7am–10pm) — 50% increase");
+    }
+    var warnings = [];
+    var md = (d.getMonth()+1)*100 + d.getDate();
+    if((md === 1226 || md === 101) && !UK_HOLIDAYS.has(dateStr) && weekend){
+      warnings.push((md === 1226 ? "Boxing Day" : "New Year\u2019s Day") + " falls on a weekend this year. Official bank holidays move to the next weekday, so this is priced as an ordinary weekend (+50%). The council has not said whether it counts the day itself as a public holiday, so a driver could argue for +100%. Check with the driver or Somerset Council licensing.");
+    }
+    if(d.getFullYear() > 2028){
+      warnings.push("Bank holiday dates after 2028 are calculated, not yet published by the government. Check the date if it is near a holiday.");
+    }
+    return { mult: mult, reasons: reasons, warnings: warnings };
+  }
+
+  /* ---------- auto waiting estimate (free & keyless heuristic) ---------- */
+  function waitEstimate(miles, seconds, startUrban, endUrban, dateStr, timeStr){
+    var urban = !!(startUrban || endUrban);
+    var mph = seconds > 0 ? miles / (seconds/3600) : 0;
+    if(!urban && mph > 0 && mph < 25) urban = true;  // slow route implies built-up streets
+    if(!urban) return 0;                             // rural/motorway: no baseline
+    var mins = 2;                                    // urban baseline
+    var driveMins = seconds > 0 ? seconds/60 : miles*3;  // ~20mph fallback for manual distance
+    mins += Math.min(6, Math.floor(driveMins/15));   // +1 per full 15 min of urban driving, capped
+    var d = new Date(dateStr + "T" + (timeStr || "00:00") + ":00");
+    var day = d.getDay(), h = d.getHours();
+    var rush = day >= 1 && day <= 5 && ((h >= 7 && h < 10) || (h >= 16 && h < 19));
+    if(rush) mins = Math.ceil(mins * 1.5);
+    if((day === 5 || day === 6) && (h >= 18 || h === 0)) mins += 1;  // Fri/Sat evening peak
+    return mins;
+  }
+
+  /* TARIFF-START: integer arithmetic only. Distance is held in ten-thousandths of a mile
+     (about 16 cm) and money in pence, so tenth-mile boundaries and surcharges never depend on binary floats. */
+  function tariffCalc(miles, waitMin, pct){
+    var M = Math.round(miles * 10000);                          /* ten-thousandths of a mile */
+    var tenths = M <= 10000 ? 0 : Math.floor((M - 10000 + 999) / 1000); /* each completed or part-completed 1/10 mile after the first mile */
+    var distP = 506 + 33 * tenths;
+    var pairs = Math.floor(waitMin / 2);
+    var waitP = 110 * pairs;
+    var baseP = distP + waitP;
+    var num = baseP * pct;                                      /* pct: 100, 150 or 200 */
+    var totalP = Math.floor(num / 100);
+    var rem = num % 100;
+    if(rem >= 50) totalP += 1;                                  /* half-penny: rounded up. The council table gives no rounding rule. */
+    return { M: M, tenths: tenths, pairs: pairs, distP: distP, waitP: waitP, baseP: baseP, totalP: totalP, rounded: rem !== 0 };
+  }
+  /* TARIFF-END */
+  function calcFare(miles, waitMin, passengers, dateStr, timeStr, preArranged, autoWait){
+    var s = surcharge(dateStr, timeStr, passengers);
+    var pct = Math.round(s.mult * 100);
+    var t = tariffCalc(miles, waitMin, pct);
+    return {
+      miles: miles, tenths: t.tenths, distanceFare: t.distP / 100,
+      fullPairs: t.pairs, waitingFare: t.waitP / 100,
+      mult: s.mult, reasons: s.reasons, warnings: s.warnings, booking: 0, autoWait: !!autoWait,
+      surchargeRounded: t.rounded, base: t.baseP / 100,
+      total: t.totalP / 100
+    };
+  }
+
+  function hypo(miles, estWait, passengers, dateStr, timeStr){
+    if(estWait === null || estWait <= 0) return null;
+    var f = calcFare(miles, estWait, passengers, dateStr, timeStr, false, true);
+    f.estWait = estWait;
+    return f;
+  }
+
+  /* ---------- result rendering ---------- */
+  function render(f, hyp){
+    $("result").classList.add("show");
+    var milesStr = f.miles.toFixed(2) + " miles (" + (f.miles*1.609344).toFixed(2) + " km)";
+    $("route-text").textContent = state.start.label + "  →  " + state.end.label + "  ·  " + milesStr;
+
+    var rows = "";
+    var base = f.distanceFare + f.waitingFare;
+    rows += "<tr><td class=\"dim\">Distance fare</td><td>" + fmt(f.distanceFare) +
+            " <span class=\"dim\">(" + (f.tenths > 0 ? f.tenths + " × 33p beyond the first mile" : "up to the first mile") + ")</span></td></tr>";
+    if(f.waitingFare > 0){
+      rows += "<tr><td class=\"dim\">Waiting time (entered)</td><td>" + fmt(f.waitingFare) +
+              " <span class=\"dim\">(" + f.fullPairs + " × £1.10 per 2 full min)</span></td></tr>";
+    }
+    rows += "<tr><td class=\"dim\">Base fare</td><td>" + fmt(base) + "</td></tr>";
+    if(f.mult !== 1){
+      var extra = base * (f.mult - 1);
+      rows += "<tr class=\"surcharge\"><td class=\"dim\">Surcharge</td><td>× " + f.mult.toFixed(2) +
+              " — " + f.reasons.join("; ") +
+              " <span class=\"dim\">(+" + fmt(extra) + ")</span>" +
+              (f.waitingFare > 0 ? "<br><strong>Assumption:</strong> applied to waiting too (see the note under the total)." : "") +
+              "</td></tr>";
+    } else {
+      rows += "<tr><td class=\"dim\">Surcharge</td><td>× 1.00 — no surcharge applies <span class=\"dim\">(weekday daytime)</span></td></tr>";
+    }
+    if(f.booking > 0){
+      rows += "<tr><td class=\"dim\">Booking fee (pre-arranged)</td><td>" + fmt(f.booking) + "</td></tr>";
+    }
+    rows += "<tr class=\"grand\"><td>Estimated council maximum</td><td>" + fmt(f.total) + "</td></tr>";
+    if(hyp){
+      rows += "<tr><td class=\"dim\">If waiting were about " + hyp.estWait + " min</td><td>" + fmt(hyp.total) +
+              " <span class=\"dim\">(rough guess, not part of the council maximum above)</span></td></tr>";
+    }
+    $("breakdown").innerHTML = rows;
+
+    $("total-text").textContent = fmt(f.total);
+    var heads = [];
+    if(f.mult !== 1 && f.waitingFare > 0){ heads.push("Assumes the increase also applies to waiting; the council table doesn't say."); }
+    $("head-note").textContent = heads.join(" ");
+    var note = "";
+    if(hyp){
+      note += "The waiting line above is a rough guess, not part of the council maximum. ";
+    }
+    if((state.start && state.start.pinned) || (state.end && state.end.pinned)){
+      note += "A point is a map pin you placed; the address text was not checked against it. ";
+    }
+    if((state.start && state.start.approx) || (state.end && state.end.approx)){
+      note += "A start or end point is placed by postcode or street, not the door, so the distance may be out by a few hundred metres. ";
+    }
+    if(f.warnings && f.warnings.length){ note = "Warning: " + f.warnings.join(" ") + " " + note; }
+    note += "Distance is a routed driving distance and may differ from the meter. Tolls, Clean Air Zone charges and £100 soiling are extra. More under How it works and limitations.";
+    $("footnote").textContent = note;
+  }
+
+  function showError(msg){
+    var e = $("err");
+    e.innerHTML = msg;
+    e.classList.add("show");
+    $("result").classList.remove("show");
+  }
+  function clearError(){ $("err").classList.remove("show"); }
+
+  /* ---------- main calculate ---------- */
+  var userCalc = false;
+  function recalc(){
+    var start = state.start, end = state.end;
+    if(!start || !end){
+      $("result").classList.remove("show");
+      if(userCalc){ showError("Pick both addresses from the suggestion lists first. A fare is only worked out between two matched points."); } else { clearError(); }
+      return;
+    }
+    if(start.lon === end.lon && start.lat === end.lat){
+      showError("Start and end points are the same — enter a real destination to estimate a fare.");
+      return;
+    }
+    var dateStr = $("date").value;
+    var timeStr = $("time").value;
+    var whenErr = futureError(dateStr, timeStr);
+    if(whenErr){
+      showError(whenErr);
+      return;
+    }
+    var passengers = parseInt($("passengers").value, 10) || 1;
+    var waitMin = parseInt($("wait").value, 10) || 0;
+    var preArranged = false; /* no booking fee: removed from the adopted tariff */
+    var autoWait = $("wait-auto").checked;
+    var estWait = null;
+
+    if(manualDistance !== null){
+      clearError();
+      if(autoWait){ estWait = waitEstimate(manualDistance, 0, start.urban, end.urban, dateStr, timeStr); }
+      render(calcFare(manualDistance, waitMin, passengers, dateStr, timeStr, preArranged, false), hypo(manualDistance, estWait, passengers, dateStr, timeStr));
+      return;
+    }
+
+    clearError();
+    $("result").classList.remove("show");
+    var seq = ++calcSeq;
+    var stale = function(){ return seq !== calcSeq || state.start !== start || state.end !== end; };  /* any edit, new choice or newer calculation makes this reply old */
+    route(start, end).then(function(r){
+      if(stale()) return;
+      var miles = r.meters / 1609.344;
+      if(autoWait){ estWait = waitEstimate(miles, r.seconds, start.urban, end.urban, dateStr, timeStr); }
+      render(calcFare(miles, waitMin, passengers, dateStr, timeStr, preArranged, false), hypo(miles, estWait, passengers, dateStr, timeStr));
+    }).catch(function(err){
+      if(stale()) return;
+      var e = $("err");
+      var lead = (err && err.message === "routing-implausible") ?
+        "The routing service gave a distance that does not fit these two points, so no fare is shown. Enter the distance below to continue: " :
+        (err && err.message === "routing-unverifiable") ?
+        "The routing service's answer could not be checked, so no fare is shown. Enter the distance below to continue: " :
+        "Couldn't auto-route (the free routing service may be busy). Enter the distance below to continue: ";
+      e.innerHTML = lead +
+        "<input type='number' id='manual-miles' min='0' step='0.1' placeholder='Distance in miles' style='margin:8px 8px 0 0;padding:8px 10px;border:1px solid #efd3bd;border-radius:8px;font:inherit;'>" +
+        "<button type='button' id='manual-ok' style='padding:8px 14px;border:0;border-radius:8px;background:#a34a1c;color:#fff;font:inherit;cursor:pointer'>Use this distance</button>";
+      e.classList.add("show");
+      $("manual-ok").addEventListener("click", function(){
+        var v = parseFloat($("manual-miles").value);
+        if(!stale() && !isNaN(v) && v > 0){
+          manualDistance = v;
+          if(autoWait){ estWait = waitEstimate(v, 0, start.urban, end.urban, dateStr, timeStr); }
+          clearError();
+          render(calcFare(v, waitMin, passengers, dateStr, timeStr, preArranged, false), hypo(v, estWait, passengers, dateStr, timeStr));
+        }
+      });
+    });
+  }
+
+  $("calc").addEventListener("click", function(){ userCalc = true; recalc(); userCalc = false; });
+  ["date","time","passengers","wait","wait-auto"].forEach(function(id){
+    $(id).addEventListener("change", recalc);
+    $(id).addEventListener("input", recalc);
+  });
+})();
+</script>
+</body>
+</html>
