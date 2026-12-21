@@ -108,6 +108,13 @@
   #pinbox .acts{display:flex;gap:10px;margin-top:10px}
   #pinbox .acts button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);font-size:15px;background:#fff}
   #pinbox .acts button.go{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .sumact{margin-top:14px;border-top:1px dashed var(--line);padding-top:14px}
+  .sumbtn{display:inline-block;background:var(--accent-soft);color:var(--accent-dark);border:1px solid var(--line);border-radius:9px;font:inherit;font-weight:600;font-size:14px;padding:10px 14px;cursor:pointer}
+  .sumbtn:hover{background:#d3ecdd}
+  .sumfb{margin-top:10px}
+  .sumfb[hidden]{display:none}
+  .sumfb label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .sumfb textarea{width:100%;font:inherit;font-size:13px;padding:10px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:#fff;resize:vertical}
 </style>
 </head>
 <body>
@@ -195,6 +202,14 @@
         <table id="breakdown"></table>
         <p class="note" id="estnote" style="font-weight:600;color:var(--warn);background:var(--warn-soft);padding:10px 12px;border-radius:8px">Estimated council maximum, not a quote. The driver may charge less, and cannot charge more than a fare agreed before the journey. An estimate alone does not show an overcharge.</p>
         <p class="note" id="footnote"></p>
+        <div class="sumact" id="sumact">
+          <button type="button" class="sumbtn" id="copy-sum">Copy estimate summary</button>
+          <span class="hint" id="copy-status" role="status" aria-live="polite" style="margin-left:8px"></span>
+          <div class="sumfb" id="sum-fallback" hidden>
+            <label for="sum-text">Clipboard is not available here. Select this text and copy it manually:</label>
+            <textarea id="sum-text" rows="10" readonly spellcheck="false"></textarea>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -708,7 +723,7 @@
   }
 
   /* editing an address voids the old point and any fare worked out from it */
-  function invalidate(){ calcSeq++; manualDistance = null; clearError(); $("result").classList.remove("show"); }
+  function invalidate(){ calcSeq++; manualDistance = null; clearError(); $("result").classList.remove("show"); clearSummary(); }
   $("start").addEventListener("input", function(){ state.start = null; invalidate(); search("start"); });
   $("end").addEventListener("input", function(){ state.end = null; invalidate(); search("end"); });
 
@@ -950,8 +965,76 @@
     return f;
   }
 
+  /* ---------- private candidate: copy estimate summary ---------- */
+  var summaryText = null;   /* current rendered result only; null whenever the result is gone */
+  var summaryGen = 0;       /* bumped on every clear or rebuild, so a late clipboard reply cannot report or show old text */
+  function clearSummary(){
+    summaryGen++;
+    summaryText = null;
+    if($("sum-text")){ $("sum-text").value = ""; }
+    if($("sum-fallback")){ $("sum-fallback").hidden = true; }
+    if($("copy-status")){ $("copy-status").textContent = ""; }
+  }
+  function summarise(milesStr, noteText, waitMin, waitingFare){
+    /* the app's note about the hypothetical waiting line refers to a line this summary leaves out */
+    noteText = String(noteText||'').replace("The waiting line above is a rough guess, not part of the council maximum. ", "");
+    /* Use the rendered fare and its captured inputs; do not recompute the estimate. */
+    var lines = [];
+    lines.push("Fare Enough - estimate summary");
+    lines.push("Estimated council maximum, not a quote.");
+    lines.push("");
+    lines.push("Estimate amount: " + $("total-text").textContent.trim());
+    lines.push("Distance: " + milesStr);
+    lines.push("Waiting time entered: " + (waitMin > 0 ? waitMin + (waitMin === 1 ? " minute" : " minutes") : "none reported"));
+    var trs = $("breakdown").querySelectorAll("tr");
+    var sawWait = false;
+    for(var i=0;i<trs.length;i++){
+      var tr = trs[i];
+      if(!tr.cells || tr.cells.length < 2) continue;
+      var a = tr.cells[0].textContent.replace(/\s+/g," ").trim();
+      var b = tr.cells[1].textContent.replace(/\s+/g," ").trim();
+      if(/^If waiting were about/i.test(a)) continue;   /* hypothetical waiting is never part of the real estimate */
+      if(/^Waiting time \(entered\)$/i.test(a)){ sawWait = true; a = "Waiting charge"; }
+      lines.push(a + ": " + b);
+    }
+    if(!sawWait && waitMin > 0){ lines.push("Waiting charge: " + fmt(waitingFare)); }
+    lines.push("");
+    if(noteText){ lines.push("As shown in the app: " + noteText); }
+    lines.push("");
+    lines.push("Estimated council maximum, not a quote.");
+    return lines.join("\n");
+  }
+  function showManualCopy(text, gen){
+    if(gen !== summaryGen) return;
+    $("sum-text").value = text;
+    $("sum-fallback").hidden = false;
+    try{ $("sum-text").focus(); $("sum-text").select(); }catch(e){}
+    $("copy-status").textContent = "Clipboard unavailable. Select the text below and copy it manually.";
+  }
+  function copySummary(){
+    if(!summaryText) return;
+    var gen = summaryGen, text = summaryText;
+    $("copy-status").textContent = "";
+    $("sum-fallback").hidden = true;
+    $("sum-text").value = "";
+    var clip = (navigator.clipboard && navigator.clipboard.writeText) ? navigator.clipboard : null;
+    if(!clip){ showManualCopy(text, gen); return; }
+    try{
+      clip.writeText(text).then(function(){
+        if(gen !== summaryGen) return;   /* result changed or cleared while the copy was in flight: say nothing, show nothing */
+        $("copy-status").textContent = "Copied to clipboard.";
+      }, function(){
+        showManualCopy(text, gen);
+      });
+    }catch(e){ showManualCopy(text, gen); }
+  }
+  document.addEventListener("DOMContentLoaded", function(){
+    var b = $("copy-sum");
+    if(b) b.addEventListener("click", copySummary);
+  });
+
   /* ---------- result rendering ---------- */
-  function render(f, hyp){
+  function render(f, hyp, waitMin){
     $("result").classList.add("show");
     var milesStr = f.miles.toFixed(2) + " miles (" + (f.miles*1.609344).toFixed(2) + " km)";
     $("route-text").textContent = state.start.label + "  →  " + state.end.label + "  ·  " + milesStr;
@@ -1000,11 +1083,18 @@
       note += "A start or end point is placed by postcode or street, not the door, so the distance may be out by a few hundred metres. ";
     }
     if(f.warnings && f.warnings.length){ note = "Warning: " + f.warnings.join(" ") + " " + note; }
-    note += "Distance is a routed driving distance and may differ from the meter. Tolls, Clean Air Zone charges and £100 soiling are extra. More under How it works and limitations.";
+    note += (manualDistance !== null
+      ? "Distance was entered manually because routing was unavailable. It may differ from the meter. "
+      : "Distance is a routed driving distance and may differ from the meter. ");
+    note += "Tolls, Clean Air Zone charges and £100 soiling are extra. More under How it works and limitations.";
     $("footnote").textContent = note;
+    /* private candidate: snapshot the summary from the freshly rendered result only */
+    clearSummary();
+    summaryText = summarise(milesStr, note, waitMin, f.waitingFare);
   }
 
   function showError(msg){
+    clearSummary();
     var e = $("err");
     e.innerHTML = msg;
     e.classList.add("show");
@@ -1015,6 +1105,8 @@
   /* ---------- main calculate ---------- */
   var userCalc = false;
   function recalc(){
+    clearSummary();   /* any recalculation, invalidation or error drops the old copy text first */
+    calcSeq++;        /* an older in-flight route reply can never re-render over this recalculation or over an error */
     var start = state.start, end = state.end;
     if(!start || !end){
       $("result").classList.remove("show");
@@ -1041,7 +1133,7 @@
     if(manualDistance !== null){
       clearError();
       if(autoWait){ estWait = waitEstimate(manualDistance, 0, start.urban, end.urban, dateStr, timeStr); }
-      render(calcFare(manualDistance, waitMin, passengers, dateStr, timeStr, preArranged, false), hypo(manualDistance, estWait, passengers, dateStr, timeStr));
+      render(calcFare(manualDistance, waitMin, passengers, dateStr, timeStr, preArranged, false), hypo(manualDistance, estWait, passengers, dateStr, timeStr), waitMin);
       return;
     }
 
@@ -1053,7 +1145,7 @@
       if(stale()) return;
       var miles = r.meters / 1609.344;
       if(autoWait){ estWait = waitEstimate(miles, r.seconds, start.urban, end.urban, dateStr, timeStr); }
-      render(calcFare(miles, waitMin, passengers, dateStr, timeStr, preArranged, false), hypo(miles, estWait, passengers, dateStr, timeStr));
+      render(calcFare(miles, waitMin, passengers, dateStr, timeStr, preArranged, false), hypo(miles, estWait, passengers, dateStr, timeStr), waitMin);
     }).catch(function(err){
       if(stale()) return;
       var e = $("err");
@@ -1072,7 +1164,7 @@
           manualDistance = v;
           if(autoWait){ estWait = waitEstimate(v, 0, start.urban, end.urban, dateStr, timeStr); }
           clearError();
-          render(calcFare(v, waitMin, passengers, dateStr, timeStr, preArranged, false), hypo(v, estWait, passengers, dateStr, timeStr));
+          render(calcFare(v, waitMin, passengers, dateStr, timeStr, preArranged, false), hypo(v, estWait, passengers, dateStr, timeStr), waitMin);
         }
       });
     });
