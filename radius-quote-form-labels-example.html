@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Example: labels on the quote form</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;color:#1d2b3a;font:1rem/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:44rem;margin:auto;padding:clamp(1.25rem,7vw,4.5rem) 1rem}
+header{color:#3d5673;font-size:.875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem}
+section{background:#fff;border:1px solid #c3cfdd;border-radius:.9rem;padding:clamp(1.2rem,5vw,2.2rem);margin-bottom:1rem}
+h1{font-size:clamp(1.65rem,6vw,2.4rem);line-height:1.18;margin:0 0 .65rem}
+h2{font-size:1.05rem;margin:1.6rem 0 .5rem;color:#22436b}
+p{margin:.7rem 0 1rem}
+label{display:block;font-weight:700;margin:.9rem 0 .25rem}
+input,textarea{display:block;width:100%;font:inherit;padding:.5rem .65rem;border:1px solid #6a7f96;border-radius:.4rem;background:#fff;color:inherit}
+input:focus-visible,textarea:focus-visible{outline:3px solid #22436b;outline-offset:3px}
+.ph{color:#7c8b9c}
+footer{color:#3d5673;font-size:.875rem;margin-top:1rem}
+</style>
+</head>
+<body>
+<main>
+<header>SI Rebels / Example</header>
+<section>
+<h1>Put a label on each quote field</h1>
+<p>On the Radius Office quote form the five fields carry only grey placeholder text. That text disappears as soon as someone types, and a screen reader then announces the field as just “edit text”. The same five fields are below with a fixed label above each one.</p>
+<h2>As it is now</h2>
+<p class="ph">The field names below are placeholders only, shown as they appear before anyone types.</p>
+<form>
+<input type="text" placeholder="Name">
+<input type="email" placeholder="Email">
+<input type="tel" placeholder="Phone">
+<input type="text" placeholder="Company">
+<textarea rows="4" placeholder="Message"></textarea>
+</form>
+<h2>With a fixed label</h2>
+<form>
+<label for="rq-name">Name</label>
+<input id="rq-name" name="name" type="text" autocomplete="name">
+<label for="rq-email">Email</label>
+<input id="rq-email" name="email" type="email" autocomplete="email">
+<label for="rq-phone">Phone</label>
+<input id="rq-phone" name="phone" type="tel" autocomplete="tel">
+<label for="rq-company">Company</label>
+<input id="rq-company" name="company" type="text" autocomplete="organization">
+<label for="rq-message">Message</label>
+<textarea id="rq-message" name="message" rows="4"></textarea>
+</form>
+<p>Only the label above each field changes. The fields, the order and how the form is sent stay the same.</p>
+</section>
+<footer>Independent example by SI Rebels. Nothing is sent from this page.</footer>
+</main>
+</body>
+</html>
