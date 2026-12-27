@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Example: naming the fields on the contact form</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;color:#1b2530;font:1rem/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:44rem;margin:auto;padding:clamp(1.25rem,7vw,4.5rem) 1rem}
+header{color:#42566b;font-size:.875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem}
+section{background:#fff;border:1px solid #c8d3de;border-radius:.9rem;padding:clamp(1.2rem,5vw,2.2rem);margin-bottom:1rem}
+h1{font-size:clamp(1.65rem,6vw,2.4rem);line-height:1.18;margin:0 0 .65rem}
+h2{font-size:1.05rem;margin:1.5rem 0 .5rem;color:#1f4a72}
+p{margin:.7rem 0 1rem}
+label{display:block;font-weight:700;margin:.9rem 0 .25rem}
+input,select,textarea{display:block;width:100%;font:inherit;padding:.5rem .65rem;border:1px solid #6f8499;border-radius:.4rem;background:#fff;color:inherit}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #1f4a72;outline-offset:3px}
+footer{color:#42566b;font-size:.875rem;margin-top:1rem}
+</style>
+</head>
+<body>
+<main>
+<header>SI Rebels / Example</header>
+<section>
+<h1>Name the fields on the contact form</h1>
+<p>On the Looking to Rent contact form the four boxes carry a grey hint at most, and the two drop-downs carry nothing at all. No label is connected to any field, so a screen reader has no name to read out for the property, the enquiry type or the details box.</p>
+<h2>As it is now</h2>
+<form>
+<input type="text" placeholder="Name">
+<input type="text" placeholder="Contact Number">
+<input type="email" placeholder="Email Address">
+<textarea rows="3" placeholder="More Details"></textarea>
+<select><option>Property</option></select>
+<select><option>Enquiry type</option></select>
+</form>
+<h2>With a label on each field</h2>
+<form>
+<label for="ltr-name">Name</label>
+<input id="ltr-name" name="contact-name" type="text" autocomplete="name">
+<label for="ltr-phone">Contact number</label>
+<input id="ltr-phone" name="contact-phone" type="tel" autocomplete="tel">
+<label for="ltr-email">Email address</label>
+<input id="ltr-email" name="contact-email" type="email" autocomplete="email">
+<label for="ltr-details">More details</label>
+<textarea id="ltr-details" name="contact-details" rows="3"></textarea>
+<label for="ltr-property">Property</label>
+<select id="ltr-property" name="contact-property"><option>Choose a property</option></select>
+<label for="ltr-type">Enquiry type</label>
+<select id="ltr-type" name="contact-type"><option>Choose an enquiry type</option></select>
+</form>
+<p>Only the label above each field is added. The fields, their order and the way the form is sent stay exactly as they are.</p>
+</section>
+<footer>Independent example by SI Rebels. Nothing is sent from this page.</footer>
+</main>
+</body>
+</html>
