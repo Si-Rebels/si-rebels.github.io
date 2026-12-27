@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Example: naming the fields on the enquiry form</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f3f0;color:#221c18;font:1rem/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:44rem;margin:auto;padding:clamp(1.25rem,7vw,4.5rem) 1rem}
+header{color:#6b5a4c;font-size:.875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem}
+section{background:#fff;border:1px solid #d6cbbf;border-radius:.9rem;padding:clamp(1.2rem,5vw,2.2rem);margin-bottom:1rem}
+h1{font-size:clamp(1.65rem,6vw,2.4rem);line-height:1.18;margin:0 0 .65rem}
+h2{font-size:1.05rem;margin:1.5rem 0 .5rem;color:#7a3b1e}
+p{margin:.7rem 0 1rem}
+label{display:block;font-weight:700;margin:.9rem 0 .25rem}
+input,textarea{display:block;width:100%;font:inherit;padding:.5rem .65rem;border:1px solid #8a7361;border-radius:.4rem;background:#fff;color:inherit}
+input:focus-visible,textarea:focus-visible{outline:3px solid #7a3b1e;outline-offset:3px}
+footer{color:#6b5a4c;font-size:.875rem;margin-top:1rem}
+</style>
+</head>
+<body>
+<main>
+<header>SI Rebels / Example</header>
+<section>
+<h1>Name the fields on the enquiry form</h1>
+<p>On the Sons Of Ink enquiry form the five boxes carry no label and no grey hint. Nothing on the page says which box wants a name, an email address, a phone number, a photo or a message, so a first-time visitor has to guess and a screen reader announces each box with no name at all.</p>
+<h2>As it is now</h2>
+<form>
+<input type="text">
+<input type="email">
+<input type="text">
+<input type="file">
+<textarea rows="4"></textarea>
+</form>
+<h2>With a label on each field</h2>
+<form>
+<label for="si-name">Your name</label>
+<input id="si-name" name="your-name" type="text" autocomplete="name">
+<label for="si-email">Your email</label>
+<input id="si-email" name="your-email" type="email" autocomplete="email">
+<label for="si-phone">Phone</label>
+<input id="si-phone" name="phone" type="tel" autocomplete="tel">
+<label for="si-photo">Your photo (optional)</label>
+<input id="si-photo" name="your-photo" type="file">
+<label for="si-message">Your message</label>
+<textarea id="si-message" name="your-message" rows="4"></textarea>
+</form>
+<p>Only the label above each box is added. The boxes, their order and how the form is sent stay exactly as they are.</p>
+</section>
+<footer>Independent example by SI Rebels. Nothing is sent from this page.</footer>
+</main>
+</body>
+</html>
