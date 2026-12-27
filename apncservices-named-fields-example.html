@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Example: naming the fields on the APNC Services callback form</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;color:#1b2530;font:1rem/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:44rem;margin:auto;padding:clamp(1.25rem,7vw,4.5rem) 1rem}
+header{color:#42566b;font-size:.875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem}
+section{background:#fff;border:1px solid #c8d3de;border-radius:.9rem;padding:clamp(1.2rem,5vw,2.2rem);margin-bottom:1rem}
+h1{font-size:clamp(1.65rem,6vw,2.4rem);line-height:1.18;margin:0 0 .65rem}
+h2{font-size:1.05rem;margin:1.5rem 0 .5rem;color:#1f4a72}
+p{margin:.7rem 0 1rem}
+label{display:block;font-weight:700;margin:.9rem 0 .25rem}
+input,select,textarea{display:block;width:100%;font:inherit;padding:.5rem .65rem;border:1px solid #6f8499;border-radius:.4rem;background:#fff;color:inherit}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #1f4a72;outline-offset:3px}
+footer{color:#42566b;font-size:.875rem;margin-top:1rem}
+</style>
+</head>
+<body>
+<main>
+<header>SI Rebels / Example</header>
+<section>
+<h1>Name the three fields on the callback form</h1>
+<p>On the callback form the three boxes have no label. The name and email boxes are named only by the grey hint inside them, and that hint disappears as soon as someone starts typing. The phone box is announced with the validation message as its name, "Only numbers and phone characters are accepted.", so a screen reader never says it is a phone number.</p>
+<h2>As it is now</h2>
+<form>
+<input type="text" placeholder="Name :*">
+<input type="email" placeholder="Email Address : *">
+<input type="tel" title="Only numbers and phone characters are accepted.">
+</form>
+<h2>With a label on each field</h2>
+<form>
+<label for="apnc-name">Name</label>
+<input id="apnc-name" name="contact-name" type="text" autocomplete="name">
+<label for="apnc-email">Email address</label>
+<input id="apnc-email" name="contact-email" type="email" autocomplete="email">
+<label for="apnc-phone">Telephone number</label>
+<input id="apnc-phone" name="contact-phone" type="tel" autocomplete="tel">
+</form>
+<p>Only the label above each field is added. The fields, their order and the way the form is sent stay exactly as they are.</p>
+</section>
+<footer>Independent example by SI Rebels. Nothing is sent from this page.</footer>
+</main>
+</body>
+</html>
