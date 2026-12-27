@@ -28,23 +28,23 @@ footer{color:#41586b;font-size:.875rem;margin-top:1rem}
 <header>SI Rebels / Example</header>
 <section>
 <h1>Connect the label to the field</h1>
-<p>The enquiry form on inavent.com already shows a label above each field. The problem is that the label is not connected to the field in the page code, so a screen reader cannot tell which label belongs to which box.</p>
-<h2>What a screen reader announces now</h2>
+<p>The enquiry form on inavent.com already shows a label above each field. The label is not connected to its field in the page code, so the only name a screen reader gets is the grey hint inside the box, and that hint vanishes as soon as someone types.</p>
+<h2>What a screen reader has to work with now</h2>
 <ul>
-<li>Full name: <span class="mono">edit text</span>, required</li>
-<li>Phone: <span class="mono">edit text</span></li>
-<li>Email: <span class="mono">edit text</span>, required</li>
-<li>Your message: <span class="mono">multiline edit text</span></li>
-<li>Spam check: <span class="mono">spin button</span>, required</li>
+<li>Full name: no label. The only name comes from the grey hint <span class="mono">Your name</span>.</li>
+<li>Phone: no label. Only the hint <span class="mono">Your phone number</span>.</li>
+<li>Email: no label. Only the hint <span class="mono">you@email.com</span>.</li>
+<li>Your message: no label. Only the hint <span class="mono">Tell us a few details…</span></li>
+<li>Spam check: no label. Only the hint <span class="mono">What is 4 + 1?</span></li>
 </ul>
-<p>The grey hint text inside each box is read as a hint, not a name, and it disappears as soon as someone types.</p>
+<p>Because the hint is the only name, it is announced once and then disappears as soon as someone types. Anyone returning to the field hears a box with no name at all.</p>
 <h2>After the labels are connected</h2>
 <ul>
-<li>Full name: <span class="mono">Full name, edit text</span>, required</li>
-<li>Phone: <span class="mono">Phone, edit text</span></li>
-<li>Email: <span class="mono">Email, edit text</span>, required</li>
-<li>Your message: <span class="mono">Your message, multiline edit text</span></li>
-<li>Spam check: <span class="mono">Quick spam check, spin button</span>, required</li>
+<li>Full name: <span class="mono">Full name</span>, and it stays after typing.</li>
+<li>Phone: <span class="mono">Phone</span>.</li>
+<li>Email: <span class="mono">Email</span>.</li>
+<li>Your message: <span class="mono">Your message</span>.</li>
+<li>Spam check: <span class="mono">Quick spam check</span>.</li>
 </ul>
 <p>Nothing visible changes. The same labels stay in the same place; only the connection between each label and its box is added.</p>
 <h2>The form with the connection in place</h2>
