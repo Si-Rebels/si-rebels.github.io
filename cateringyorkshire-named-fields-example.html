@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Example: naming the fields on the enquiry form</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5f1;color:#241f1a;font:1rem/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:44rem;margin:auto;padding:clamp(1.25rem,7vw,4.5rem) 1rem}
+header{color:#6a5b4a;font-size:.875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem}
+section{background:#fff;border:1px solid #d9cdbd;border-radius:.9rem;padding:clamp(1.2rem,5vw,2.2rem);margin-bottom:1rem}
+h1{font-size:clamp(1.65rem,6vw,2.4rem);line-height:1.18;margin:0 0 .65rem}
+h2{font-size:1.05rem;margin:1.5rem 0 .5rem;color:#8a4b1c}
+p{margin:.7rem 0 1rem}
+label{display:block;font-weight:700;margin:.9rem 0 .25rem}
+input,select,textarea{display:block;width:100%;font:inherit;padding:.5rem .65rem;border:1px solid #8a7561;border-radius:.4rem;background:#fff;color:inherit}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8a4b1c;outline-offset:3px}
+footer{color:#6a5b4a;font-size:.875rem;margin-top:1rem}
+</style>
+</head>
+<body>
+<main>
+<header>SI Rebels / Example</header>
+<section>
+<h1>Name the fields on the enquiry form</h1>
+<p>On the Catering Yorkshire enquiry form the boxes carry a grey hint at most, and the two drop-downs carry nothing at all. Nothing in the code connects a name to any field, so a screen reader has no label to read out for the event type, the date or the message.</p>
+<h2>As it is now</h2>
+<form>
+<input type="text" placeholder="Full Name">
+<input type="email" placeholder="Email Address">
+<select><option>Event type</option></select>
+<input type="date">
+<textarea rows="3" placeholder="Enquiry"></textarea>
+</form>
+<h2>With a label on each field</h2>
+<form>
+<label for="cy-name">Full name</label>
+<input id="cy-name" name="full-name" type="text" autocomplete="name">
+<label for="cy-email">Email address</label>
+<input id="cy-email" name="email" type="email" autocomplete="email">
+<label for="cy-type">Event type</label>
+<select id="cy-type" name="EventType"><option>Wedding</option><option>Corporate</option><option>Private party</option></select>
+<label for="cy-date">Event date</label>
+<input id="cy-date" name="EventDate" type="date">
+<label for="cy-enquiry">Your enquiry</label>
+<textarea id="cy-enquiry" name="enquiry" rows="3"></textarea>
+</form>
+<p>Only the label above each field is added. The fields, their order and the way the form is sent stay exactly as they are.</p>
+</section>
+<footer>Independent example by SI Rebels. Nothing is sent from this page.</footer>
+</main>
+</body>
+</html>
