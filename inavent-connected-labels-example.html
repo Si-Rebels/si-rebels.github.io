@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Example: connecting the labels on the enquiry form</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f7;color:#16222c;font:1rem/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:44rem;margin:auto;padding:clamp(1.25rem,7vw,4.5rem) 1rem}
+header{color:#41586b;font-size:.875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem}
+section{background:#fff;border:1px solid #c6d3dd;border-radius:.9rem;padding:clamp(1.2rem,5vw,2.2rem);margin-bottom:1rem}
+h1{font-size:clamp(1.65rem,6vw,2.4rem);line-height:1.18;margin:0 0 .65rem}
+h2{font-size:1.05rem;margin:1.5rem 0 .5rem;color:#1d4b6e}
+p{margin:.7rem 0 1rem}
+ul{margin:.4rem 0 1rem;padding-left:1.2rem}
+li{margin:.3rem 0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92rem;background:#eef3f7;padding:.1rem .35rem;border-radius:.25rem}
+label{display:block;font-weight:700;margin:.9rem 0 .25rem;font-size:.9rem;letter-spacing:.03em;text-transform:uppercase;color:#41586b}
+input,textarea{display:block;width:100%;font:inherit;padding:.5rem .65rem;border:1px solid #6d8397;border-radius:.4rem;background:#fff;color:inherit}
+input:focus-visible,textarea:focus-visible{outline:3px solid #1d4b6e;outline-offset:3px}
+footer{color:#41586b;font-size:.875rem;margin-top:1rem}
+</style>
+</head>
+<body>
+<main>
+<header>SI Rebels / Example</header>
+<section>
+<h1>Connect the label to the field</h1>
+<p>The enquiry form on inavent.com already shows a label above each field. The problem is that the label is not connected to the field in the page code, so a screen reader cannot tell which label belongs to which box.</p>
+<h2>What a screen reader announces now</h2>
+<ul>
+<li>Full name: <span class="mono">edit text</span>, required</li>
+<li>Phone: <span class="mono">edit text</span></li>
+<li>Email: <span class="mono">edit text</span>, required</li>
+<li>Your message: <span class="mono">multiline edit text</span></li>
+<li>Spam check: <span class="mono">spin button</span>, required</li>
+</ul>
+<p>The grey hint text inside each box is read as a hint, not a name, and it disappears as soon as someone types.</p>
+<h2>After the labels are connected</h2>
+<ul>
+<li>Full name: <span class="mono">Full name, edit text</span>, required</li>
+<li>Phone: <span class="mono">Phone, edit text</span></li>
+<li>Email: <span class="mono">Email, edit text</span>, required</li>
+<li>Your message: <span class="mono">Your message, multiline edit text</span></li>
+<li>Spam check: <span class="mono">Quick spam check, spin button</span>, required</li>
+</ul>
+<p>Nothing visible changes. The same labels stay in the same place; only the connection between each label and its box is added.</p>
+<h2>The form with the connection in place</h2>
+<form>
+<label for="in-name">Full name</label>
+<input id="in-name" name="name" type="text" autocomplete="name" required>
+<label for="in-phone">Phone</label>
+<input id="in-phone" name="phone" type="tel" autocomplete="tel">
+<label for="in-email">Email</label>
+<input id="in-email" name="email" type="email" autocomplete="email" required>
+<label for="in-message">Your message</label>
+<textarea id="in-message" name="message" rows="4"></textarea>
+<label for="in-check">Quick spam check</label>
+<input id="in-check" name="check" type="number" required>
+</form>
+</section>
+<footer>Independent example by SI Rebels. Nothing is sent from this page.</footer>
+</main>
+</body>
+</html>
