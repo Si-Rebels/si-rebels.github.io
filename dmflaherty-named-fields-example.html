@@ -25,26 +25,30 @@ footer{color:#42566b;font-size:.875rem;margin-top:1rem}
 <header>SI Rebels / Example</header>
 <section>
 <h1>Name the four fields on the contact form</h1>
-<p>On the D.M. Flaherty contact form the four boxes have no label, no grey hint inside them and no other name attached. A screen reader announces each one as an empty edit box, so someone filling it in has to guess which box wants a name, which wants an email address and which wants the message.</p>
+<p>On the D.M. Flaherty contact form the words Name (required), Email (required), Subject and Message sit above the four boxes, but none of them is attached to its box: they are plain text, not a label. A screen reader therefore reads all four boxes with no name at all, and someone filling the form in has to work out from the layout which box is which.</p>
 <h2>As it is now</h2>
 <form>
-<input type="text" required>
-<input type="email" required>
-<input type="text">
-<textarea rows="3"></textarea>
+<p>Name (required)<br>
+<input type="text" required aria-required="true"></p>
+<p>Email (required)<br>
+<input type="email" required aria-required="true"></p>
+<p>Subject<br>
+<input type="text"></p>
+<p>Message<br>
+<textarea rows="3"></textarea></p>
 </form>
 <h2>With a label on each field</h2>
 <form>
-<label for="dmf-name">Name</label>
-<input id="dmf-name" name="contact-name" type="text" autocomplete="name">
-<label for="dmf-email">Email address</label>
-<input id="dmf-email" name="contact-email" type="email" autocomplete="email">
+<label for="dmf-name">Name (required)</label>
+<input id="dmf-name" name="contact-name" type="text" autocomplete="name" required>
+<label for="dmf-email">Email (required)</label>
+<input id="dmf-email" name="contact-email" type="email" autocomplete="email" required>
 <label for="dmf-subject">Subject</label>
 <input id="dmf-subject" name="contact-subject" type="text">
 <label for="dmf-message">Message</label>
 <textarea id="dmf-message" name="contact-message" rows="3"></textarea>
 </form>
-<p>Only the label above each field is added. The fields, their order and the way the form is sent stay exactly as they are.</p>
+<p>Only the label element around the existing words is added. The wording, the fields, their order and the way the form is sent stay exactly as they are.</p>
 </section>
 <footer>Independent example by SI Rebels. Nothing is sent from this page.</footer>
 </main>
