@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Voorbeeld: de velden van het contactformulier een naam geven</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;color:#1b2530;font:1rem/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:44rem;margin:auto;padding:clamp(1.25rem,7vw,4.5rem) 1rem}
+header{color:#42566b;font-size:.875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem}
+section{background:#fff;border:1px solid #c8d3de;border-radius:.9rem;padding:clamp(1.2rem,5vw,2.2rem);margin-bottom:1rem}
+h1{font-size:clamp(1.65rem,6vw,2.4rem);line-height:1.18;margin:0 0 .65rem}
+h2{font-size:1.05rem;margin:1.5rem 0 .5rem;color:#1f4a72}
+p{margin:.7rem 0 1rem}
+label{display:block;font-weight:700;margin:.9rem 0 .25rem}
+input,select,textarea{display:block;width:100%;font:inherit;padding:.5rem .65rem;border:1px solid #6f8499;border-radius:.4rem;background:#fff;color:inherit}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #1f4a72;outline-offset:3px}
+footer{color:#42566b;font-size:.875rem;margin-top:1rem}
+</style>
+</head>
+<body>
+<main>
+<header>SI Rebels / Voorbeeld</header>
+<section>
+<h1>De drie velden van het contactformulier een naam geven</h1>
+<p>Op het contactformulier van de site hebben de drie velden geen label: elk veld wordt alleen benoemd door de grijze tekst erin. Een schermlezer leest die grijze tekst als de naam van het veld, en die naam verdwijnt zodra iemand begint te typen. Daarna wordt alleen nog "tekstvak" gezegd.</p>
+<h2>Zoals het nu is</h2>
+<form>
+<input type="text" placeholder="Naam">
+<input type="email" placeholder="E-mailadres">
+<textarea rows="3" placeholder="Je vraag"></textarea>
+</form>
+<h2>Met een label boven elk veld</h2>
+<form>
+<label for="mec-naam">Naam</label>
+<input id="mec-naam" name="contact-naam" type="text" autocomplete="name">
+<label for="mec-email">E-mailadres</label>
+<input id="mec-email" name="contact-email" type="email" autocomplete="email">
+<label for="mec-vraag">Je vraag</label>
+<textarea id="mec-vraag" name="contact-vraag" rows="3"></textarea>
+</form>
+<p>Alleen het label boven elk veld wordt toegevoegd. De velden, hun volgorde en het versturen van het formulier blijven precies zoals ze zijn.</p>
+</section>
+<footer>Onafhankelijk voorbeeld van SI Rebels. Vanaf deze pagina wordt niets verstuurd.</footer>
+</main>
+</body>
+</html>
