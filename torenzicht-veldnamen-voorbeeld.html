@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Voorbeeld: een naam bij elk veld</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f2;color:#1e2a22;font:1rem/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:44rem;margin:auto;padding:clamp(1.25rem,7vw,4.5rem) 1rem}
+header{color:#41584a;font-size:.875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem}
+section{background:#fff;border:1px solid #c6d3ca;border-radius:.9rem;padding:clamp(1.2rem,5vw,2.2rem);margin-bottom:1rem}
+h1{font-size:clamp(1.65rem,6vw,2.4rem);line-height:1.18;margin:0 0 .65rem}
+h2{font-size:1.05rem;margin:1.5rem 0 .5rem;color:#1c5540}
+p{margin:.7rem 0 1rem}
+label{display:block;font-weight:700;margin:.9rem 0 .25rem}
+input,textarea{display:block;width:100%;font:inherit;padding:.5rem .65rem;border:1px solid #6d8577;border-radius:.4rem;background:#fff;color:inherit}
+input:focus-visible,textarea:focus-visible{outline:3px solid #1c5540;outline-offset:3px}
+footer{color:#41584a;font-size:.875rem;margin-top:1rem}
+</style>
+</head>
+<body>
+<main>
+<header>SI Rebels / Voorbeeld</header>
+<section>
+<h1>Geef elk veld een naam</h1>
+<p>Op het contactformulier van Hotel Torenzicht hebben de drie velden geen label en geen grijze voorbeeldtekst. Niets op de pagina zegt welk vak een naam, een e-mailadres of een bericht wil, dus een bezoeker moet raden en een schermlezer krijgt bij elk vak geen naam te horen.</p>
+<h2>Zoals het nu is</h2>
+<form>
+<input type="text">
+<input type="email">
+<textarea rows="4"></textarea>
+</form>
+<h2>Met een label boven elk veld</h2>
+<form>
+<label for="tz-naam">Naam</label>
+<input id="tz-naam" name="your-name" type="text" autocomplete="name">
+<label for="tz-email">E-mailadres</label>
+<input id="tz-email" name="your-email" type="email" autocomplete="email">
+<label for="tz-bericht">Bericht</label>
+<textarea id="tz-bericht" name="your-message" rows="4"></textarea>
+</form>
+<p>Alleen het label boven elk vak komt erbij. De vakken, de volgorde en de verzending blijven precies zoals ze zijn.</p>
+</section>
+<footer>Onafhankelijk voorbeeld van SI Rebels. Er wordt niets verstuurd vanaf deze pagina.</footer>
+</main>
+</body>
+</html>
