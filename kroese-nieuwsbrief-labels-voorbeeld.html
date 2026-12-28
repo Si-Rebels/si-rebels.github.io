@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorbeeld: de drie velden van de nieuwsbrief een naam geven</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1a1a1a}
+ h1{font-size:1.5rem;margin-bottom:.25rem}
+ h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:420px}
+ .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box}
+ .old input{color:#666}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+ code{background:#f4f4f4;padding:.1rem .3rem;border-radius:3px;font-size:.9em}
+</style>
+</head>
+<body>
+<h1>De drie velden van de nieuwsbrief een naam geven</h1>
+<p class="note">Voorbeeld voor Kroese. De nieuwsbrief op de contactpagina heeft drie invoervelden. Hieronder staat hoe ze nu werken en hoe ze met een vast label werken. Aan de velden zelf, de volgorde en het versturen verandert niets.</p>
+
+<h2>Zo werkt het nu</h2>
+<div class="old">
+  <p class="note">Hieronder de drie velden precies zoals ze nu op de site staan: geen label, en de hint staat als waarde in het veld.</p>
+  <form onsubmit="return false">
+    <div class="row"><input type="text" value="je voornaam"></div>
+    <div class="row"><input type="text" value="je achternaam *"></div>
+    <div class="row"><input type="text" value="je e-mailadres *"></div>
+    <button type="submit">Verstuur &gt;</button>
+  </form>
+  <p class="note">De tekst staat <em>in</em> het veld als waarde. Wie gaat typen moet die tekst eerst weggooien. Er is geen label aan een veld gekoppeld. Wat een schermlezer bij zo'n vak heeft om voor te lezen is de tekst die er al in staat, en die is weg zodra iemand begint te typen; daarna moet de bezoeker aan de volgorde raden welk vak wat vraagt.</p>
+</div>
+
+<h2>Zo werkt het met een label</h2>
+<form onsubmit="return false">
+  <div class="row">
+    <label for="voornaam">Voornaam</label>
+    <input id="voornaam" name="voornaam" type="text" autocomplete="given-name">
+  </div>
+  <div class="row">
+    <label for="achternaam">Achternaam <span aria-hidden="true">*</span></label>
+    <input id="achternaam" name="achternaam" type="text" autocomplete="family-name" required>
+  </div>
+  <div class="row">
+    <label for="email">E-mailadres <span aria-hidden="true">*</span></label>
+    <input id="email" name="email" type="email" autocomplete="email" required>
+  </div>
+  <button type="submit">Verstuur &gt;</button>
+</form>
+<p class="note">Elk veld heeft nu een vast label dat blijft staan tijdens het typen, en de schermlezer leest het label voor. De verplichte velden houden hun sterretje, maar het sterretje wordt niet meer voorgelezen als onderdeel van de naam.</p>
+
+<p class="note">Gemaakt door SI Rebels als voorbeeld. Er is niets aan de site van Kroese veranderd.</p>
+</body>
+</html>
