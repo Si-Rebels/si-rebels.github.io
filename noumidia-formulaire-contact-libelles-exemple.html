@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemple : donner un nom aux champs du formulaire de contact</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem;margin-bottom:.25rem}
+ h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:460px}
+ .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input,textarea{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit;background:#fff}
+ textarea{min-height:6rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+ .word{margin:0 0 .35rem;font-size:1rem}
+</style>
+</head>
+<body>
+<h1>Donner un nom aux champs du formulaire de contact</h1>
+<p class="note">Exemple pour le Restaurant Noumidia. Le formulaire de contact du site a quatre champs. Voici d'abord comment ils fonctionnent aujourd'hui, puis comment ils fonctionnent avec un libellé fixe. Les champs, leur ordre et l'envoi ne changent pas. Cet exemple n'envoie rien et ne conserve rien.</p>
+
+<h2>Comment cela fonctionne aujourd'hui</h2>
+<div class="old">
+  <p class="note">Les quatre champs tels qu'ils sont sur le site : les mots sont posés au-dessus de chaque case comme du texte ordinaire, et rien ne les relie à la case.</p>
+  <form onsubmit="return false">
+    <div class="row"><p class="word">Votre Nom</p><input type="text" name="your-name" maxlength="400" aria-required="true"></div>
+    <div class="row"><p class="word">Votre Email</p><input type="email" name="your-email" maxlength="400" aria-required="true"></div>
+    <div class="row"><p class="word">Sujet</p><input type="text" name="your-subject" maxlength="400"></div>
+    <div class="row"><p class="word">Message ou Question</p><textarea name="your-message" maxlength="2000" rows="10"></textarea></div>
+    <button type="button">Envoyer ma demande</button>
+  </form>
+  <p class="note">Les mots sont visibles à l'écran, mais ils ne sont pas attachés à la case : il n'y a pas de libellé, pas d'identifiant, et aucun nom sur la case elle-même. Un lecteur d'écran annonce donc quatre zones de texte sans nom, et cliquer sur le mot ne place pas le curseur dans la case. Deux de ces cases sont obligatoires, le nom et l'e-mail, mais rien ne le dit à l'écran.</p>
+</div>
+
+<h2>Comment cela fonctionne avec un libellé</h2>
+<form onsubmit="return false">
+  <div class="row">
+    <label for="nmname">Votre Nom <span aria-hidden="true">*</span></label>
+    <input id="nmname" type="text" name="your-name" maxlength="400" autocomplete="name">
+  </div>
+  <div class="row">
+    <label for="nmmail">Votre Email <span aria-hidden="true">*</span></label>
+    <input id="nmmail" type="email" name="your-email" maxlength="400" autocomplete="email">
+  </div>
+  <div class="row">
+    <label for="nmsubj">Sujet</label>
+    <input id="nmsubj" type="text" name="your-subject" maxlength="400">
+  </div>
+  <div class="row">
+    <label for="nmmsg">Message ou Question</label>
+    <textarea id="nmmsg" name="your-message" maxlength="2000" rows="10"></textarea>
+  </div>
+  <button type="button">Envoyer ma demande</button>
+</form>
+<p class="note">Le libellé reste à l'écran pendant la saisie, il est relié à la case, et les champs obligatoires sont signalés visiblement. Cliquer sur le mot place le curseur dans la case, et un lecteur d'écran annonce d'abord le nom du champ, puis s'il est obligatoire.</p>
+
+</body>
+</html>
