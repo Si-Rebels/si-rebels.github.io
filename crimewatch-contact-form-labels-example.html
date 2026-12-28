@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example: giving the contact form fields a name</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem;margin-bottom:.25rem}
+ h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:440px}
+ .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input,textarea{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit}
+ textarea{min-height:5rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Giving the contact form fields a name</h1>
+<p class="note">Example for Crimewatch Security. The contact page form has five boxes. Below is how they behave now, and how they behave with a fixed label. Nothing about the fields, their order or the way the form sends changes.</p>
+
+<h2>How it works now</h2>
+<div class="old">
+  <p class="note">The five boxes exactly as they are on the site: no label, and the grey hint inside the box is the only thing naming it.</p>
+  <form onsubmit="return false">
+    <div class="row"><input type="text" name="first_name" placeholder="Your Name*"></div>
+    <div class="row"><input type="text" name="phone_number" placeholder="Telephone Number*"></div>
+    <div class="row"><input type="text" name="email_address" placeholder="Email Address*"></div>
+    <div class="row"><input type="text" name="location" placeholder="Location"></div>
+    <div class="row"><textarea name="message" placeholder="Your Message*"></textarea></div>
+    <button type="submit">Send</button>
+  </form>
+  <p class="note">The hint is what a screen reader falls back on, so the box is announced as "Your Name*". The moment someone starts typing, the hint disappears - including the asterisk that marks it as required - and nothing on screen says which box is which. A hint is meant as an example of the answer, not as the name of the field.</p>
+</div>
+
+<h2>How it works with a label</h2>
+<form onsubmit="return false">
+  <div class="row">
+    <label for="cwname">Your Name <span aria-hidden="true">*</span></label>
+    <input id="cwname" name="first_name" type="text" placeholder="Your Name*" autocomplete="name">
+  </div>
+  <div class="row">
+    <label for="cwphone">Telephone Number <span aria-hidden="true">*</span></label>
+    <input id="cwphone" name="phone_number" type="tel" placeholder="Telephone Number*" autocomplete="tel">
+  </div>
+  <div class="row">
+    <label for="cwemail">Email Address <span aria-hidden="true">*</span></label>
+    <input id="cwemail" name="email_address" type="email" placeholder="Email Address*" autocomplete="email">
+  </div>
+  <div class="row">
+    <label for="cwloc">Location</label>
+    <input id="cwloc" name="location" type="text" placeholder="Location">
+  </div>
+  <div class="row">
+    <label for="cwmsg">Your Message <span aria-hidden="true">*</span></label>
+    <textarea id="cwmsg" name="message" placeholder="Your Message*"></textarea>
+  </div>
+  <button type="submit">Send</button>
+</form>
+<p class="note">Same five boxes, same order, same words on screen. Each word is now the field's label, so the screen reader reads "Your Name, text box, required" and the required marker stays visible while typing instead of vanishing with the hint.</p>
+
+<p class="note">Made by SI Rebels as an example. Nothing on Crimewatch's site has been changed.</p>
+</body>
+</html>
