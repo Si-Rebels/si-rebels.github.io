@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorbeeld: de velden van het reserveringsformulier een naam geven</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem;margin-bottom:.25rem}
+ h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:440px}
+ .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input,select,textarea{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit;background:#fff}
+ textarea{min-height:4rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+ .closed{font-size:1.1rem;color:#c00;margin-top:.5rem}
+</style>
+</head>
+<body>
+<h1>De velden van het reserveringsformulier een naam geven</h1>
+<p class="note">Voorbeeld voor Restaurant Garam Masala. Het reserveringsformulier op de site heeft zeven velden. Hieronder staat eerst hoe ze nu werken en daarna hoe ze werken met een vast label. Aan de velden, hun volgorde en het versturen verandert niets. Dit voorbeeld verstuurt niets en bewaart niets.</p>
+
+<h2>Zo werkt het nu</h2>
+<div class="old">
+  <p class="note">Dezelfde zeven velden, in dezelfde volgorde, met dezelfde hints als op de site. Geen enkel veld heeft een label.</p>
+  <form onsubmit="return false">
+    <div class="row"><input type="text" name="userName" placeholder="Your Name *" required></div>
+    <div class="row"><input type="email" name="userEmail" placeholder="Your Email *" required></div>
+    <div class="row"><input type="text" name="userMobileNumber" placeholder="Number ex:+310107852311" required maxlength="16"></div>
+    <div class="row"><input type="text" name="resDate" placeholder="DD/MM/YYYY" readonly></div>
+    <div class="row"><select name="dtTime"><option value="20:30 ">20:30</option><option value="20:45 ">20:45</option><option value="21:00 ">21:00</option><option value="21:15 ">21:15</option><option value="21:30 ">21:30</option></select></div>
+    <div class="row"><input type="number" name="NoofPersons" placeholder="No. of Persons *" required></div>
+    <div class="row"><input type="text" name="txtComment" placeholder="Comments" required></div>
+    <button type="button">Book a Table</button>
+    <p class="closed">Dinsdag gesloten</p>
+  </form>
+  <p class="note">Wat een schermlezer bij een vak te horen krijgt, is de tekst die er nu in staat: "Your Name *", "Your Email *", "No. of Persons *". Zodra iemand begint te typen verdwijnt die tekst, en daarmee ook de sterretjes die zeggen dat het veld verplicht is. Bij het telefoonveld en het opmerkingenveld staat helemaal geen sterretje, terwijl ze wel verplicht zijn. Bij het datumveld staat "DD/MM/YYYY" in het vak en niets eromheen. En het tijdvak met de tijden heeft niets dat zegt wat het is: geen label en geen tekst in het vak, dus er is niets om voor te lezen behalve de gekozen tijd.</p>
+</div>
+
+<h2>Zo werkt het met een label</h2>
+<form onsubmit="return false">
+  <div class="row">
+    <label for="gmname">Naam <span aria-hidden="true">*</span></label>
+    <input id="gmname" name="userName" type="text" placeholder="Your Name *" required autocomplete="name">
+  </div>
+  <div class="row">
+    <label for="gmemail">E-mailadres <span aria-hidden="true">*</span></label>
+    <input id="gmemail" name="userEmail" type="email" placeholder="Your Email *" required autocomplete="email">
+  </div>
+  <div class="row">
+    <label for="gmphone">Telefoonnummer <span aria-hidden="true">*</span></label>
+    <input id="gmphone" name="userMobileNumber" type="text" placeholder="Number ex:+310107852311" required maxlength="16" autocomplete="tel">
+  </div>
+  <div class="row">
+    <label for="gmdate">Datum</label>
+    <input id="gmdate" name="resDate" type="text" placeholder="DD/MM/YYYY" readonly>
+  </div>
+  <div class="row">
+    <label for="gmtime">Tijd</label>
+    <select id="gmtime" name="dtTime"><option value="20:30 ">20:30</option><option value="20:45 ">20:45</option><option value="21:00 ">21:00</option><option value="21:15 ">21:15</option><option value="21:30 ">21:30</option></select>
+  </div>
+  <div class="row">
+    <label for="gmpersons">Aantal personen <span aria-hidden="true">*</span></label>
+    <input id="gmpersons" name="NoofPersons" type="number" placeholder="No. of Persons *" required>
+  </div>
+  <div class="row">
+    <label for="gmcomment">Opmerkingen <span aria-hidden="true">*</span></label>
+    <input id="gmcomment" name="txtComment" type="text" placeholder="Comments" required>
+  </div>
+  <button type="button">Book a Table</button>
+  <p class="closed">Dinsdag gesloten</p>
+</form>
+<p class="note">Het label blijft staan terwijl iemand typt, het is met het vak verbonden, en de sterretjes staan nu buiten het vak zodat ze niet verdwijnen. De hints blijven staan als voorbeeld van wat er in het vak hoort. Zo hoort een schermlezer bij elk vak eerst de naam en daarna of het verplicht is.</p>
+
+</body>
+</html>
