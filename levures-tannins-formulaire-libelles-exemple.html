@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemple : nommer les trois champs du formulaire de contact</title>
+<style>
+ body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem} h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:420px} .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input,textarea{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit}
+ textarea{min-height:5rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Nommer les trois champs du formulaire de contact</h1>
+<p class="note">Exemple pour Levures et Tannins. Le formulaire de contact a trois cases : le nom, l’adresse e-mail et le message. Voici comment elles fonctionnent aujourd’hui, puis avec un libellé fixe. Les champs, leur ordre et l envoi du formulaire ne changent pas.</p>
+<h2>Aujourd’hui</h2>
+<div class="old">
+<p class="note">Les trois cases telles qu elles sont sur le site : pas de libellé, et le texte gris a l’intérieur de la case est la seule chose qui la nomme.</p>
+<form onsubmit="return false">
+<div class="row"><input type="text" name="nom" placeholder="Nom"></div>
+<div class="row"><input type="text" name="email" placeholder="Email"></div>
+<div class="row"><textarea name="message" placeholder="Message"></textarea></div>
+<button type="submit">Envoyer</button>
+</form>
+<p class="note">Ce texte gris sert de nom au champ pour un lecteur d’écran, mais il disparait dès que la personne commence a taper : il ne reste alors plus rien qui indique ce qu’il faut mettre dans la case.</p>
+</div>
+<h2>Avec un libellé</h2>
+<form onsubmit="return false">
+<div class="row"><label for="lvnom">Nom</label><input id="lvnom" name="nom" type="text" placeholder="Nom" autocomplete="name"></div>
+<div class="row"><label for="lvemail">Email</label><input id="lvemail" name="email" type="email" placeholder="Email" autocomplete="email"></div>
+<div class="row"><label for="lvmsg">Message</label><textarea id="lvmsg" name="message" placeholder="Message"></textarea></div>
+<button type="submit">Envoyer</button>
+</form>
+<p class="note">Mêmes trois cases, même ordre, mêmes mots a l’écran. Chaque mot est maintenant le libellé du champ : le lecteur d’écran annonce le nom du champ et le libellé reste visible pendant la saisie.</p>
+<p class="note">Réalisé par SI Rebels comme exemple. Rien n’a été modifie sur le site de Levures et Tannins.</p>
+</body>
+</html>
