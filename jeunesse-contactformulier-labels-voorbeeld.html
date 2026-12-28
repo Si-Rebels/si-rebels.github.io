@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorbeeld: de drie velden van het contactformulier een naam geven</title>
+<style>
+ body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem} h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:420px} .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input,textarea{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit}
+ textarea{min-height:5rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>De drie velden van het contactformulier een naam geven</h1>
+<p class="note">Voorbeeld voor Jeunesse. Het contactformulier heeft drie velden: naam, e-mailadres en bericht. Hieronder staat hoe ze nu werken en hoe ze met een vast label werken. Aan de velden, de volgorde en het versturen verandert niets.</p>
+
+<h2>Zo werkt het nu</h2>
+<div class="old">
+  <p class="note">De drie velden precies zoals ze op de site staan: geen label, en de grijze tekst in het veld is het enige dat het veld een naam geeft.</p>
+  <form onsubmit="return false">
+    <div class="row"><input type="text" name="naam" placeholder="Naam"></div>
+    <div class="row"><input type="email" name="email" placeholder="E-mailadres"></div>
+    <div class="row"><textarea name="bericht" placeholder="Bericht"></textarea></div>
+    <button type="submit">Versturen</button>
+  </form>
+  <p class="note">Die grijze tekst is wat een schermlezer als naam van het veld voorleest, maar hij verdwijnt zodra iemand begint te typen. Daarna is er niets meer dat zegt wat er in dat vak moet. Een voorbeeldtekst hoort de vorm van het antwoord te laten zien, niet de naam van het veld te zijn. Het captchaveld heeft zijn eigen tekst en blijft zoals het is.</p>
+</div>
+
+<h2>Zo werkt het met een label</h2>
+<form onsubmit="return false">
+  <div class="row"><label for="jnaam">Naam</label><input id="jnaam" name="naam" type="text" placeholder="Naam" autocomplete="name"></div>
+  <div class="row"><label for="jemail">E-mailadres</label><input id="jemail" name="email" type="email" placeholder="E-mailadres" autocomplete="email"></div>
+  <div class="row"><label for="jbericht">Bericht</label><textarea id="jbericht" name="bericht" placeholder="Bericht"></textarea></div>
+  <button type="submit">Versturen</button>
+</form>
+<p class="note">Dezelfde drie velden, dezelfde volgorde, dezelfde woorden op het scherm. Elk woord is nu het label van het veld: de schermlezer leest het label voor en het label blijft zichtbaar tijdens het typen.</p>
+
+<p class="note">Gemaakt door SI Rebels als voorbeeld. Er is niets aan de site van Jeunesse veranderd.</p>
+</body>
+</html>
