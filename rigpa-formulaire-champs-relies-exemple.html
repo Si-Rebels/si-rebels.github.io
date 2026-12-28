@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemple : relier les mots du formulaire aux champs</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem;margin-bottom:.25rem}
+ h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:460px}
+ .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input,textarea{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit;background:#fff}
+ textarea{min-height:6rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+ .word{margin:0 0 .3rem}
+</style>
+</head>
+<body>
+<h1>Relier les mots du formulaire aux champs</h1>
+<p class="note">Exemple pour Rigpa Belgique. Le formulaire de contact du site a trois champs, et le formulaire d'inscription à la lettre d'information en a deux. Voici d'abord comment ils fonctionnent aujourd'hui, puis comment ils fonctionnent quand le mot est relié au champ. Les champs, leur ordre et l'envoi ne changent pas. Cet exemple n'envoie rien et ne conserve rien.</p>
+
+<h2>Comment cela fonctionne aujourd'hui</h2>
+<div class="old">
+  <p class="note">Les champs tels qu'ils sont sur le site : le mot est posé au-dessus de la case, suivi d'un simple retour à la ligne, et rien ne le relie à la case.</p>
+  <form onsubmit="return false">
+    <div class="row"><p class="word">Nom (requis)<br><input type="text" name="your-name" size="40" aria-required="true"></p></div>
+    <div class="row"><p class="word">Adresse mail (requis)<br><input type="email" name="your-email" size="40" aria-required="true"></p></div>
+    <div class="row"><p class="word">Message<br><textarea name="your-message" cols="40" rows="10"></textarea></p></div>
+    <button type="button">Envoyer</button>
+  </form>
+  <p class="note">Les mots sont visibles, mais ils ne sont pas attachés à la case : il n'y a pas de libellé, pas d'identifiant, et aucun nom sur la case elle-même. Un lecteur d'écran annonce donc trois zones de texte sans nom, et cliquer sur le mot ne place pas le curseur dans la case. Le formulaire d'inscription à la lettre d'information, plus bas sur le site, est construit de la même façon avec deux cases.</p>
+</div>
+
+<h2>Comment cela fonctionne quand le mot est relié au champ</h2>
+<form onsubmit="return false">
+  <div class="row">
+    <label for="rgnom">Nom (requis)</label>
+    <input id="rgnom" type="text" name="your-name" size="40" autocomplete="name">
+  </div>
+  <div class="row">
+    <label for="rgmail">Adresse mail (requis)</label>
+    <input id="rgmail" type="email" name="your-email" size="40" autocomplete="email">
+  </div>
+  <div class="row">
+    <label for="rgmsg">Message</label>
+    <textarea id="rgmsg" name="your-message" cols="40" rows="10"></textarea>
+  </div>
+  <button type="button">Envoyer</button>
+</form>
+<p class="note">Le mot devient un libellé relié à la case : il reste à l'écran pendant la saisie, cliquer dessus place le curseur dans la case, et un lecteur d'écran annonce le nom du champ puis son état. La mention (requis) reste telle quelle, comme sur le site.</p>
+
+</body>
+</html>
