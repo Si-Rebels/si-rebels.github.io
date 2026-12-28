@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Exemple : nommer les champs du formulaire de contact</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;color:#1b2530;font:1rem/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:44rem;margin:auto;padding:clamp(1.25rem,7vw,4.5rem) 1rem}
+header{color:#42566b;font-size:.875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem}
+section{background:#fff;border:1px solid #c8d3de;border-radius:.9rem;padding:clamp(1.2rem,5vw,2.2rem);margin-bottom:1rem}
+h1{font-size:clamp(1.65rem,6vw,2.4rem);line-height:1.18;margin:0 0 .65rem}
+h2{font-size:1.05rem;margin:1.5rem 0 .5rem;color:#1f4a72}
+p{margin:.7rem 0 1rem}
+label{display:block;font-weight:700;margin:.9rem 0 .25rem}
+input,select,textarea{display:block;width:100%;font:inherit;padding:.5rem .65rem;border:1px solid #6f8499;border-radius:.4rem;background:#fff;color:inherit}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #1f4a72;outline-offset:3px}
+footer{color:#42566b;font-size:.875rem;margin-top:1rem}
+</style>
+</head>
+<body>
+<main>
+<header>SI Rebels / Exemple</header>
+<section>
+<h1>Nommer les quatre champs du formulaire de contact</h1>
+<p>Sur le formulaire de contact du site Kilo Shop, le nom de chaque champ n'existe que sous forme de texte gris à l'intérieur du champ : Nom / Prénom, Email, Code postal et Ville. Aucun libellé n'est relié à un champ. Dès que la personne commence à taper, ce texte gris disparaît, et un lecteur d'écran annonce quatre champs sans nom : la personne entend seulement "zone de texte" et doit deviner d'après la mise en page quel champ demande quoi.</p>
+<h2>Comme aujourd'hui</h2>
+<form>
+<input type="text" placeholder="Nom / Prénom">
+<input type="email" placeholder="Email">
+<input type="text" placeholder="Code postal">
+<input type="text" placeholder="Ville">
+</form>
+<h2>Avec un libellé au-dessus de chaque champ</h2>
+<form>
+<label for="ks-nom">Nom / Prénom</label>
+<input id="ks-nom" name="your-name" type="text" autocomplete="name">
+<label for="ks-email">Email</label>
+<input id="ks-email" name="your-email" type="email" autocomplete="email">
+<label for="ks-cp">Code postal</label>
+<input id="ks-cp" name="your-postcode" type="text" autocomplete="postal-code">
+<label for="ks-ville">Ville</label>
+<input id="ks-ville" name="your-city" type="text" autocomplete="address-level2">
+</form>
+<p>Seul le libellé au-dessus de chaque champ est ajouté. Les champs, leur ordre, les informations demandées et l'envoi restent exactement comme ils sont.</p>
+</section>
+<footer>Exemple indépendant de SI Rebels. Rien n'est envoyé depuis cette page.</footer>
+</main>
+</body>
+</html>
