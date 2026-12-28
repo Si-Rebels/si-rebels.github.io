@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemple : donner un nom aux champs du formulaire de contact</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem;margin-bottom:.25rem}
+ h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:460px}
+ .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input,textarea{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit;background:#fff}
+ textarea{min-height:6rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Donner un nom aux champs du formulaire de contact</h1>
+<p class="note">Exemple pour Phoenix Institut de Beauté. Le formulaire de contact du site a quatre champs. Voici d'abord comment ils fonctionnent aujourd'hui, puis comment ils fonctionnent avec un libellé fixe. Les champs, leur ordre et l'envoi ne changent pas. Cet exemple n'envoie rien et ne conserve rien.</p>
+
+<h2>Comment cela fonctionne aujourd'hui</h2>
+<div class="old">
+  <p class="note">Les quatre champs tels qu'ils sont sur le site, avec les mêmes identifiants et les mêmes textes d'aide. Aucun des quatre n'a de libellé.</p>
+  <form onsubmit="return false">
+    <div class="row"><input type="text" name="form_fields[name]" id="form-field-name" placeholder="Nom"></div>
+    <div class="row"><input type="email" name="form_fields[field_a99f5c9]" id="form-field-field_a99f5c9" placeholder="E-mail" required></div>
+    <div class="row"><input type="tel" name="form_fields[field_dc41f3f]" id="form-field-field_dc41f3f" placeholder="Téléphone" required></div>
+    <div class="row"><textarea name="form_fields[message]" id="form-field-message" placeholder="Rédigez votre message ici..."></textarea></div>
+    <button type="button">Envoyer</button>
+  </form>
+  <p class="note">Ce qu'un lecteur d'écran annonce pour chaque case, c'est le texte qui s'y trouve aujourd'hui : "Nom", "E-mail", "Téléphone", "Rédigez votre message ici...". Ce texte disparaît dès que la personne commence à taper, et il ne reste alors rien qui dise ce qu'il faut mettre dans la case. Pour le message, "Rédigez votre message ici..." est une consigne et non un nom.</p>
+</div>
+
+<h2>Comment cela fonctionne avec un libellé</h2>
+<form onsubmit="return false">
+  <div class="row">
+    <label for="pxnom">Nom</label>
+    <input id="pxnom" type="text" name="form_fields[name]" placeholder="Nom" autocomplete="name">
+  </div>
+  <div class="row">
+    <label for="pxmail">E-mail <span aria-hidden="true">*</span></label>
+    <input id="pxmail" type="email" name="form_fields[field_a99f5c9]" placeholder="E-mail" required autocomplete="email">
+  </div>
+  <div class="row">
+    <label for="pxtel">Téléphone <span aria-hidden="true">*</span></label>
+    <input id="pxtel" type="tel" name="form_fields[field_dc41f3f]" placeholder="Téléphone" required autocomplete="tel">
+  </div>
+  <div class="row">
+    <label for="pxmsg">Message</label>
+    <textarea id="pxmsg" name="form_fields[message]" placeholder="Rédigez votre message ici..."></textarea>
+  </div>
+  <button type="button">Envoyer</button>
+</form>
+<p class="note">Le libellé reste à l'écran pendant la saisie, il est relié à la case, et les champs obligatoires sont signalés visiblement. Les textes d'aide restent en place comme exemples. Un lecteur d'écran annonce alors le nom du champ, puis s'il est obligatoire.</p>
+
+</body>
+</html>
