@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example: naming the four boxes on the contact form</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem;margin-bottom:.25rem}
+ h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:460px}
+ .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input,textarea{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit;background:#fff}
+ textarea{min-height:6rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Naming the four boxes on the contact form</h1>
+<p class="note">An example for Clonakilty Garden Centre. The contact form on the site has four boxes. First is how they work today, then how they work with a fixed label. The boxes, their order and the way the form sends do not change. This page sends nothing and stores nothing.</p>
+
+<h2>How it works today</h2>
+<div class="old">
+  <p class="note">The four boxes as they are on the site, with the same field names and the same hint text. None of the four has a label.</p>
+  <form onsubmit="return false">
+    <div class="row"><input type="text" name="your-name" placeholder="Name"></div>
+    <div class="row"><input type="email" name="your-email" placeholder="Email"></div>
+    <div class="row"><input type="text" name="your-subject" placeholder="Subject"></div>
+    <div class="row"><textarea name="your-message" placeholder="Message"></textarea></div>
+    <button type="button">Send</button>
+  </form>
+  <p class="note">What a screen reader announces for each box is the text inside it today: "Name", "Email", "Subject", "Message". That text disappears as soon as the person starts typing, and nothing is left saying what goes in the box.</p>
+</div>
+
+<h2>How it works with a label</h2>
+<form onsubmit="return false">
+  <div class="row">
+    <label for="cgnname">Name</label>
+    <input id="cgnname" type="text" name="your-name" placeholder="Name" autocomplete="name">
+  </div>
+  <div class="row">
+    <label for="cgnmail">Email</label>
+    <input id="cgnmail" type="email" name="your-email" placeholder="Email" autocomplete="email">
+  </div>
+  <div class="row">
+    <label for="cgnsubj">Subject</label>
+    <input id="cgnsubj" type="text" name="your-subject" placeholder="Subject">
+  </div>
+  <div class="row">
+    <label for="cgnmsg">Message</label>
+    <textarea id="cgnmsg" name="your-message" placeholder="Message"></textarea>
+  </div>
+  <button type="button">Send</button>
+</form>
+<p class="note">The label stays on screen while typing and it is tied to the box: a screen reader announces the name of the field, and clicking the word puts the cursor in the box. The hint text stays where it is as an example.</p>
+
+</body>
+</html>
