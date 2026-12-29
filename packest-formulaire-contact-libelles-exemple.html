@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packest : donner un nom aux huit champs du formulaire de contact</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem;margin-bottom:.25rem}
+ h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:460px}
+ .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input,textarea{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit;background:#fff}
+ textarea{min-height:6rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Packest : donner un nom aux huit champs du formulaire de contact</h1>
+<p class="note">Un exemple pour Packest. Le formulaire de contact du site comporte huit champs de saisie. D'abord tels qu'ils fonctionnent aujourd'hui, puis avec un libellé fixe. Les champs, leur ordre et l'envoi du formulaire restent identiques. Cette page n'envoie et ne conserve rien.</p>
+
+<h2>Comment cela fonctionne aujourd'hui</h2>
+<div class="old">
+  <p class="note">Les huit champs tels qu'ils sont sur le site, avec les mêmes noms de champ et le même texte dans les cases. Aucun des huit n'a de libellé.</p>
+  <form onsubmit="return false">
+    <div class="row"><input type="text" name="form_fields[name]" placeholder="Prénom"></div>
+    <div class="row"><input type="text" name="form_fields[field_56d574c]" placeholder="Nom"></div>
+    <div class="row"><input type="text" name="form_fields[field_9e99f5d]" placeholder="Société*"></div>
+    <div class="row"><input type="text" name="form_fields[field_fe8ba44]" placeholder="Ville*"></div>
+    <div class="row"><input type="text" name="form_fields[field_f3ddc97]" placeholder="Email*"></div>
+    <div class="row"><input type="text" name="form_fields[field_a7747ee]" placeholder="Téléphone*"></div>
+    <div class="row"><input type="text" name="form_fields[field_e2e2577]" placeholder="Objet"></div>
+    <div class="row"><textarea name="form_fields[field_e7fb8e8]" placeholder="Message*"></textarea></div>
+    <button type="button">Envoyer</button>
+  </form>
+  <p class="note">Ce qu'un lecteur d'écran annonce pour chaque case, c'est le texte qui s'y trouve maintenant, et ce texte disparaît dès que l'on commence à taper. Il ne reste alors rien qui dise ce qui va où.</p>
+</div>
+
+<h2>Comment cela fonctionne avec un libellé</h2>
+<form onsubmit="return false">
+  <div class="row"><label for="pksprenom">Prénom</label><input type="text" name="form_fields[name]" id="pksprenom" placeholder="Prénom"></div>
+  <div class="row"><label for="pksnom">Nom</label><input type="text" name="form_fields[field_56d574c]" id="pksnom" placeholder="Nom"></div>
+  <div class="row"><label for="pkssoc">Société</label><input type="text" name="form_fields[field_9e99f5d]" id="pkssoc" placeholder="Société*"></div>
+  <div class="row"><label for="pksville">Ville</label><input type="text" name="form_fields[field_fe8ba44]" id="pksville" placeholder="Ville*"></div>
+  <div class="row"><label for="pksmail">Email</label><input type="text" name="form_fields[field_f3ddc97]" id="pksmail" placeholder="Email*"></div>
+  <div class="row"><label for="pkstel">Téléphone</label><input type="text" name="form_fields[field_a7747ee]" id="pkstel" placeholder="Téléphone*"></div>
+  <div class="row"><label for="pksobjet">Objet</label><input type="text" name="form_fields[field_e2e2577]" id="pksobjet" placeholder="Objet"></div>
+  <div class="row"><label for="pksmessage">Message</label><textarea name="form_fields[field_e7fb8e8]" id="pksmessage" placeholder="Message*"></textarea></div>
+  <button type="button">Envoyer</button>
+</form>
+<p class="note">Le libellé reste affiché pendant la saisie et il est relié à la case : un lecteur d'écran annonce le nom du champ, et un clic sur le mot place le curseur dans la case.</p>
+
+</body>
+</html>
