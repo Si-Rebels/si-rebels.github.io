@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemple : relier la case de consentement à son texte</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem;margin-bottom:.25rem}
+ h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:460px}
+ .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input[type=text],input[type=email],input[type=tel],textarea{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit;background:#fff}
+ textarea{min-height:6rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+ .case{margin-top:1rem}
+ .case p{margin:.25rem 0}
+</style>
+</head>
+<body>
+<h1>Relier la case de consentement à son texte</h1>
+<p class="note">Exemple pour Godot &amp; Fils Valenciennes. Le formulaire de contact a une case à cocher « J'accepte la politique de confidentialité » et six champs. Voici d'abord comment ils fonctionnent aujourd'hui, puis comment ils fonctionnent quand le texte est relié à la case. Les champs, leur ordre et l'envoi ne changent pas. Cet exemple n'envoie rien et ne conserve rien.</p>
+
+<h2>Comment cela fonctionne aujourd'hui</h2>
+<div class="old">
+  <p class="note">La case et son texte, tels qu'ils sont sur le site : la case dans un paragraphe, le texte dans un autre, sans lien entre les deux.</p>
+  <form onsubmit="return false">
+    <div class="case">
+      <p><input type="checkbox" name="acceptation" value="1"></p>
+      <p>J'accepte la politique de confidentialité</p>
+    </div>
+    <button type="button">Envoyer ma demande</button>
+  </form>
+  <p class="note">Cliquez sur le texte : la case ne se coche pas. Et pour un lecteur d'écran, la case n'a pas de nom : il annonce « case à cocher, non cochée » et rien de plus, même quand la personne arrive dessus au clavier. Le texte est là, à côté, mais il n'est pas relié à la case.</p>
+</div>
+
+<h2>Comment cela fonctionne avec le texte relié</h2>
+<form onsubmit="return false">
+  <div class="case">
+    <p><label><input type="checkbox" name="acceptation" value="1"> J'accepte la politique de confidentialité</label></p>
+  </div>
+  <button type="button">Envoyer ma demande</button>
+</form>
+<p class="note">Le texte fait maintenant partie du libellé de la case : cliquer dessus coche la case, et un lecteur d'écran annonce le texte du consentement avec la case. Le texte affiché est exactement le même.</p>
+
+<h2>Les six champs du même formulaire</h2>
+<p class="note">Même principe pour les champs. Aujourd'hui, le seul nom de chaque case est le texte d'aide à l'intérieur, qui disparaît dès la première lettre tapée.</p>
+<form onsubmit="return false">
+  <div class="row"><input type="text" name="prenom" placeholder="Prénom *"></div>
+  <div class="row"><input type="text" name="nom" placeholder="Nom *"></div>
+  <div class="row"><input type="email" name="email" placeholder="Email *"></div>
+  <div class="row"><input type="tel" name="telephone" placeholder="Téléphone"></div>
+  <div class="row"><textarea name="message" placeholder="Votre message *"></textarea></div>
+  <button type="button">Envoyer ma demande</button>
+</form>
+<p class="note">Avec un libellé fixe, le nom du champ reste visible pendant la saisie et il est annoncé par le lecteur d'écran.</p>
+<form onsubmit="return false">
+  <div class="row"><label for="gvprenom">Prénom</label><input id="gvprenom" type="text" name="prenom" placeholder="Prénom *" autocomplete="given-name"></div>
+  <div class="row"><label for="gvnom">Nom</label><input id="gvnom" type="text" name="nom" placeholder="Nom *" autocomplete="family-name"></div>
+  <div class="row"><label for="gvmail">Email</label><input id="gvmail" type="email" name="email" placeholder="Email *" autocomplete="email"></div>
+  <div class="row"><label for="gvtel">Téléphone</label><input id="gvtel" type="tel" name="telephone" placeholder="Téléphone" autocomplete="tel"></div>
+  <div class="row"><label for="gvmsg">Message</label><textarea id="gvmsg" name="message" placeholder="Votre message *"></textarea></div>
+  <button type="button">Envoyer ma demande</button>
+</form>
+
+</body>
+</html>
