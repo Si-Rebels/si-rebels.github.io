@@ -22,7 +22,7 @@ h2 { font-family: Georgia, "Times New Roman", serif; font-weight:400; font-size:
 .item .txt { min-width:0; }
 .item .name { font-weight:600; }
 .item .detail { color:var(--ink2); font-size:14px; margin-top:2px; }
-.item .price { font-weight:600; color:var(--teal); white-space:nowrap; }
+.item .price { font-weight:600; color:var(--teal); white-space:nowrap; direction:ltr; unicode-bidi:isolate; }
 footer { margin-top:34px; padding-top:16px; border-top:1px solid var(--line); color:var(--ink2); font-size:13px; }
 @media (max-width:380px){ .langs button{ padding:0 10px; font-size:13px; } h1{font-size:28px;} }
 </style>
@@ -80,6 +80,7 @@ function render(lang) {
       }
       const p = document.createElement('div');
       p.className = 'price';
+      p.dir = 'ltr';
       p.textContent = item.price + ' EGP';
       row.appendChild(left);
       row.appendChild(p);
