@@ -19,14 +19,14 @@
 </head>
 <body>
 <h1>De drie velden van het contactformulier een naam geven</h1>
-<p class="note">Een voorbeeld voor Kapsalon Charisma. Het contactformulier op de site heeft drie velden. Eerst zoals ze nu werken, daarna met een vast label. De velden, hun volgorde en de manier waarop het formulier verstuurt blijven hetzelfde. Deze pagina verstuurt en bewaart niets.</p>
+<p class="note">Een voorbeeld voor Kapsalon Charisma. Het contactformulier op de site heeft drie velden. Eerst zoals ze nu werken, daarna met een vast label. De velden, hun volgorde en de manier waarop het formulier verstuurd wordt, blijven hetzelfde. Deze pagina verstuurt en bewaart niets.</p>
 
 <h2>Hoe het nu werkt</h2>
 <div class="old">
   <p class="note">De drie velden zoals ze op de site staan, met dezelfde veldnamen en dezelfde tekst in de vakken. Geen van de drie heeft een label.</p>
   <form onsubmit="return false">
     <div class="row"><input type="text" name="Name" placeholder="Name"></div>
-    <div class="row"><input type="email" name="Email" placeholder="Email"></div>
+    <div class="row"><input type="text" name="Email" placeholder="Email"></div>
     <div class="row"><textarea name="Message" placeholder="Message"></textarea></div>
     <button type="button">Verzenden</button>
   </form>
@@ -36,7 +36,7 @@
 <h2>Hoe het werkt met een label</h2>
 <form onsubmit="return false">
   <div class="row"><label for="kchnaam">Name</label><input type="text" name="Name" id="kchnaam" placeholder="Name"></div>
-  <div class="row"><label for="kchmail">Email</label><input type="email" name="Email" id="kchmail" placeholder="Email"></div>
+  <div class="row"><label for="kchmail">Email</label><input type="text" name="Email" id="kchmail" placeholder="Email"></div>
   <div class="row"><label for="kchbericht">Message</label><textarea name="Message" id="kchbericht" placeholder="Message"></textarea></div>
   <button type="button">Verzenden</button>
 </form>
