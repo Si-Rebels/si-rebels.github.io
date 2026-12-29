@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The Moon 2 — menu in nine languages</title>
+<style>
+:root { --ink:#251f21; --ink2:#585254; --teal:#73a89a; --line:#eae9ea; --page:#fff; --sand:#f4efec; }
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; background:var(--page); color:var(--ink); }
+body { font: 350 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust:100%; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 28px 20px 40px; }
+h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 32px; letter-spacing: -0.02em; margin: 0 0 6px; }
+.addr { color: var(--ink2); font-size: 14px; margin: 0 0 18px; }
+.intro { margin: 0 0 20px; }
+.langs { display:flex; flex-wrap:wrap; gap:8px; padding: 0 0 16px; border-bottom:1px solid var(--line); }
+.langs button { min-height:44px; padding:0 14px; font: inherit; font-size:14px; line-height:1; color:var(--ink2); background:var(--page); border:1px solid var(--line); border-radius:4px; cursor:pointer; }
+.langs button[aria-pressed="true"] { color:var(--teal); border-color:var(--teal); font-weight:600; }
+h2 { font-family: Georgia, "Times New Roman", serif; font-weight:400; font-size:21px; letter-spacing:-0.02em; margin: 30px 0 6px; }
+.item { display:flex; gap:16px; align-items:baseline; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--line); }
+.item .txt { min-width:0; }
+.item .name { font-weight:600; }
+.item .detail { color:var(--ink2); font-size:14px; margin-top:2px; }
+.item .price { font-weight:600; color:var(--teal); white-space:nowrap; }
+footer { margin-top:34px; padding-top:16px; border-top:1px solid var(--line); color:var(--ink2); font-size:13px; }
+@media (max-width:380px){ .langs button{ padding:0 10px; font-size:13px; } h1{font-size:28px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>The Moon 2</h1>
+<p class="addr">Esplanada Mall, El Mamsha, Hurghada</p>
+<p class="intro" id="intro"></p>
+<div class="langs" id="langs" role="group" aria-label="Language"></div>
+<main id="menu"></main>
+<footer id="foot"></footer>
+</div>
+<script>
+const DATA = {"LANGS":[{"code":"en","label":"English"},{"code":"ar","label":"العربية"},{"code":"fr","label":"Français"},{"code":"de","label":"Deutsch"},{"code":"it","label":"Italiano"},{"code":"es","label":"Español"},{"code":"ru","label":"Русский"},{"code":"zh","label":"中文"},{"code":"ja","label":"日本語"}],"SECTIONS":[{"id":"starters","items":[{"id":"shrimp-shish","price":170},{"id":"calamari","price":120},{"id":"bruschetta","price":45}]},{"id":"soups","items":[{"id":"seafood-soup","price":150},{"id":"goulash","price":115}]},{"id":"salads","items":[{"id":"caesar","price":140},{"id":"greek","price":100}]},{"id":"grill","items":[{"id":"tomahawk","price":720},{"id":"fillet","price":650},{"id":"camel","price":700},{"id":"mix-grill","price":500}]},{"id":"pizza","items":[{"id":"margherita","price":150},{"id":"frutti","price":250},{"id":"carbonara","price":200}]},{"id":"seafood","items":[{"id":"mix-seafood","price":550},{"id":"salmon","price":600}]},{"id":"drinks","items":[{"id":"moon-coffee","price":99},{"id":"mango","price":80}]}],"TEXT":{"en":{"intro":"A short sample of your menu, built from your own price list. Tap a language and read it as a guest would.","tax":"Prices exclude 14% tax, as your menu states.","closing":"Sample built by SI Rebels from The Moon 2’s menu PDF on 29 Dec 2026. Dishes and prices are yours; the translations are a first draft for you to check.","sections":{"starters":"Appetizers","soups":"Soups","salads":"Salads","grill":"Steaks and grills","pizza":"Pizza and pasta","seafood":"Seafood","drinks":"Coffee and drinks"},"items":{"shrimp-shish":{"n":"Shrimp Shish"},"calamari":{"n":"Fried Calamari"},"bruschetta":{"n":"La Bruschetta"},"seafood-soup":{"n":"Seafood Soup"},"goulash":{"n":"Beef Goulash Soup"},"caesar":{"n":"Caesar Salad with chicken"},"greek":{"n":"Greek Salad"},"tomahawk":{"n":"Tomahawk Steak 450 g"},"fillet":{"n":"Fillet Steak 250 g"},"camel":{"n":"Camel Steak 300 g"},"mix-grill":{"n":"Mix Grill","d":"Chicken and beef shish, kofta, steak, lamb chops"},"margherita":{"n":"Margherita","d":"Mozzarella, pesto sauce and tomato sauce"},"frutti":{"n":"Frutti di Mare","d":"Seafood, fish, calamari, shrimps and crab sticks"},"carbonara":{"n":"Spaghetti Carbonara","d":"Smoked beef, fresh cream, egg yolk"},"mix-seafood":{"n":"Mix Seafood","d":"Shrimps, calamari, fish, crab"},"salmon":{"n":"Salmon Steak"},"moon-coffee":{"n":"The Moon Coffee","d":"Espresso, vanilla ice cream, nuts"},"mango":{"n":"Fresh Mango Juice"}}},"ar":{"intro":"عينة قصيرة من منيو المطعم، مبنية من قائمة أسعاركم. اضغط على اللغة واقرأها كما يقرأها الضيف.","tax":"الأسعار غير شاملة ضريبة 14%، كما هو مذكور في منيوكم.","closing":"عينة من إعداد SI Rebels من ملف المنيو الخاص بـ The Moon 2 في 29 ديسمبر 2026. الأطباق والأسعار لكم، والترجمات مسودة أولى لمراجعتها.","sections":{"starters":"مقبلات","soups":"شوربات","salads":"سلطات","grill":"ستيك ومشاوي","pizza":"بيتزا ومعكرونة","seafood":"مأكولات بحرية","drinks":"قهوة ومشروبات"},"items":{"shrimp-shish":{"n":"شيش جمبري"},"calamari":{"n":"كاليماري مقلي"},"bruschetta":{"n":"بروسكيتا"},"seafood-soup":{"n":"شوربة مأكولات بحرية"},"goulash":{"n":"شوربة جولاش باللحم"},"caesar":{"n":"سلطة سيزر بالدجاج"},"greek":{"n":"سلطة يونانية"},"tomahawk":{"n":"ستيك توماهاك 450 جم"},"fillet":{"n":"ستيك فيليه 250 جم"},"camel":{"n":"ستيك لحم جمل 300 جم"},"mix-grill":{"n":"مشاوي مشكلة","d":"شيش دجاج ولحم، كفتة، ستيك، ريش ضاني"},"margherita":{"n":"مارغريتا","d":"موتزاريلا وصوص بيستو وصوص طماطم"},"frutti":{"n":"فروتي دي ماريه","d":"مأكولات بحرية وسمك وكاليماري وجمبري وسي فود ستيك"},"carbonara":{"n":"سباجيتي كاربونارا","d":"لحم بقري مدخن وكريمة وصفار بيض"},"mix-seafood":{"n":"مشكل مأكولات بحرية","d":"جمبري وكاليماري وسمك وسلطعون"},"salmon":{"n":"ستيك سلمون"},"moon-coffee":{"n":"قهوة ذا مون","d":"إسبريسو وآيس كريم فانيليا ومكسرات"},"mango":{"n":"عصير مانجو طازج"}}},"fr":{"intro":"Un court extrait de votre carte, construit à partir de votre liste de prix. Touchez une langue pour la lire comme un client.","tax":"Prix hors taxes 14 %, comme indiqué sur votre carte.","closing":"Échantillon réalisé par SI Rebels à partir du PDF de The Moon 2 le 29 décembre 2026. Les plats et les prix sont les vôtres ; les traductions sont une première version à vérifier.","sections":{"starters":"Entrées","soups":"Soupes","salads":"Salades","grill":"Grillades","pizza":"Pizzas et pâtes","seafood":"Fruits de mer","drinks":"Cafés et boissons"},"items":{"shrimp-shish":{"n":"Brochettes de crevettes"},"calamari":{"n":"Calamars frits"},"bruschetta":{"n":"La Bruschetta"},"seafood-soup":{"n":"Soupe de fruits de mer"},"goulash":{"n":"Soupe goulash au bœuf"},"caesar":{"n":"Salade César au poulet"},"greek":{"n":"Salade grecque"},"tomahawk":{"n":"Tomahawk 450 g"},"fillet":{"n":"Filet de bœuf 250 g"},"camel":{"n":"Steak de chameau 300 g"},"mix-grill":{"n":"Grillade mixte","d":"Brochettes de poulet et de bœuf, kefta, steak, côtelettes d’agneau"},"margherita":{"n":"Margherita","d":"Mozzarella, pesto et sauce tomate"},"frutti":{"n":"Frutti di mare","d":"Fruits de mer, poisson, calamars, crevettes et surimi"},"carbonara":{"n":"Spaghetti carbonara","d":"Bœuf fumé, crème fraîche, jaune d’œuf"},"mix-seafood":{"n":"Assiette de fruits de mer","d":"Crevettes, calamars, poisson, crabe"},"salmon":{"n":"Pavé de saumon"},"moon-coffee":{"n":"Café The Moon","d":"Espresso, glace vanille, noix"},"mango":{"n":"Jus de mangue frais"}}},"de":{"intro":"Ein kurzer Auszug Ihrer Karte, aus Ihrer eigenen Preisliste. Tippen Sie auf eine Sprache und lesen Sie sie wie ein Gast.","tax":"Preise ohne 14 % Steuer, wie auf Ihrer Karte angegeben.","closing":"Beispiel von SI Rebels aus dem PDF-Menü von The Moon 2, 29. Dezember 2026. Gerichte und Preise sind Ihre; die Übersetzungen sind ein erster Entwurf zur Prüfung.","sections":{"starters":"Vorspeisen","soups":"Suppen","salads":"Salate","grill":"Steaks und Grill","pizza":"Pizza und Pasta","seafood":"Meeresfrüchte","drinks":"Kaffee und Getränke"},"items":{"shrimp-shish":{"n":"Garnelenspieß"},"calamari":{"n":"Frittierte Calamari"},"bruschetta":{"n":"La Bruschetta"},"seafood-soup":{"n":"Meeresfrüchtesuppe"},"goulash":{"n":"Rindergulaschsuppe"},"caesar":{"n":"Caesar Salad mit Hähnchen"},"greek":{"n":"Griechischer Salat"},"tomahawk":{"n":"Tomahawk-Steak 450 g"},"fillet":{"n":"Filetsteak 250 g"},"camel":{"n":"Kamelsteak 300 g"},"mix-grill":{"n":"Gemischter Grillteller","d":"Hähnchen- und Rinderspieß, Kofta, Steak, Lammkoteletts"},"margherita":{"n":"Margherita","d":"Mozzarella, Pesto und Tomatensauce"},"frutti":{"n":"Frutti di Mare","d":"Meeresfrüchte, Fisch, Calamari, Garnelen und Krabbenstäbchen"},"carbonara":{"n":"Spaghetti Carbonara","d":"Räucherrind, Sahne, Eigelb"},"mix-seafood":{"n":"Gemischte Meeresfrüchte","d":"Garnelen, Calamari, Fisch, Krabbe"},"salmon":{"n":"Lachssteak"},"moon-coffee":{"n":"The Moon Kaffee","d":"Espresso, Vanilleeis, Nüsse"},"mango":{"n":"Frischer Mangosaft"}}},"it":{"intro":"Un breve estratto del vostro menù, ricavato dal vostro listino. Toccate una lingua per leggerlo come un ospite.","tax":"Prezzi IVA 14% esclusa, come indicato nel vostro menù.","closing":"Esempio realizzato da SI Rebels dal PDF del menù di The Moon 2 il 29 dicembre 2026. Piatti e prezzi sono i vostri; le traduzioni sono una prima bozza da controllare.","sections":{"starters":"Antipasti","soups":"Zuppe","salads":"Insalate","grill":"Steak e griglia","pizza":"Pizza e pasta","seafood":"Pesce e frutti di mare","drinks":"Caffè e bevande"},"items":{"shrimp-shish":{"n":"Spiedini di gamberi"},"calamari":{"n":"Calamari fritti"},"bruschetta":{"n":"La Bruschetta"},"seafood-soup":{"n":"Zuppa di frutti di mare"},"goulash":{"n":"Zuppa goulash di manzo"},"caesar":{"n":"Insalata Caesar con pollo"},"greek":{"n":"Insalata greca"},"tomahawk":{"n":"Tomahawk 450 g"},"fillet":{"n":"Filetto di manzo 250 g"},"camel":{"n":"Bistecca di cammello 300 g"},"mix-grill":{"n":"Grigliata mista","d":"Spiedini di pollo e manzo, kofta, steak, costolette d’agnello"},"margherita":{"n":"Margherita","d":"Mozzarella, pesto e salsa di pomodoro"},"frutti":{"n":"Frutti di mare","d":"Frutti di mare, pesce, calamari, gamberi e surimi"},"carbonara":{"n":"Spaghetti alla carbonara","d":"Manzo affumicato, panna fresca, tuorlo d’uovo"},"mix-seafood":{"n":"Misto di mare","d":"Gamberi, calamari, pesce, granchio"},"salmon":{"n":"Trancio di salmone"},"moon-coffee":{"n":"Caffè The Moon","d":"Espresso, gelato alla vaniglia, frutta secca"},"mango":{"n":"Succo di mango fresco"}}},"es":{"intro":"Una muestra corta de su carta, hecha a partir de su lista de precios. Toque un idioma y léala como un cliente.","tax":"Precios sin el 14 % de impuesto, como indica su carta.","closing":"Muestra creada por SI Rebels a partir del PDF de la carta de The Moon 2 el 29 de diciembre de 2026. Los platos y los precios son suyos; las traducciones son un primer borrador para revisar.","sections":{"starters":"Entrantes","soups":"Sopas","salads":"Ensaladas","grill":"Carnes a la parrilla","pizza":"Pizza y pasta","seafood":"Pescados y mariscos","drinks":"Café y bebidas"},"items":{"shrimp-shish":{"n":"Brochetas de gambas"},"calamari":{"n":"Calamares fritos"},"bruschetta":{"n":"La Bruschetta"},"seafood-soup":{"n":"Sopa de mariscos"},"goulash":{"n":"Sopa gulasch de ternera"},"caesar":{"n":"Ensalada César con pollo"},"greek":{"n":"Ensalada griega"},"tomahawk":{"n":"Tomahawk 450 g"},"fillet":{"n":"Solomillo de ternera 250 g"},"camel":{"n":"Filete de camello 300 g"},"mix-grill":{"n":"Parrillada mixta","d":"Brochetas de pollo y ternera, kofta, filete, chuletas de cordero"},"margherita":{"n":"Margarita","d":"Mozzarella, pesto y salsa de tomate"},"frutti":{"n":"Frutti di mare","d":"Marisco, pescado, calamares, gambas y surimi"},"carbonara":{"n":"Espaguetis carbonara","d":"Ternera ahumada, nata fresca, yema de huevo"},"mix-seafood":{"n":"Mariscada mixta","d":"Gambas, calamares, pescado, cangrejo"},"salmon":{"n":"Filete de salmón"},"moon-coffee":{"n":"Café The Moon","d":"Espresso, helado de vainilla, frutos secos"},"mango":{"n":"Zumo de mango natural"}}},"ru":{"intro":"Короткий фрагмент вашего меню, собранный из вашего прайс-листа. Нажмите на язык и прочитайте его глазами гостя.","tax":"Цены без налога 14 %, как указано в вашем меню.","closing":"Пример подготовлен SI Rebels по PDF-меню The Moon 2, 29 декабря 2026. Блюда и цены ваши; переводы — первый черновик для проверки.","sections":{"starters":"Закуски","soups":"Супы","salads":"Салаты","grill":"Стейки и гриль","pizza":"Пицца и паста","seafood":"Рыба и морепродукты","drinks":"Кофе и напитки"},"items":{"shrimp-shish":{"n":"Шашлык из креветок"},"calamari":{"n":"Жареные кальмары"},"bruschetta":{"n":"Брускетта"},"seafood-soup":{"n":"Суп из морепродуктов"},"goulash":{"n":"Суп-гуляш из говядины"},"caesar":{"n":"Салат «Цезарь» с курицей"},"greek":{"n":"Греческий салат"},"tomahawk":{"n":"Стейк томагавк, 450 г"},"fillet":{"n":"Стейк филе, 250 г"},"camel":{"n":"Стейк из верблюжатины, 300 г"},"mix-grill":{"n":"Мясное ассорти на гриле","d":"Шашлык из курицы и говядины, кофта, стейк, каре ягнёнка"},"margherita":{"n":"Маргарита","d":"Моцарелла, соус песто и томатный соус"},"frutti":{"n":"Фрутти ди маре","d":"Морепродукты, рыба, кальмары, креветки и крабовые палочки"},"carbonara":{"n":"Спагетти карбонара","d":"Копчёная говядина, сливки, желток"},"mix-seafood":{"n":"Ассорти морепродуктов","d":"Креветки, кальмары, рыба, краб"},"salmon":{"n":"Стейк из лосося"},"moon-coffee":{"n":"Кофе «The Moon»","d":"Эспрессо, ванильное мороженое, орехи"},"mango":{"n":"Свежий манговый сок"}}},"zh":{"intro":"这是从您自己的价格表制作的菜单样本。点选语言，看看客人的阅读体验。","tax":"价格不含 14% 税费，与您的菜单一致。","closing":"本样本由 SI Rebels 依据 The Moon 2 的菜单 PDF 制作，2026年12月29日。菜品与价格来自您，译文为初稿，供您核对。","sections":{"starters":"前菜","soups":"汤类","salads":"沙拉","grill":"牛排与烧烤","pizza":"披萨与意面","seafood":"海鲜","drinks":"咖啡与饮品"},"items":{"shrimp-shish":{"n":"烤虾串"},"calamari":{"n":"炸鱿鱼"},"bruschetta":{"n":"意式烤面包"},"seafood-soup":{"n":"海鲜汤"},"goulash":{"n":"牛肉土豆汤"},"caesar":{"n":"凯撒鸡肉沙拉"},"greek":{"n":"希腊沙拉"},"tomahawk":{"n":"战斧牛排 450 克"},"fillet":{"n":"菲力牛排 250 克"},"camel":{"n":"骆驼排 300 克"},"mix-grill":{"n":"什锦烤肉","d":"鸡肉与牛肉串、烤肉饼、牛排、羊排"},"margherita":{"n":"玛格丽特披萨","d":"马苏里拉奶酪、青酱与番茄酱"},"frutti":{"n":"海鲜披萨","d":"海鲜、鱼、鱿鱼、虾与蟹柳"},"carbonara":{"n":"卡邦尼意面","d":"烟熏牛肉、鲜奶油、蛋黄"},"mix-seafood":{"n":"什锦海鲜","d":"虾、鱿鱼、鱼、蟹"},"salmon":{"n":"三文鱼排"},"moon-coffee":{"n":"The Moon 特调咖啡","d":"浓缩咖啡、香草冰淇淋、坚果"},"mango":{"n":"鲜榨芒果汁"}}},"ja":{"intro":"お店の価格表から作ったメニューのサンプルです。言語を選ぶと、お客様の見え方になります。","tax":"価格はお店のメニュー通り、14%の税金別です。","closing":"SI Rebels が The Moon 2 のメニューPDF（2026年12月29日）から作成したサンプルです。料理と価格はお店のもので、翻訳は確認用の初稿です。","sections":{"starters":"前菜","soups":"スープ","salads":"サラダ","grill":"ステーキ＆グリル","pizza":"ピザ＆パスタ","seafood":"シーフード","drinks":"コーヒー＆ドリンク"},"items":{"shrimp-shish":{"n":"エビ串焼き"},"calamari":{"n":"イカのフライ"},"bruschetta":{"n":"ブルスケッタ"},"seafood-soup":{"n":"シーフードスープ"},"goulash":{"n":"ビーフグヤーシュスープ"},"caesar":{"n":"シーザーサラダ（チキン）"},"greek":{"n":"ギリシャ風サラダ"},"tomahawk":{"n":"トマホークステーキ 450g"},"fillet":{"n":"ヒレステーキ 250g"},"camel":{"n":"ラクダステーキ 300g"},"mix-grill":{"n":"ミックスグリル","d":"チキンとビーフの串焼き、コフタ、ステーキ、ラムチョップ"},"margherita":{"n":"マルゲリータ","d":"モッツァレラ、ジェノベーゼ、トマトソース"},"frutti":{"n":"フルッティ・ディ・マーレ","d":"シーフード、魚、イカ、エビ、カニカマ"},"carbonara":{"n":"スパゲッティ・カルボナーラ","d":"スモークビーフ、生クリーム、卵黄"},"mix-seafood":{"n":"シーフードミックス","d":"エビ、イカ、魚、カニ"},"salmon":{"n":"サーモンステーキ"},"moon-coffee":{"n":"ザ・ムーンコーヒー","d":"エスプレッソ、バニラアイス、ナッツ"},"mango":{"n":"生マンゴージュース"}}}},"RTL_LANGS":["ar"]};
+const RTL = new Set(DATA.RTL_LANGS);
+function render(lang) {
+  const t = DATA.TEXT[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = RTL.has(lang) ? 'rtl' : 'ltr';
+  document.getElementById('intro').textContent = t.intro;
+  document.getElementById('foot').textContent = t.tax + ' ' + t.closing;
+  const bar = document.getElementById('langs');
+  bar.innerHTML = '';
+  DATA.LANGS.forEach(function (l) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.lang = l.code;
+    b.textContent = l.label;
+    b.setAttribute('aria-pressed', l.code === lang ? 'true' : 'false');
+    b.addEventListener('click', function () { render(l.code); });
+    bar.appendChild(b);
+  });
+  const main = document.getElementById('menu');
+  main.innerHTML = '';
+  DATA.SECTIONS.forEach(function (section) {
+    const h = document.createElement('h2');
+    h.textContent = t.sections[section.id];
+    main.appendChild(h);
+    section.items.forEach(function (item) {
+      const txt = t.items[item.id];
+      const row = document.createElement('div');
+      row.className = 'item';
+      const left = document.createElement('div');
+      left.className = 'txt';
+      const n = document.createElement('div');
+      n.className = 'name';
+      n.textContent = txt.n;
+      left.appendChild(n);
+      if (txt.d) {
+        const d = document.createElement('div');
+        d.className = 'detail';
+        d.textContent = txt.d;
+        left.appendChild(d);
+      }
+      const p = document.createElement('div');
+      p.className = 'price';
+      p.textContent = item.price + ' EGP';
+      row.appendChild(left);
+      row.appendChild(p);
+      main.appendChild(row);
+    });
+  });
+}
+render('en');
+</script>
+</body>
+</html>
