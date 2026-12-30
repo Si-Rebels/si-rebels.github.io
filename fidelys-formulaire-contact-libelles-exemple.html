@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fidelys : donner un nom aux cinq champs du formulaire de contact</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem;margin-bottom:.25rem}
+ h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:460px}
+ .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input,textarea{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit;background:#fff}
+ textarea{min-height:6rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Fidelys : donner un nom aux cinq champs du formulaire de contact</h1>
+<p class="note">Un exemple pour Fidelys. Le formulaire de contact du site comporte cinq champs de saisie. D'abord tels qu'ils fonctionnent aujourd'hui, puis avec un libellé fixe. Les champs, leur ordre et l'envoi du formulaire restent identiques. Cette page n'envoie et ne conserve rien.</p>
+
+<h2>Comment cela fonctionne aujourd'hui</h2>
+<div class="old">
+  <p class="note">Les cinq champs de saisie tels qu'ils sont sur le site, avec le même texte dans les cases. Aucun des cinq n'a de libellé.</p>
+  <form onsubmit="return false">
+    <div class="row"><input type="text" placeholder="Votre nom *"></div>
+    <div class="row"><input type="text" placeholder="Votre prénom *"></div>
+    <div class="row"><input type="email" placeholder="votre@email.fr *"></div>
+    <div class="row"><input type="number" placeholder="06 00 00 00 00 *"></div>
+    <div class="row"><textarea placeholder="Votre message… *"></textarea></div>
+    <button type="button">Envoyer</button>
+  </form>
+  <p class="note">Le seul texte qui nomme ces cases est celui qui s'y trouve : &quot;Votre nom *&quot;, &quot;Votre prénom *&quot;, &quot;votre@email.fr *&quot;, &quot;06 00 00 00 00 *&quot;, &quot;Votre message… *&quot;. Ce texte disparaît dès que l'on commence à taper, et il ne reste alors rien qui dise ce qui va où.</p>
+  <p class="note">La case du téléphone est une case numérique : elle n'accepte pas les espaces du format qu'elle affiche. Tapez-y &quot;06 12 34 56 78&quot; et les espaces ne passent pas.</p>
+  <p class="note">La case à cocher des conditions générales, elle, a bien un libellé, et le champ de contrôle invisible du formulaire ne font pas partie de cet exemple.</p>
+</div>
+
+<h2>Comment cela fonctionne avec un libellé</h2>
+<form onsubmit="return false">
+    <div class="row"><label for="fdlnom">Nom</label><input type="text" id="fdlnom" placeholder="Votre nom *"></div>
+    <div class="row"><label for="fdlpre">Prénom</label><input type="text" id="fdlpre" placeholder="Votre prénom *"></div>
+    <div class="row"><label for="fdlmail">Email</label><input type="email" id="fdlmail" placeholder="votre@email.fr *"></div>
+    <div class="row"><label for="fdltel">Téléphone</label><input type="tel" id="fdltel" placeholder="06 00 00 00 00 *"></div>
+    <div class="row"><label for="fdlmsg">Message</label><textarea id="fdlmsg" placeholder="Votre message… *"></textarea></div>
+  <button type="button">Envoyer</button>
+</form>
+<p class="note">Le libellé reste affiché pendant la saisie et il est relié à la case : un clic sur le mot place le curseur dans la case, et le nom du champ reste disponible une fois le texte saisi. La case du téléphone accepte alors le format avec espaces.</p>
+
+</body>
+</html>
