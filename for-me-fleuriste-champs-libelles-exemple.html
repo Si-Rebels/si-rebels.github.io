@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOR ME? : donner un nom aux cinq champs du formulaire de contact</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem;margin-bottom:.25rem}
+ h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:460px}
+ .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input,textarea{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit;background:#fff}
+ textarea{min-height:6rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+ fieldset{border:0;padding:0;margin:0 0 1rem}
+ legend{font-weight:600;margin-bottom:.25rem;padding:0}
+ .opt{font-weight:400;display:inline-block;margin-right:1rem}
+</style>
+</head>
+<body>
+<h1>FOR ME? : donner un nom aux cinq champs du formulaire de contact</h1>
+<p class="note">Un exemple pour FOR ME?. Le formulaire de contact comporte cinq champs de saisie. D'abord tels qu'ils fonctionnent aujourd'hui, puis avec un libellé fixe. Les champs, leur ordre et l'envoi du formulaire restent identiques. Cette page n'envoie et ne conserve rien.</p>
+
+<h2>Comment cela fonctionne aujourd'hui</h2>
+<div class="old">
+  <p class="note">Les cinq champs de saisie tels qu'ils sont sur le site, avec le même texte dans les cases. Aucun des cinq n'a de libellé.</p>
+  <form onsubmit="return false">
+    <div class="row"><input type="text" placeholder="Nom &amp; Pr&eacute;nom"></div>
+    <div class="row"><input type="email" placeholder="Adresse e-mail"></div>
+    <div class="row"><input type="text" placeholder="T&eacute;l&eacute;phone"></div>
+    <div class="row"><input type="text" placeholder="Sujet"></div>
+    <div class="row"><textarea placeholder="Votre message"></textarea></div>
+    <button type="button">Envoyer</button>
+  </form>
+  <p class="note">Le seul texte qui nomme les cinq cases est celui qui s'y trouve. Ce texte disparaît dès que l'on commence à taper, et il ne reste alors rien qui dise ce qui va où.</p>
+</div>
+
+<h2>Comment cela fonctionne avec un libellé</h2>
+<form onsubmit="return false">
+    <div class="row"><label for="f0">Nom et pr&eacute;nom</label><input type="text" id="f0" placeholder="Nom &amp; Pr&eacute;nom"></div>
+    <div class="row"><label for="f0">Adresse e-mail</label><input type="email" id="f0" placeholder="Adresse e-mail"></div>
+    <div class="row"><label for="f0">T&eacute;l&eacute;phone</label><input type="text" id="f0" placeholder="T&eacute;l&eacute;phone"></div>
+    <div class="row"><label for="f0">Sujet</label><input type="text" id="f0" placeholder="Sujet"></div>
+    <div class="row"><label for="fmsg">Message</label><textarea id="fmsg" placeholder="Votre message"></textarea></div>
+  <button type="button">Envoyer</button>
+</form>
+<p class="note">Chaque libellé reste affiché pendant la saisie et il est relié à sa case : un clic sur le mot place le curseur dans la case, et le nom du champ reste disponible une fois le texte saisi.</p>
+
+</body>
+</html>
