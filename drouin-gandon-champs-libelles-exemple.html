@@ -1,0 +1,45 @@
+'<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier Drouin Gandon : donner un nom aux cinq champs du formulaire de contact</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem;margin-bottom:.25rem}
+ h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ h3{font-size:1rem;margin:1.5rem 0 .5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:460px}
+ .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input,textarea,select{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit;background:#fff}
+ textarea{min-height:6rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Atelier Drouin Gandon : donner un nom aux cinq champs du formulaire de contact</h1>
+<p class="note">Un exemple pour l'Atelier Drouin Gandon. Le formulaire de contact comporte cinq champs de saisie. D'abord tels qu'ils fonctionnent aujourd'hui, puis avec un libellé fixe. Les champs, leur ordre et l'envoi restent identiques. Cette page n'envoie et ne conserve rien.</p>
+<h2>Comment cela fonctionne aujourd'hui</h2>
+<p class="note">Les cinq champs tels qu'ils sont sur la page. Quatre n'ont qu'un texte gris, qui disparaît dès que l'on commence à taper. Le champ du sujet, lui, est vide : ni libellé, ni texte dans la case.</p>
+<form onsubmit="return false">
+  <div class="row"><input type="text" placeholder="Pr&eacute;nom Nom"></div>
+  <div class="row"><input type="email" placeholder="Courriel"></div>
+  <div class="row"><input type="text"></div>
+  <div class="row"><input type="text" placeholder="lieu d'intervention"></div>
+  <div class="row"><textarea placeholder="Votre demande, question..."></textarea></div>
+  <button type="button">Envoyer</button>
+</form>
+<h2>Comment cela fonctionne avec un libellé</h2>
+<form onsubmit="return false">
+  <div class="row"><label for="g1">Pr&eacute;nom et nom</label><input type="text" id="g1" placeholder="Pr&eacute;nom Nom"></div>
+  <div class="row"><label for="g2">Courriel</label><input type="email" id="g2" placeholder="Courriel"></div>
+  <div class="row"><label for="g3">Sujet</label><input type="text" id="g3"></div>
+  <div class="row"><label for="g4">Ville d'intervention</label><input type="text" id="g4" placeholder="lieu d'intervention"></div>
+  <div class="row"><label for="g5">Votre demande</label><textarea id="g5" placeholder="Votre demande, question..."></textarea></div>
+  <button type="button">Envoyer</button>
+</form>
+<p class="note">Chaque libellé reste affiché pendant la saisie et il est relié à sa case : un clic sur le mot place le curseur dans la case, et le nom du champ reste disponible une fois le texte saisi.</p>
+</body>
+</html>
