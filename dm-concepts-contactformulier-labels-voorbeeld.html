@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DM Concepts: de vijf velden van het contactformulier een naam geven</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem;margin-bottom:.25rem}
+ h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:460px}
+ .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input,textarea{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit;background:#fff}
+ textarea{min-height:6rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>DM Concepts: de vijf velden van het contactformulier een naam geven</h1>
+<p class="note">Een voorbeeld voor DM Concepts. Het contactformulier op de site heeft vijf invulvelden. Eerst zoals ze nu werken, daarna met een vast label. De velden, hun volgorde en de manier waarop het formulier verstuurd wordt, blijven hetzelfde. Deze pagina verstuurt en bewaart niets.</p>
+
+<h2>Hoe het nu werkt</h2>
+<div class="old">
+  <p class="note">De vijf velden zoals ze op de site staan, met dezelfde veldnamen en dezelfde tekst in de vakken. Geen van de vijf heeft een label.</p>
+  <form onsubmit="return false">
+    <div class="row"><input type="text" name="your-name" placeholder="Volledige naam*"></div>
+    <div class="row"><input type="email" name="your-email" placeholder="Emailadres*"></div>
+    <div class="row"><input type="text" name="your-name" placeholder="Onderwerp"></div>
+    <div class="row"><input type="text" name="your-name" placeholder="GSM nummer*"></div>
+    <div class="row"><textarea name="textarea" placeholder="Bericht*"></textarea></div>
+    <button type="button">Versturen</button>
+  </form>
+  <p class="note">Het enige dat deze vakken benoemt is de grijze tekst die erin staat: &quot;Volledige naam*&quot;, &quot;Emailadres*&quot;, &quot;Onderwerp&quot;, &quot;GSM nummer*&quot;, &quot;Bericht*&quot;. Die tekst verdwijnt zodra iemand begint te typen, en dan blijft er niets over dat zegt wat waar hoort. De beveiligingsvraag en de verborgen velden van het echte formulier staan hier niet bij.</p>
+</div>
+
+<h2>Hoe het werkt met een label</h2>
+<form onsubmit="return false">
+  <div class="row"><label for="dmcnaam">Volledige naam</label><input type="text" name="your-name" id="dmcnaam" placeholder="Volledige naam*"></div>
+  <div class="row"><label for="dmcmail">Emailadres</label><input type="email" name="your-email" id="dmcmail" placeholder="Emailadres*"></div>
+  <div class="row"><label for="dmconderwerp">Onderwerp</label><input type="text" name="your-name" id="dmconderwerp" placeholder="Onderwerp"></div>
+  <div class="row"><label for="dmcgsm">GSM nummer</label><input type="text" name="your-name" id="dmcgsm" placeholder="GSM nummer*"></div>
+  <div class="row"><label for="dmcbericht">Bericht</label><textarea name="textarea" id="dmcbericht" placeholder="Bericht*"></textarea></div>
+  <button type="button">Versturen</button>
+</form>
+<p class="note">Het label blijft staan tijdens het typen en het is aan het vak gekoppeld, dus een klik op het woord zet de cursor in het vak en de naam van het veld blijft beschikbaar nadat er tekst staat.</p>
+
+</body>
+</html>
