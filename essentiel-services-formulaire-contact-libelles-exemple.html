@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Essentiel Services : donner un nom aux six champs du formulaire de contact</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem;margin-bottom:.25rem}
+ h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:460px}
+ .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input,textarea{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit;background:#fff}
+ textarea{min-height:6rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Essentiel Services : donner un nom aux six champs du formulaire de contact</h1>
+<p class="note">Un exemple pour Essentiel Services. Le formulaire de contact du site comporte six champs de saisie. D'abord tels qu'ils fonctionnent aujourd'hui, puis avec un libellé fixe. Les champs, leur ordre et l'envoi du formulaire restent identiques. Cette page n'envoie et ne conserve rien.</p>
+
+<h2>Comment cela fonctionne aujourd'hui</h2>
+<div class="old">
+  <p class="note">Les six champs de saisie tels qu'ils sont sur le site, avec le même texte dans les cases. Aucun des six n'a de libellé.</p>
+  <form onsubmit="return false">
+    <div class="row"><input type="text" placeholder="Nom &amp; Prénom*"></div>
+    <div class="row"><input type="text" placeholder="Téléphone*"></div>
+    <div class="row"><input type="email" placeholder="Email*"></div>
+    <div class="row"><input type="text" placeholder="Votre ville*"></div>
+    <div class="row"><input type="text" placeholder="Votre disponibilité pour être rappelé*"></div>
+    <div class="row"><textarea placeholder="Message"></textarea></div>
+    <div class="row"><label for="esvquiz">Validation : qui est le plus grand 2 ou 8?*</label><input type="text" id="esvquiz"></div>
+    <button type="button">Envoyer ma demande</button>
+  </form>
+  <p class="note">Le seul texte qui nomme les six premières cases est celui qui s'y trouve. Ce texte disparaît dès que l'on commence à taper, et il ne reste alors rien qui dise ce qui va où. La question de validation, en bas, a bien un libellé ; elle ne fait pas partie de l'exemple.</p>
+</div>
+
+<h2>Comment cela fonctionne avec un libellé</h2>
+<form onsubmit="return false">
+    <div class="row"><label for="esvnom">Nom et prénom</label><input type="text" id="esvnom" placeholder="Nom &amp; Prénom*"></div>
+    <div class="row"><label for="esvtel">Téléphone</label><input type="text" id="esvtel" placeholder="Téléphone*"></div>
+    <div class="row"><label for="esvmail">Email</label><input type="email" id="esvmail" placeholder="Email*"></div>
+    <div class="row"><label for="esvville">Ville</label><input type="text" id="esvville" placeholder="Votre ville*"></div>
+    <div class="row"><label for="esvdispo">Disponibilité pour être rappelé</label><input type="text" id="esvdispo" placeholder="Votre disponibilité pour être rappelé*"></div>
+    <div class="row"><label for="esvmsg">Message</label><textarea id="esvmsg" placeholder="Message"></textarea></div>
+    <div class="row"><label for="esvquiz2">Validation : qui est le plus grand 2 ou 8?*</label><input type="text" id="esvquiz2"></div>
+  <button type="button">Envoyer ma demande</button>
+</form>
+<p class="note">Chaque libellé reste affiché pendant la saisie et il est relié à sa case : un clic sur le mot place le curseur dans la case, et le nom du champ reste disponible une fois le texte saisi.</p>
+
+</body>
+</html>
