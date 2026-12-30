@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amsterdam Bed and Boat: the enquiry form and where it sends</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem;margin-bottom:.25rem}
+ h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ .note{color:#555;font-size:.95rem}
+ code{background:#f2f2f2;padding:.1rem .3rem;border-radius:3px;font-size:.9em}
+ form{max-width:460px}
+ .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input,select,textarea{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit;background:#fff}
+ textarea{min-height:6rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Amsterdam Bed and Boat: the enquiry form, and where it sends</h1>
+<p class="note">An example for Amsterdam Bed and Boat. The enquiry form on the site has four controls. First as it is today, then with a name on each field and an endpoint that delivers. The fields, their order and the button stay the same. This page sends nothing and stores nothing.</p>
+
+<h2>How it works today</h2>
+<div class="old">
+  <p class="note">The form as it is on the site, with the same fields and the same grey text. The <code>action</code> is still the template placeholder: <code>[YOUR_FORM_ENDPOINT]</code>. Nothing receives what is typed here, so a guest who presses Send Message loses the enquiry.</p>
+  <form action="[YOUR_FORM_ENDPOINT]" method="POST" onsubmit="return false">
+    <div class="row"><input type="text" name="name" placeholder="Your Name" required></div>
+    <div class="row"><input type="email" name="email" placeholder="Your Email" required></div>
+    <div class="row"><select name="subject" required><option value="">Select Subject</option><option>Booking Inquiry</option><option>General Question</option></select></div>
+    <div class="row"><textarea name="message" placeholder="Tell us about your dream stay..." required></textarea></div>
+    <button type="submit">Send Message</button>
+  </form>
+  <p class="note">None of the four controls has a label. The only thing naming them is the grey text inside: "Your Name", "Your Email", "Select Subject", "Tell us about your dream stay...". That text disappears as soon as someone types, so nothing on screen says what goes where. The subject dropdown does name its own choices, but the dropdown itself has no name.</p>
+</div>
+
+<h2>How it works with a name on each field and a working endpoint</h2>
+<form action="#delivers-to-bednboat" method="POST" onsubmit="return false">
+    <div class="row"><label for="abbname">Your name</label><input type="text" id="abbname" name="name" placeholder="Your Name" required></div>
+    <div class="row"><label for="abbemail">Your email</label><input type="email" id="abbemail" name="email" placeholder="Your Email" required></div>
+    <div class="row"><label for="abbsubject">What is it about</label><select id="abbsubject" name="subject" required><option value="">Select Subject</option><option>Booking Inquiry</option><option>General Question</option></select></div>
+    <div class="row"><label for="abbmsg">Your message</label><textarea id="abbmsg" name="message" placeholder="Tell us about your dream stay..." required></textarea></div>
+    <button type="submit">Send Message</button>
+</form>
+<p class="note">Each label stays visible while someone types, and it is tied to its field: clicking the word puts the cursor in the box. The form posts to a real endpoint, so the message arrives at the boat's own address instead of a page that does not exist.</p>
+
+</body>
+</html>
