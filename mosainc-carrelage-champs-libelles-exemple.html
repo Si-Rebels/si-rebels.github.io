@@ -1,0 +1,43 @@
+'<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mosa'inc Carrelage : donner un nom aux quatre champs du formulaire de contact</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1a1a1a}
+ h1{font-size:1.5rem;margin-bottom:.25rem}
+ h2{font-size:1.1rem;margin-top:2.5rem;border-top:1px solid #ddd;padding-top:1.5rem}
+ h3{font-size:1rem;margin:1.5rem 0 .5rem}
+ .note{color:#555;font-size:.95rem}
+ form{max-width:460px}
+ .row{margin-bottom:1rem}
+ label{display:block;font-weight:600;margin-bottom:.25rem}
+ input,textarea,select{width:100%;padding:.5rem;font-size:1rem;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-family:inherit;background:#fff}
+ textarea{min-height:6rem}
+ button{margin-top:.5rem;padding:.6rem 1.2rem;font-size:1rem;border:1px solid #999;background:#f2f2f2;border-radius:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Mosa'inc Carrelage : donner un nom aux quatre champs du formulaire de contact</h1>
+<p class="note">Un exemple pour Mosa'inc Carrelage. Le formulaire de contact comporte quatre champs de saisie. D'abord tels qu'ils fonctionnent aujourd'hui, puis avec un libellé fixe. Les champs, leur ordre et l'envoi restent identiques. Cette page n'envoie et ne conserve rien.</p>
+<h2>Comment cela fonctionne aujourd'hui</h2>
+<p class="note">Les quatre champs tels qu'ils sont sur la page, avec le même texte dans les cases. Aucun des quatre n'a de libellé.</p>
+<form onsubmit="return false">
+  <div class="row"><input type="text" placeholder="Nom*"></div>
+  <div class="row"><input type="tel" placeholder="T&eacute;l&eacute;phone*"></div>
+  <div class="row"><input type="email" placeholder="Adresse mail*"></div>
+  <div class="row"><textarea placeholder="Message*"></textarea></div>
+  <button type="button">Envoyer</button>
+</form>
+<h2>Comment cela fonctionne avec un libellé</h2>
+<form onsubmit="return false">
+  <div class="row"><label for="m1">Nom</label><input type="text" id="m1" placeholder="Nom*"></div>
+  <div class="row"><label for="m2">T&eacute;l&eacute;phone</label><input type="tel" id="m2" placeholder="T&eacute;l&eacute;phone*"></div>
+  <div class="row"><label for="m3">Adresse mail</label><input type="email" id="m3" placeholder="Adresse mail*"></div>
+  <div class="row"><label for="m4">Message</label><textarea id="m4" placeholder="Message*"></textarea></div>
+  <button type="button">Envoyer</button>
+</form>
+<p class="note">Chaque libellé reste affiché pendant la saisie et il est relié à sa case : un clic sur le mot place le curseur dans la case, et le nom du champ reste disponible une fois le texte saisi.</p>
+</body>
+</html>
